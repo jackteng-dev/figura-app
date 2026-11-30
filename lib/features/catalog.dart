@@ -116,14 +116,31 @@ class ProductImage extends ConsumerWidget {
   }
 }
 
-class ProductScreen extends ConsumerWidget {
+class ProductScreen extends ConsumerStatefulWidget {
   final String id;
   const ProductScreen({super.key, required this.id});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => RequestView(
+  ConsumerState<ProductScreen> createState() => _ProductScreenState();
+}
+
+class _ProductScreenState extends ConsumerState<ProductScreen> {
+  // Browsing is recorded once per visit (first signed-in load), not on reloads.
+  String? recordedFor;
+  String get id => widget.id;
+  @override
+  Widget build(BuildContext context) => RequestView(
     key: ValueKey(id),
-    load: () =>
-        loadProductDetail(ref.read(apiProvider), ref.read(writesProvider), id),
+    load: () {
+      final api = ref.read(apiProvider);
+      final record = recordedFor != id && api.signedIn;
+      if (record) recordedFor = id;
+      return loadProductDetail(
+        api,
+        ref.read(writesProvider),
+        id,
+        record: record,
+      );
+    },
     render: (data, reload) {
       final j = object(data);
       return ListView(

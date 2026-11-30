@@ -37,6 +37,15 @@ Json event({
 };
 
 void main() {
+  test(
+    'exclusive all-day end maps to the previous calendar day (DST safe)',
+    () {
+      expect(exclusiveEndToLastDay('2027-03-15'), '2027-03-14');
+      expect(exclusiveEndToLastDay('2027-03-01'), '2027-02-28');
+      expect(exclusiveEndToLastDay('2028-01-01T00:00:00'), '2027-12-31');
+    },
+  );
+
   test('recommendation card reasons parse without inventing price', () {
     final card = DiscoveryProduct({
       'productId': 'p1',

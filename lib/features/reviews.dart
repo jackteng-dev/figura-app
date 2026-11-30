@@ -387,27 +387,42 @@ class ReviewEditorScreen extends ConsumerWidget {
     key: ValueKey('$productId/${ref.watch(writesProvider).revision}'),
     load: () async {
       final api = ref.read(apiProvider);
-      final product = object(
-        await api.publicGet('products/${Uri.encodeComponent(productId)}'),
-      );
-      if (!canReviewProduct(product)) {
-        return {'product': product, 'reviews': <Json>[]};
+      // Own reviews load independently: an unpublished product (public 404)
+      // must not block deleting the customer's own review.
+      final reviews = await api.request('GET', 'reviews');
+      Json? product;
+      try {
+        product = object(
+          await api.publicGet('products/${Uri.encodeComponent(productId)}'),
+        );
+      } on ShopError catch (e) {
+        if (e.status != 404) rethrow;
       }
-      return {
-        'product': product,
-        'reviews': await api.request('GET', 'reviews'),
-      };
+      return {'product': product, 'reviews': reviews};
     },
     render: (data, reload) {
-      final product = object(data['product']);
+      final product = data['product'] == null ? null : object(data['product']);
       final own = objects(data['reviews'])
           .map(CustomerReview.new)
           .where((r) => r.productId == productId);
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(product['title'], style: const TextStyle(fontSize: 24)),
-          if (!canReviewProduct(product))
+          Text(
+            product?['title'] as String? ?? '商品目前未公開',
+            style: const TextStyle(fontSize: 24),
+          ),
+          if (product == null)
+            own.isEmpty || own.first.status == 'DELETED'
+                ? const Text('此商品目前未公開，無法撰寫評價')
+                : ReviewForm(
+                    key: ValueKey('${own.first.id}/${own.first.version}'),
+                    productId: productId,
+                    review: own.first,
+                    reload: reload,
+                    deleteOnly: true,
+                  )
+          else if (!canReviewProduct(product))
             const Text('概念展示商品不開放評價')
           else if (own.isNotEmpty && own.first.status == 'DELETED')
             const Text('評價已刪除，不能復原或重新建立')
@@ -430,11 +445,14 @@ class ReviewForm extends ConsumerStatefulWidget {
   final String productId;
   final CustomerReview? review;
   final VoidCallback reload;
+  // Product no longer public: only deletion of the existing review is offered.
+  final bool deleteOnly;
   const ReviewForm({
     super.key,
     required this.productId,
     this.review,
     required this.reload,
+    this.deleteOnly = false,
   });
   @override
   ConsumerState<ReviewForm> createState() => _ReviewFormState();
@@ -477,56 +495,62 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
         children: [
           const Text('需有已出貨且未全額退款的本人訂單才能評價。送出或編輯後須重新審核。'),
           if (review != null) Text(review.stateLabel),
-          const Text('目前 App 提供文字評價，圖片上傳將於後續提供。'),
-          if (review != null && review.images.isNotEmpty)
-            Text('已附 ${review.images.length} 張圖片，編輯文字會保留圖片。'),
-          DropdownButtonFormField<int>(
-            initialValue: rating,
-            decoration: const InputDecoration(labelText: '評分'),
-            items: [
-              for (var i = 1; i <= 5; i++)
-                DropdownMenuItem(value: i, child: Text('$i 星')),
-            ],
-            onChanged: locked ? null : (v) => setState(() => rating = v!),
-          ),
-          TextFormField(
-            controller: title,
-            enabled: !locked,
-            maxLength: 60,
-            decoration: const InputDecoration(labelText: '評價標題（選填）'),
-            validator: (v) => (v?.trim().length ?? 0) > 60 ? '標題最多 60 字' : null,
-          ),
-          TextFormField(
-            controller: body,
-            enabled: !locked,
-            maxLength: 2000,
-            minLines: 4,
-            maxLines: 8,
-            decoration: const InputDecoration(labelText: '評價內容'),
-            validator: (v) =>
-                (v?.trim().length ?? 0) < 10 || (v?.trim().length ?? 0) > 2000
-                ? '評價內容須為 10–2000 字'
-                : null,
-          ),
-          WriteButton(
-            label: '送出評價',
-            action: () async {
-              if (!form.currentState!.validate()) return;
-              await reviewWrite(
-                ref,
-                'PUT',
-                'reviews/products/${Uri.encodeComponent(widget.productId)}',
-                {
-                  'expectedVersion': review?.version ?? 0,
-                  'rating': rating,
-                  'title': title.text.trim(),
-                  'body': body.text.trim(),
-                },
-                widget.reload,
-                closed,
-              );
-            },
-          ),
+          if (widget.deleteOnly) ...[
+            Text('${review!.title}（${review.rating} 星）'),
+            const Text('商品已下架或未公開，只能刪除這則評價。'),
+          ] else ...[
+            const Text('目前 App 提供文字評價，圖片上傳將於後續提供。'),
+            if (review != null && review.images.isNotEmpty)
+              Text('已附 ${review.images.length} 張圖片，編輯文字會保留圖片。'),
+            DropdownButtonFormField<int>(
+              initialValue: rating,
+              decoration: const InputDecoration(labelText: '評分'),
+              items: [
+                for (var i = 1; i <= 5; i++)
+                  DropdownMenuItem(value: i, child: Text('$i 星')),
+              ],
+              onChanged: locked ? null : (v) => setState(() => rating = v!),
+            ),
+            TextFormField(
+              controller: title,
+              enabled: !locked,
+              maxLength: 60,
+              decoration: const InputDecoration(labelText: '評價標題（選填）'),
+              validator: (v) =>
+                  (v?.trim().length ?? 0) > 60 ? '標題最多 60 字' : null,
+            ),
+            TextFormField(
+              controller: body,
+              enabled: !locked,
+              maxLength: 2000,
+              minLines: 4,
+              maxLines: 8,
+              decoration: const InputDecoration(labelText: '評價內容'),
+              validator: (v) =>
+                  (v?.trim().length ?? 0) < 10 || (v?.trim().length ?? 0) > 2000
+                  ? '評價內容須為 10–2000 字'
+                  : null,
+            ),
+            WriteButton(
+              label: '送出評價',
+              action: () async {
+                if (!form.currentState!.validate()) return;
+                await reviewWrite(
+                  ref,
+                  'PUT',
+                  'reviews/products/${Uri.encodeComponent(widget.productId)}',
+                  {
+                    'expectedVersion': review?.version ?? 0,
+                    'rating': rating,
+                    'title': title.text.trim(),
+                    'body': body.text.trim(),
+                  },
+                  widget.reload,
+                  closed,
+                );
+              },
+            ),
+          ],
           if (review != null)
             WriteButton(
               label: '刪除評價',
