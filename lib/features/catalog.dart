@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'catalog_gallery.dart';
 import 'catalog_search.dart';
 import 'catalog_specs.dart';
 import 'engagement.dart';
@@ -105,7 +106,7 @@ class ProductScreen extends ConsumerWidget {
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Center(child: ProductImage(product: j)),
+          ProductGallery(key: ValueKey(j['id']), product: j),
           const SizedBox(height: 24),
           Text(
             j['title'],

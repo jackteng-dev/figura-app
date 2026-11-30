@@ -1,5 +1,16 @@
 # Shop_app 交接
 
+## 2026-11-30：商品詳情圖庫與文字對齊（分支 `feat/product-gallery`，PR 未合併）
+
+- 實作由本機 Codex 完成（workspace-write），Claude 審查 diff、修正 Codex 唯讀複核的問題並代為 commit／push／開 PR。
+- 商品詳情新增 `ProductGallery`（`lib/features/catalog_gallery.dart`）：公開 GET `catalog/products/{id}/image`，依 position 排序、初選 primary（沒有則第一張）；PageView 左右滑動、縮圖選取、用途中文與「第 n／N 張」；單張時隱藏縮圖與頁數。點圖開全螢幕，InteractiveViewer 雙指縮放、左右切換、「關閉」。列表縮圖 `ProductImage(size: 96)` 未改。
+- 圖片 URL 一律經 `ShopApi.galleryImageUrl` 由 baseUrl 與編碼後 ID 重組（主圖共用），不使用回應 url、不帶 Bearer；無障礙標籤優先用 alt。圖庫錯誤或空陣列退回主圖（錯誤時加提示），商品頁其他內容不受影響。
+- AI 標示：商品為 AI_CONCEPT、任一圖庫圖片或主圖 alt 含 `AI\s*生成` 時顯示「AI 生成示意圖，非實物攝影；此圖組不代表可操作的 3D 模型。」，原「AI 虛構展示商品」Chip 保留。
+- Codex 唯讀複核後修正：縮放狀態改由 TransformationController 監聽（慣性動畫後也能解除翻頁鎖定）；系統返回鍵／手勢關閉全螢幕也同步回目前圖片；退回主圖時也檢查主圖 alt 的 AI 標示；結帳頁「各自付款與出貨」改為「各自付款，依所選寄送方式出貨」，一起寄時現貨群組顯示「付款後等預購到齊一起寄出」；「目前採整筆付款的模擬流程」改為說明訂金制。
+- 測試：新增 `test/product_gallery_test.dart` 12 項（排序／初選、無 primary、滑動與縮圖、全螢幕縮放與關閉、返回鍵同步、控制器縮回解鎖、AI alt／概念商品／主圖 alt、錯誤與空陣列退回、單張、URL 重組無 Bearer）；`engagement_test.dart` 更新公開圖庫請求預期。
+- 驗證（repo 內 `work/flutter`）：`dart format lib test test_support` 無變更；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **98 通過、2 項既有 opt-in live 略過**。未跑真機或真後端。未改 pubspec.yaml／pubspec.lock。
+- APK：main 的 run 45816874935（11/26）在 Verify 35 秒時被取消、非失敗；11/30 已在 main 手動重跑 run 46344099199 成功，`sandbox-latest` 已更新為 `978fd21`（Commerce V2）。本 PR 合併後 push 到 main 會自動再建置發布含圖庫的版本。
+
 ## 2026-11-25：Commerce V2 App 總結（分支 `feat/commerce-v2-specs`，未合併）
 
 - 依 API 契約（CATALOG_SEARCH_API、ENGAGEMENT_API、WAREHOUSE_API、SUPPORT_API）完成 Phase 1–6 顧客功能；員工功能（Phase 7）只在 Web。各階段細節見下方四段。

@@ -163,7 +163,9 @@ void main() {
   testWidgets(
     'guest heart shows login prompt and navigates without private requests',
     (tester) async {
-      final adapter = Adapter((_) async => response(200, product(1)));
+      final adapter = Adapter(
+        (r) async => response(200, r.path.endsWith('/image') ? [] : product(1)),
+      );
       await mount(
         tester,
         adapter,
@@ -177,7 +179,14 @@ void main() {
       await tester.tap(find.text('前往登入'));
       await tester.pumpAndSettle();
       expect(find.text('目的地 /login'), findsOneWidget);
-      expect(adapter.requests.map((r) => r.path), ['catalog/products/p1']);
+      expect(adapter.requests.map((r) => r.path), [
+        'catalog/products/p1',
+        'catalog/products/p1/image',
+      ]);
+      expect(
+        adapter.requests.every((r) => r.headers['Authorization'] == null),
+        isTrue,
+      );
     },
   );
 
