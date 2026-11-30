@@ -369,6 +369,7 @@ class Writes extends ChangeNotifier {
     final refreshOnConflict =
         pending!.path.startsWith('shipments/') ||
         pending!.path.startsWith('promotions/') ||
+        pending!.path.startsWith('reviews/') ||
         pending!.path.startsWith('support-tickets/');
     try {
       result = await _send();

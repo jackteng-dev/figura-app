@@ -9,11 +9,13 @@ import 'core/providers.dart';
 import 'features/auth.dart';
 import 'features/catalog.dart';
 import 'features/common.dart';
+import 'features/discovery.dart';
 import 'features/engagement.dart';
 import 'features/finance.dart';
 import 'features/loyalty.dart';
 import 'features/orders.dart';
 import 'features/promotions.dart';
+import 'features/reviews.dart';
 import 'features/shipments.dart';
 import 'features/shopping.dart';
 import 'features/support.dart';
@@ -29,6 +31,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           path == '/login' ||
           path == '/account' ||
           path == '/promotions' ||
+          path == '/calendar' ||
           path == '/account/site-pages' ||
           path.startsWith('/account/site-pages/') ||
           path.startsWith('/products') ||
@@ -63,6 +66,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
           GoRoute(
+            path: '/calendar',
+            builder: (_, _) => const ReleaseCalendarScreen(),
+          ),
+          GoRoute(
             path: '/promotions',
             builder: (_, _) => const PromotionsScreen(),
           ),
@@ -78,6 +85,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'invoice-profile',
                 builder: (_, _) => const InvoiceProfileScreen(),
+              ),
+              GoRoute(
+                path: 'reviews',
+                builder: (_, _) => const MyReviewsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'products/:id',
+                    builder: (_, s) =>
+                        ReviewEditorScreen(productId: s.pathParameters['id']!),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'browsing',
+                builder: (_, _) => const BrowsingScreen(),
               ),
               GoRoute(
                 path: 'invoices',
@@ -374,7 +396,12 @@ class PendingBanner extends ConsumerWidget {
                                       e is ShopError &&
                                       e.status == 409
                                   ? '出貨單已變更'
-                                  : p.path.startsWith('promotions/') &&
+                                  : p.path.startsWith('reviews/') &&
+                                        e is ShopError &&
+                                        e.status == 404
+                                  ? reviewsUnavailable
+                                  : (p.path.startsWith('promotions/') ||
+                                            p.path.startsWith('reviews/')) &&
                                         e is ShopError &&
                                         e.status == 409
                                   ? e.detail ?? e.message
@@ -395,6 +422,10 @@ class PendingBanner extends ConsumerWidget {
                               ? 'notification-preferences'
                               : p.path == 'invoice-profile'
                               ? 'invoice-profile'
+                              : p.path == 'personalization'
+                              ? 'personalization'
+                              : p.path == 'browsing'
+                              ? 'browsing'
                               : p.path == 'birthday' || p.path == 'referral'
                               ? 'loyalty'
                               : p.path.startsWith('favorites/')
@@ -431,6 +462,10 @@ class PendingBanner extends ConsumerWidget {
                               ? 'Email 通知：${data['emailEnabled'] == true ? '開' : '關'}\n訂單通知：${data['orderUpdates'] == true ? '開' : '關'}\n商品提醒：${data['productAlerts'] == true ? '開' : '關'}\n版本：${data['version']}'
                               : resource == 'invoice-profile'
                               ? '$invoiceNotice\n${invoiceProfileSummary(object(data))}'
+                              : resource == 'personalization'
+                              ? '個人化：${data['enabled'] == true ? '開' : '關'}'
+                              : resource == 'browsing'
+                              ? objects(data).map((p) => p['title']).join('\n')
                               : resource == 'loyalty'
                               ? '生日：${dateLabel(data['birthday'])}\n我的推薦碼：${data['referralCode'] ?? '尚未產生'}\n可填寫推薦碼：${data['referralAvailable'] == true ? '是' : '否'}\n${p.path == 'referral' && p.method == 'POST' ? '原填寫推薦碼：${p.body['code']}\n若目前已無法填寫，請勿再送出；結果有疑問請聯絡客服。' : ''}'
                               : resource == 'favorites/ids'

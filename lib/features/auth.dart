@@ -8,6 +8,7 @@ import '../core/api.dart';
 import '../core/identity.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'discovery.dart';
 import 'finance.dart';
 import 'engagement.dart';
 
@@ -187,6 +188,7 @@ class AccountScreen extends ConsumerWidget {
             child: const Text('會員權益中心'),
           ),
           const InvoiceAccountLinks(),
+          const ReviewDiscoveryAccountLinks(),
           OutlinedButton(
             onPressed: () => context.push('/account/coupons'),
             child: const Text('優惠券中心'),

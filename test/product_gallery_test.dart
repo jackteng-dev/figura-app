@@ -58,6 +58,10 @@ Future<ShopApi> mount(
     if (request.path == 'catalog/products/p1/image') {
       return response(fail ? 503 : 200, fail ? null : images ?? gallery());
     }
+    if (request.path.contains('/reviews?') ||
+        request.path.endsWith('/recommendations')) {
+      return response(200, []);
+    }
     expect(request.path, 'catalog/products/p1');
     return response(200, item);
   });
