@@ -126,6 +126,13 @@ void main() {
       var favorite = false;
       final adapter = Adapter((r) async {
         if (r.path == 'catalog/products/p1') return response(200, product(1));
+        if (r.path.contains('/reviews?') ||
+            r.path.endsWith('/recommendations')) {
+          return response(200, []);
+        }
+        if (r.path == 'mobile/customer/personalization') {
+          return response(200, {'enabled': false});
+        }
         if (r.path == 'mobile/customer/product-alerts') {
           return response(200, []);
         }
@@ -164,7 +171,8 @@ void main() {
     'guest heart shows login prompt and navigates without private requests',
     (tester) async {
       final adapter = Adapter(
-        (r) async => response(200, r.path.endsWith('/image') ? [] : product(1)),
+        (r) async =>
+            response(200, r.path == 'catalog/products/p1' ? product(1) : []),
       );
       await mount(
         tester,
@@ -179,10 +187,14 @@ void main() {
       await tester.tap(find.text('前往登入'));
       await tester.pumpAndSettle();
       expect(find.text('目的地 /login'), findsOneWidget);
-      expect(adapter.requests.map((r) => r.path), [
-        'catalog/products/p1',
-        'catalog/products/p1/image',
-      ]);
+      expect(
+        adapter.requests.map((r) => r.path),
+        containsAll(['catalog/products/p1', 'catalog/products/p1/image']),
+      );
+      expect(
+        adapter.requests.every((r) => r.path.startsWith('catalog/')),
+        isTrue,
+      );
       expect(
         adapter.requests.every((r) => r.headers['Authorization'] == null),
         isTrue,

@@ -1,5 +1,17 @@
 # Shop_app 交接
 
+## 2026-12-01：Commerce V3 Phase 5 顧客評價、推薦、瀏覽與日曆（分支 `feat/v3-reviews`，未提交）
+
+- 從上次中斷留下的未追蹤 `lib/features/reviews.dart` 繼續。唯讀使用 `git show feat/v3-reviews:...` 核對 figura-api 的 Review／Discovery／Catalog controllers、ReviewPayloads、Review／Calendar／Recommendation services、契約 §6 與 V40 權限；後端工作目錄目前為 `feat/v3-notify`，未切換或修改。只改 figura-app，未操作資料庫，未引入員工 API，pubspec.yaml／pubspec.lock 未改。
+- `reviews.dart`：商品評分摘要與各星數、20 筆一頁的公開評價、遮罩姓名、已購買、server demoLabel、商家回覆與最多三張公開圖片（以可信 API base URL 重組、不附 Bearer）。沒有評價只顯示「尚無評價」。公開列表沒有 enabled 欄位，無法分辨 gate 關閉與尚無公開評價，空列表採中性「評價功能尚未開放」；寫入 404 也顯示此狀態。
+- 登入後可投有幫助／撤回、檢舉、從商品進入撰寫／編輯／刪除本人評價；會員入口 `/account/reviews` 列本人狀態，編輯路由重新核對公開商品與本人評價。AI_CONCEPT 不提供評價表單，直接進入編輯路由也擋下；DELETED 墓碑不可重新建立。文字表單依 DTO 驗證 1–5 星、標題 60 字、內文 10–2000 字，編輯保留已有圖片。repo 沒有圖片挑選功能，本次不新增套件，圖片上傳列入 PROGRESS 待辦。
+- 評價寫入僅送 requestId／expectedVersion 與 DTO 允許欄位，沿用 `Writes` 安全 pending／owner 隔離；未知結果只由 PendingBanner 明確使用原 UUID/body 核對重送，不自動重送。409 重讀最新資料並保留手動操作；ACK 後讀取失敗僅重讀。
+- `discovery.dart`：商品詳情推薦帶 server reason，全部走公開 catalog。商品 GET 成功後才另啟動 Bearer personalization GET，enabled=true 且同一登入顧客、無 pending／busy 才 POST browsing/{id}；訪客、停用、顧客變更或失敗均靜默略過，不排程重試。會員 `/account/browsing` 顯示最近瀏覽、全部清除及個人化開關，關閉即由後端清除紀錄；PUT 僅送 `{enabled}`，未知結果只重讀設定／紀錄核對，不重送。
+- 現貨／預購目錄新增公開 `/calendar` 入口；依月讀公開 calendar，保留 monthOnly「日期未定」、台北截止時間與到貨「預估」。區間結束日依 API exclusive end 減一天，跨月區間歸入目前查看月份並保留完整日期。App 不提供 ICS 下載。
+- 新增 `test/reviews_test.dart`／`test/discovery_test.dart` 共 27 項測試，涵蓋投影解析、Unicode 遮罩、零評價、demo／商家隱私／圖片 URL、票／檢舉 DTO、AI、建立／編輯／刪除、404／409、未知結果重建原 body、ACK 後 GET 失敗、瀏覽時序／停用／失敗／登入隔離、個人化核對、推薦導向、日曆精度與入口。既有商品／圖庫／收藏測試補齊新增公開端點 fake 回應。
+- 驗證：repo-local `dart format lib test test_support`、`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` **171 通過，2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功。未驗證真後端、Android／iOS 真機、正式簽章或商店上架。
+- 已讀現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff；HEAD `177f9aa`，疊在 P9。fetch 因 `.git/FETCH_HEAD` 權限被拒，無法核對最新遠端，未更新分支。已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑；依使用者指示不 commit／push／開 PR。
+
 ## 2026-11-30：Commerce V3 Phase 9 顧客發票（分支 `feat/v3-finance`，未提交）
 
 - 唯讀核對 figura-api `COMMERCE_V3_API_CONTRACT.md` §3.2、`FinancePayloads.Profile`、`FinanceController`、`InvoiceService` 與 `InvoiceRules`。只修改 figura-app；未新增相依、未操作資料庫、員工功能仍僅 Web。

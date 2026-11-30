@@ -8,8 +8,10 @@ import 'common.dart';
 import 'catalog_gallery.dart';
 import 'catalog_search.dart';
 import 'catalog_specs.dart';
+import 'discovery.dart';
 import 'engagement.dart';
 import 'promotions.dart';
+import 'reviews.dart';
 
 class CatalogScreen extends ConsumerWidget {
   final bool preorder;
@@ -22,6 +24,12 @@ class CatalogScreen extends ConsumerWidget {
         title: const Text('優惠活動'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/promotions'),
+      ),
+      ListTile(
+        leading: const Icon(Icons.calendar_month),
+        title: const Text('發售日曆'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/calendar'),
       ),
       Expanded(
         child: preorder
@@ -113,7 +121,9 @@ class ProductScreen extends ConsumerWidget {
   const ProductScreen({super.key, required this.id});
   @override
   Widget build(BuildContext context, WidgetRef ref) => RequestView(
-    load: () => ref.read(apiProvider).publicGet('products/$id'),
+    key: ValueKey(id),
+    load: () =>
+        loadProductDetail(ref.read(apiProvider), ref.read(writesProvider), id),
     render: (data, reload) {
       final j = object(data);
       return ListView(
@@ -169,6 +179,12 @@ class ProductScreen extends ConsumerWidget {
             ]),
           ),
           ProductSpecs(product: j),
+          ProductReviews(
+            key: ValueKey('reviews/$id'),
+            product: j,
+            onChanged: reload,
+          ),
+          ProductRecommendations(productId: id),
         ],
       );
     },
