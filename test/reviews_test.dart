@@ -47,7 +47,7 @@ Adapter fixture(Future<ResponseBody?> Function(RequestOptions) handle) =>
       if (r.path == 'catalog/products/p1') return response(200, product());
       if (r.path == 'mobile/customer/reviews') return response(200, []);
       if (r.path == 'mobile/customer/me') return response(200, {});
-      if (r.path.contains('/notifications?')) {
+      if (r.path.endsWith('/notifications/unread-count')) {
         return response(200, {'unread': 0});
       }
       if (r.path.endsWith('/image') ||

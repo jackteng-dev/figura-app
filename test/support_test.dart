@@ -470,7 +470,7 @@ void main() {
           'phone': '0912345678',
         });
       }
-      if (r.path.contains('notifications?')) {
+      if (r.path.endsWith('/notifications/unread-count')) {
         return response(200, {'unread': 0});
       }
       return response(
@@ -482,6 +482,7 @@ void main() {
       );
     });
     await mount(tester, adapter, '/account');
+    await tester.scrollUntilVisible(find.text('客服中心'), 150);
     await tap(tester, '客服中心');
     for (final status in supportStatuses.values) {
       await tester.scrollUntilVisible(find.textContaining(status), 100);

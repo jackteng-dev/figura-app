@@ -14,7 +14,7 @@ import 'support_test.dart' show mount, tap, uuid;
 Adapter fixtureAdapter(Future<ResponseBody> Function(RequestOptions) respond) =>
     Adapter((r) async {
       if (r.path.endsWith('/me')) return response(200, {});
-      if (r.path.contains('/notifications?')) {
+      if (r.path.endsWith('/notifications/unread-count')) {
         return response(200, {'unread': 0});
       }
       if (r.path.contains('/order-tenders/')) return response(200, []);

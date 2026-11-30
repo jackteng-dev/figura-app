@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
 import '../core/api.dart';
 import '../core/models.dart';
@@ -209,6 +210,7 @@ class EngagementList extends StatefulWidget {
   final Widget Function(Json, VoidCallback) item;
   final String title, empty;
   final List<Widget> actions;
+  final List<Widget> Function(List<Json>, VoidCallback)? actionsBuilder;
   const EngagementList({
     super.key,
     required this.load,
@@ -216,6 +218,7 @@ class EngagementList extends StatefulWidget {
     required this.title,
     required this.empty,
     this.actions = const [],
+    this.actionsBuilder,
   });
   @override
   State<EngagementList> createState() => _EngagementListState();
@@ -294,6 +297,7 @@ class _EngagementListState extends State<EngagementList> {
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         ...widget.actions,
+        ...?widget.actionsBuilder?.call(items, reload),
         for (final item in items) widget.item(item, reload),
         if (loading) const Center(child: CircularProgressIndicator()),
         if (error != null) ...[
@@ -358,32 +362,101 @@ class FavoritesScreen extends ConsumerWidget {
   );
 }
 
+const notificationCategories = {
+  'ORDER': '訂單通知',
+  'PREORDER': '預購通知',
+  'PRODUCT_ALERT': '商品提醒',
+  'PROMOTION': '優惠活動',
+  'LOYALTY': '會員權益',
+};
+const notificationChannels = {'INBOX': '站內通知', 'EMAIL': 'Email', 'PUSH': '推播'};
+
+bool lockedInbox(String category, String channel) =>
+    channel == 'INBOX' && (category == 'ORDER' || category == 'PREORDER');
+
+/// Fill missing entries using the server's legacy defaults. Marketing is opt-in.
+List<Json> notificationPreferences(Json data) => [
+  for (final category in notificationCategories.keys)
+    for (final channel in notificationChannels.keys)
+      {
+        'category': category,
+        'channel': channel,
+        'enabled':
+            lockedInbox(category, channel) ||
+            (objects(data['channels'] ?? [])
+                        .where(
+                          (p) =>
+                              p['category'] == category &&
+                              p['channel'] == channel,
+                        )
+                        .firstOrNull?['enabled']
+                    as bool? ??
+                (category == 'PROMOTION'
+                    ? false
+                    : channel != 'EMAIL' ||
+                          data['emailEnabled'] == true &&
+                              data[category == 'PRODUCT_ALERT'
+                                      ? 'productAlerts'
+                                      : 'orderUpdates'] !=
+                                  false)),
+      },
+];
+
+String notificationPreferencesSummary(Json data) => [
+  for (final p in notificationPreferences(data))
+    '${notificationCategories[p['category']]}／${notificationChannels[p['channel']]}：${p['enabled'] == true ? '開' : '關'}',
+  '版本：${data['version']}',
+].join('\n');
+
+/// Preserve the exact server timestamp (including fractional seconds) in the write.
+String? newestNotificationTime(List<Json> items) {
+  String? newest;
+  DateTime? latest;
+  for (final item in items) {
+    final value = item['createdAt'];
+    final time = value is String ? DateTime.tryParse(value) : null;
+    if (time != null && (latest == null || time.isAfter(latest))) {
+      newest = value as String;
+      latest = time;
+    }
+  }
+  return newest;
+}
+
 class NotificationPreferencesScreen extends ConsumerWidget {
   const NotificationPreferencesScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => RequestView(
+    key: ValueKey(ref.watch(writesProvider).revision),
     load: () =>
         ref.read(apiProvider).request('GET', 'notification-preferences'),
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
         infoCard('通知設定', [
-          const Text('以下偏好只控制 Email，站內通知一律保留。'),
+          const Text('可依類別設定通知管道；訂單及預購的站內通知固定開啟。優惠活動預設關閉。'),
           if (data['emailVerified'] != true)
             const Text('需先驗證 Email 才能收到 Email 通知'),
           if (data['emailDeliveryActive'] != true)
             const Text('目前為測試環境，Email 不會實際寄出'),
-          for (final entry in const {
-            'emailEnabled': 'Email 通知',
-            'orderUpdates': '訂單通知',
-            'productAlerts': '商品提醒',
-          }.entries)
+          const Text('此 App 版本尚未啟用推播；目前推播服務僅為模擬。'),
+          for (final preference in notificationPreferences(object(data)))
             SwitchListTile(
-              title: Text(entry.value),
-              value: data[entry.key] == true,
+              key: ValueKey(
+                '${preference['category']}/${preference['channel']}',
+              ),
+              title: Text(
+                '${notificationCategories[preference['category']]}／${notificationChannels[preference['channel']]}',
+              ),
+              subtitle:
+                  lockedInbox(preference['category'], preference['channel'])
+                  ? const Text('固定開啟')
+                  : null,
+              value: preference['enabled'] == true,
               onChanged:
                   ref.watch(writesProvider).busy ||
-                      ref.watch(writesProvider).pending != null
+                      ref.watch(writesProvider).pending != null ||
+                      lockedInbox(preference['category'], preference['channel'])
                   ? null
                   : (value) async {
                       try {
@@ -391,10 +464,17 @@ class NotificationPreferencesScreen extends ConsumerWidget {
                           'PUT',
                           'notification-preferences',
                           {
-                            'emailEnabled': data['emailEnabled'],
-                            'orderUpdates': data['orderUpdates'],
-                            'productAlerts': data['productAlerts'],
-                            entry.key: value,
+                            'channels': [
+                              for (final p in notificationPreferences(
+                                object(data),
+                              ))
+                                {
+                                  ...p,
+                                  if (p['category'] == preference['category'] &&
+                                      p['channel'] == preference['channel'])
+                                    'enabled': value,
+                                },
+                            ],
                             'expectedVersion': data['version'],
                           },
                         );
@@ -419,15 +499,18 @@ class NotificationsEntry extends ConsumerWidget {
   const NotificationsEntry({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => RequestView(
-    load: () => ref
-        .read(apiProvider)
-        .request('GET', 'notifications?page=1&pageSize=1&unread=false'),
+    load: () =>
+        ref.read(apiProvider).request('GET', 'notifications/unread-count'),
     render: (data, reload) => OutlinedButton.icon(
       onPressed: () async {
         await context.push('/account/notifications');
         reload();
       },
-      icon: const Icon(Icons.notifications_outlined),
+      icon: Badge(
+        isLabelVisible: (data['unread'] as num) > 0,
+        label: Text('${data['unread']}'),
+        child: const Icon(Icons.notifications_outlined),
+      ),
       label: Text('通知（${data['unread']} 則未讀）'),
     ),
   );
@@ -441,10 +524,9 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  int revision = 0;
   @override
   Widget build(BuildContext context) => EngagementList(
-    key: ValueKey(revision),
+    key: ValueKey(ref.watch(writesProvider).revision),
     title: '通知',
     empty: '目前沒有通知',
     load: (page) async => object(
@@ -452,14 +534,25 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .read(apiProvider)
           .request('GET', 'notifications?page=$page&pageSize=20&unread=false'),
     ),
-    actions: [
+    actionsBuilder: (items, reload) => [
       WriteButton(
         label: '全部標為已讀',
+        enabled: newestNotificationTime(items) != null,
         action: () async {
-          await ref.read(writesProvider).run('POST', 'notifications/read', {
-            'all': true,
-          });
-          if (mounted) setState(() => revision++);
+          final before = newestNotificationTime(items);
+          if (before == null) return;
+          try {
+            await ref.read(writesProvider).run(
+              'POST',
+              'notifications/read-all',
+              {'requestId': const Uuid().v4(), 'before': before},
+              replayable: true,
+            );
+            reload();
+          } on ShopError catch (e) {
+            if (e.status == 409) reload();
+            rethrow;
+          }
         },
       ),
     ],

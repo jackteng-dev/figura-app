@@ -54,7 +54,7 @@ Json entry({String account = 'POINTS', String id = 'e1'}) => {
 Adapter adapterFor(Future<ResponseBody?> Function(RequestOptions) handle) =>
     Adapter((r) async {
       if (r.path.endsWith('/me')) return response(200, {});
-      if (r.path.contains('/notifications?')) {
+      if (r.path.endsWith('/notifications/unread-count')) {
         return response(200, {'unread': 0});
       }
       final result = await handle(r);

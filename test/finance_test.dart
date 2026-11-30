@@ -25,7 +25,7 @@ Adapter fixture(Future<ResponseBody?> Function(RequestOptions) handle) =>
       final result = await handle(r);
       if (result != null) return result;
       if (r.path.endsWith('/me')) return response(200, {});
-      if (r.path.contains('/notifications?')) {
+      if (r.path.endsWith('/notifications/unread-count')) {
         return response(200, {'unread': 0});
       }
       if (r.path.endsWith('/loyalty')) return response(200, summary());
