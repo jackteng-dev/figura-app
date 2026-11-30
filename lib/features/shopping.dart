@@ -460,7 +460,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
             ] else ...[
               if (groups.length > 1)
-                Text('這次結帳會拆成 ${groups.length} 張訂單：現貨一張、每個預購批次各一張，各自付款與出貨。'),
+                Text(
+                  '這次結帳會拆成 ${groups.length} 張訂單：現貨一張、每個預購批次各一張，各自付款，依所選寄送方式出貨。',
+                ),
               for (final g in groups) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -470,6 +472,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 Text(
                   g['arrivalFrom'] != null
                       ? '預估到貨 ${dateLabel(g['arrivalFrom'])} ～ ${dateLabel(g['arrivalTo'])}'
+                      : (purchase['deliveryStrategy'] ?? strategy) ==
+                                'COMBINED' &&
+                            groups.length > 1
+                      ? '付款後等預購到齊一起寄出'
                       : '付款後出貨',
                 ),
                 ...objects(g['lines']).map(
@@ -602,7 +608,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               moneyRow('合計', subtotal, emphasis: true),
           ]),
           const Text(
-            '目前採整筆付款的模擬流程。訂單建立後保留 30 分鐘，預購不晚於截單時間；多張訂單會一起建立，任一張無法建立就全部不建立。',
+            '付款為模擬流程（訂金制預購先付訂金，到貨通知後付尾款）。訂單建立後保留 30 分鐘，預購不晚於截單時間；多張訂單會一起建立，任一張無法建立就全部不建立。',
           ),
           const SizedBox(height: 16),
           WriteButton(

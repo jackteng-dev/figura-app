@@ -285,8 +285,15 @@ class ShopApi extends ChangeNotifier {
   String imageUrl(Json product) {
     final image = product['image'];
     if (image == null) return '';
+    return galleryImageUrl(
+      product['id'] as String,
+      object(image)['id'] as String,
+    );
+  }
+
+  String galleryImageUrl(String productId, String imageId) {
     // Rebuild a known public route, never attach bearer tokens or trust arbitrary image URLs.
-    return '${dio.options.baseUrl}catalog/products/${Uri.encodeComponent(product['id'] as String)}/image/${Uri.encodeComponent(object(image)['id'] as String)}';
+    return '${dio.options.baseUrl}catalog/products/${Uri.encodeComponent(productId)}/image/${Uri.encodeComponent(imageId)}';
   }
 }
 
