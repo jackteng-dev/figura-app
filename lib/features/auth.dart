@@ -8,6 +8,7 @@ import '../core/api.dart';
 import '../core/identity.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'finance.dart';
 import 'engagement.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -185,6 +186,7 @@ class AccountScreen extends ConsumerWidget {
             onPressed: () => context.push('/account/loyalty'),
             child: const Text('會員權益中心'),
           ),
+          const InvoiceAccountLinks(),
           OutlinedButton(
             onPressed: () => context.push('/account/coupons'),
             child: const Text('優惠券中心'),

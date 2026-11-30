@@ -273,6 +273,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('測試門市・台北信義').last);
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('建立訂單'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.tap(find.text('建立訂單'));
       await tester.pumpAndSettle();
       expect(firstBody, isNotNull);

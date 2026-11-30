@@ -6,6 +6,7 @@ import '../core/api.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'finance.dart';
 
 const loyaltyKinds = {
   'EARN': '消費回饋',
@@ -77,6 +78,7 @@ class _MemberCenterScreenState extends ConsumerState<MemberCenterScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           const Text('會員權益中心', style: TextStyle(fontSize: 28)),
+          const InvoiceAccountLinks(),
           if (j['enabled'] != true) const Text('會員點數功能尚未啟用，目前無法使用點數與購物金折抵。'),
           infoCard('會員等級', [
             Text(tier['name'] ?? '未分級', style: const TextStyle(fontSize: 24)),
