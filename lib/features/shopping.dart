@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
@@ -365,6 +366,10 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final codeInput = TextEditingController();
+  final pointsInput = TextEditingController(text: '0');
+  final creditInput = TextEditingController(text: '0');
+  int pointsToUse = 0, creditToUse = 0;
+  String? tenderError;
   List<String> couponCodes = [];
   List<Json> coupons = [];
   String? codeError;
@@ -374,6 +379,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     queryParameters: {
       'shippingMethod': method,
       'deliveryStrategy': strategy,
+      'pointsToUse': '$pointsToUse',
+      'creditToUse': '$creditToUse',
       if (couponCodes.isNotEmpty) 'couponCodes': couponCodes,
       if (coupons.isNotEmpty)
         'couponIds': coupons.map((j) => j['id'] as String).toList(),
@@ -400,6 +407,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   @override
   void dispose() {
     codeInput.dispose();
+    pointsInput.dispose();
+    creditInput.dispose();
     super.dispose();
   }
 
@@ -417,6 +426,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       method = p.body['shippingMethod'] ?? 'HOME';
       strategy = p.body['deliveryStrategy'] ?? 'SPLIT';
       store = p.body['pickupStoreId'];
+      pointsToUse = (p.body['pointsToUse'] as num? ?? 0).toInt();
+      creditToUse = (p.body['creditToUse'] as num? ?? 0).toInt();
+      pointsInput.text = '$pointsToUse';
+      creditInput.text = '$creditToUse';
       couponCodes = List<String>.from(p.body['couponCodes'] ?? []);
       coupons = [
         for (final id in p.body['couponIds'] ?? []) {'id': id, 'name': id},
@@ -531,6 +544,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
                 if (!restoring && (g['discountTwd'] as num? ?? 0) > 0)
                   moneyRow('優惠折抵', -(g['discountTwd'] as num)),
+                if (!restoring && (g['pointsTwd'] as num? ?? 0) > 0)
+                  moneyRow('點數折抵', -(g['pointsTwd'] as num)),
+                if (!restoring && (g['creditTwd'] as num? ?? 0) > 0)
+                  moneyRow('購物金折抵', -(g['creditTwd'] as num)),
                 moneyRow('這張訂單', g['totalTwd']),
                 if ((g['payLaterTwd'] as num? ?? 0) > 0)
                   Text(
@@ -616,6 +633,81 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ))
                   Text('未套用：${p['name'] ?? p['code'] ?? '優惠券'}：${p['reason']}'),
               ],
+            ]),
+          if (!preorder)
+            infoCard('點數與購物金', [
+              const Text('1 點折 1 元；先折點數再折購物金。實際可用量以報價為準，訂金制僅折尾款，每張訂單至少應付 1 元。'),
+              for (final isPoints in [true, false]) ...[
+                Text(
+                  isPoints
+                      ? '點數餘額：${purchase['pointsBalance'] ?? 0} 點'
+                      : '購物金餘額：${twd(purchase['creditBalance'])}',
+                ),
+                TextField(
+                  controller: isPoints ? pointsInput : creditInput,
+                  enabled: !locked,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: isPoints ? '使用點數' : '使用購物金',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                TextButton(
+                  onPressed: locked
+                      ? null
+                      : () {
+                          final balance =
+                              (purchase[isPoints
+                                              ? 'pointsBalance'
+                                              : 'creditBalance']
+                                          as num? ??
+                                      0)
+                                  .toInt()
+                                  .clamp(0, 99999999);
+                          setState(() {
+                            (isPoints ? pointsInput : creditInput).text =
+                                '$balance';
+                            if (isPoints) {
+                              pointsToUse = balance;
+                            } else {
+                              creditToUse = balance;
+                            }
+                            tenderError = null;
+                          });
+                        },
+                  child: Text('全部使用${isPoints ? '點數' : '購物金'}'),
+                ),
+              ],
+              if (tenderError != null) Text(tenderError!),
+              OutlinedButton(
+                onPressed: locked
+                    ? null
+                    : () {
+                        final points = int.tryParse(pointsInput.text.trim());
+                        final credit = int.tryParse(creditInput.text.trim());
+                        setState(() {
+                          if (points == null ||
+                              credit == null ||
+                              points < 0 ||
+                              credit < 0 ||
+                              points > 99999999 ||
+                              credit > 99999999) {
+                            tenderError = '請輸入 0–99999999 的整數';
+                            return;
+                          }
+                          tenderError = null;
+                          pointsToUse = points;
+                          creditToUse = credit;
+                          pointsInput.text = '$points';
+                          creditInput.text = '$credit';
+                        });
+                      },
+                child: const Text('更新折抵報價'),
+              ),
+              if (pointsInput.text != '$pointsToUse' ||
+                  creditInput.text != '$creditToUse')
+                const Text('折抵輸入已變更，請先更新折抵報價。'),
             ]),
           infoCard('收件地址', [
             if (selectedAddress != null)
@@ -721,12 +813,26 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               moneyRow('運費', preorder ? 0 : purchase['shippingTwd']),
               if (!preorder)
                 moneyRow('優惠折抵', -(purchase['discountTwd'] as num? ?? 0)),
+              if (!preorder) ...[
+                moneyRow('點數折抵', -(purchase['pointsTwd'] as num? ?? 0)),
+                moneyRow('購物金折抵', -(purchase['creditTwd'] as num? ?? 0)),
+              ],
               if (!preorder && purchase['payNowTwd'] != null)
                 moneyRow('現在應付', purchase['payNowTwd']),
               if (!preorder && (purchase['payLaterTwd'] as num? ?? 0) > 0)
                 moneyRow('之後應付尾款', purchase['payLaterTwd']),
             ],
             if (restoring) const Text('上一筆結帳結果未確認：請用原編號核對／重試，金額與配送以原操作為準。'),
+            if (restoring) ...[
+              moneyRow(
+                '原操作點數折抵',
+                -(pendingCheckout.body['pointsToUse'] as num? ?? 0),
+              ),
+              moneyRow(
+                '原操作購物金折抵',
+                -(pendingCheckout.body['creditToUse'] as num? ?? 0),
+              ),
+            ],
             if (restoring)
               moneyRow(
                 '原操作應付金額',
@@ -742,7 +848,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 16),
           WriteButton(
             label: '建立訂單',
-            enabled: valid && selectedAddress != null,
+            enabled:
+                valid &&
+                selectedAddress != null &&
+                (preorder ||
+                    (pointsInput.text == '$pointsToUse' &&
+                        creditInput.text == '$creditToUse')),
             action: () async {
               final body = <String, dynamic>{
                 'requestId': const Uuid().v4(),
@@ -757,6 +868,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   'expectedTotalTwd': subtotal,
                   'shippingMethod': method,
                   'deliveryStrategy': purchase['deliveryStrategy'] ?? strategy,
+                  // Always submit the server's capped values, never the raw inputs.
+                  'pointsToUse': purchase['pointsTwd'] ?? 0,
+                  'creditToUse': purchase['creditTwd'] ?? 0,
                   if (method == 'CVS') 'pickupStoreId': store,
                   if (couponCodes.isNotEmpty)
                     'couponCodes': List<String>.of(couponCodes),

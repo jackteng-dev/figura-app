@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'loyalty.dart';
 import 'promotions.dart';
 
 /// 統一訂單中心（後端 /order-center）：現貨與預購同一個列表，伺服器端篩選、排序與全域分頁。
@@ -185,6 +186,8 @@ class OrderScreen extends ConsumerWidget {
                 id: id,
                 order: j,
               ),
+            if ((j['discountTwd'] as num? ?? 0) > 0)
+              OrderTenders(kind: preorder ? 'PREORDER' : 'STOCK', id: id),
             // Phase 4：訂金制預購（訂金確保名額，到貨通知後付尾款）
             if (preorder && j['paymentMode'] == 'DEPOSIT')
               infoCard('訂金與尾款', [

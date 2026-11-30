@@ -1,5 +1,16 @@
 # Shop_app 交接
 
+## 2026-11-30：Commerce V3 Phase 2 顧客會員權益（分支 `feat/v3-loyalty`，未提交）
+
+- 依 figura-api `docs/commerce-v3/COMMERCE_V3_API_CONTRACT.md` §2、`LoyaltyService` Summary／TierView／Entry／Tender、`LoyaltyController` 與 `CheckoutPayloads` 實作。僅修改 figura-app、繁體中文 UI、未新增相依套件；員工功能留在 Web，未操作資料庫。
+- 購物車結帳新增點數／購物金輸入、餘額、全部使用與更新報價。GET query 帶 `pointsToUse`／`creditToUse`；輸入變更後先更新報價才能下單。POST 使用報價的 `pointsTwd`／`creditTwd`，不使用輸入的未裁減數值。各子單與金額確認顯示點數／購物金折抵；訂金制僅折尾款。未知結果維持原 requestId／body，重建後鎖定輸入、顯示原操作折抵；409 只重讀報價，不自動下單。
+- 會員頁新增登入保護的 `/account/loyalty`「會員權益中心」：等級、近 365 天消費、下一級差額與進度、效期／回饋／權益；點數、30 天內到期提醒與最近到期日、購物金。帳戶明細依 POINTS／CREDIT 分頁查詢，每頁 20 筆，API 回傳純陣列，滿頁才提供下一頁；切換帳戶重設頁碼，顯示異動類型、餘額、剩餘點數、到期日及備註。
+- 生日只能設定一次，依 `birthdayEditable` 與既有生日停用輸入／按鈕；推薦碼可產生／顯示／複製，依 `referralAvailable` 開放填碼並正規化。這些 API 沒有 requestId，沿用 `Writes.run` 的不可重送 pending 與原生安全儲存／owner 隔離；未知結果只由 PendingBanner 重讀 loyalty 核對後解除，絕不自動重送。ACK 後讀取失敗只重讀。功能關閉時顯示說明並停用推薦碼產生／套用。
+- 有折抵的現貨／預購訂單另讀本人 `order-tenders/{STOCK|PREORDER}/{id}`，顯示點數／購物金及歸還狀態；明細失敗獨立重讀，不影響訂單金額與其他內容。
+- 新增 `test/loyalty_test.dart` 13 項 widget 測試：報價 query 與裁減後下單、原 requestId／body 重建核對、全部使用／輸入驗證／409、會員入口／等級／餘額／到期／明細分頁、生日一次性及未知結果、推薦碼產生複製／套用／驗證／衝突／未知結果／ACK 後 GET 失敗、功能關閉與訪客保護、現貨／預購折抵明細失敗重讀。既有促銷 fixture 補上 order-tenders 空陣列。
+- 驗證（repo 內 `work/flutter`）：`dart format lib test test_support` 通過；`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` 127 通過、2 項既有 opt-in live 略過；`flutter build web --release --no-pub` 成功。未驗證真後端、真機、原生正式簽章或商店上架。
+- 開始時工作樹乾淨、HEAD `949b856`、分支正確；已讀本機與現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff。fetch 因沙箱禁止寫入 `.git/FETCH_HEAD` 失敗，無法確認最新遠端，未更新分支。已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑。依使用者指示不 commit／push／開 PR。
+
 ## 2026-11-30：Commerce V3 Phase 1 顧客優惠（分支 `feat/v3-promotions`，未提交）
 
 - 依 figura-api `docs/commerce-v3/COMMERCE_V3_API_CONTRACT.md` §1、`PromotionPayloads`／`CheckoutPayloads` 與 `OrderDiscount` 回應實作，僅修改 figura-app。全部 UI 為繁體中文；未新增 pub 相依，未實作員工功能，未操作資料庫。

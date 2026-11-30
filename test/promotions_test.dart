@@ -17,6 +17,7 @@ Adapter fixtureAdapter(Future<ResponseBody> Function(RequestOptions) respond) =>
       if (r.path.contains('/notifications?')) {
         return response(200, {'unread': 0});
       }
+      if (r.path.contains('/order-tenders/')) return response(200, []);
       return respond(r);
     });
 

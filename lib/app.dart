@@ -10,6 +10,7 @@ import 'features/auth.dart';
 import 'features/catalog.dart';
 import 'features/common.dart';
 import 'features/engagement.dart';
+import 'features/loyalty.dart';
 import 'features/orders.dart';
 import 'features/promotions.dart';
 import 'features/shipments.dart';
@@ -73,6 +74,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/account',
             builder: (_, _) => const AccountScreen(),
             routes: [
+              GoRoute(
+                path: 'loyalty',
+                builder: (_, _) => const MemberCenterScreen(),
+              ),
               GoRoute(
                 path: 'coupons',
                 builder: (_, _) => const CouponCenterScreen(),
@@ -379,6 +384,8 @@ class PendingBanner extends ConsumerWidget {
                               ? 'cart'
                               : p.path == 'notification-preferences'
                               ? 'notification-preferences'
+                              : p.path == 'birthday' || p.path == 'referral'
+                              ? 'loyalty'
                               : p.path.startsWith('favorites/')
                               ? 'favorites/ids'
                               : p.path.startsWith('product-alerts/')
@@ -411,6 +418,8 @@ class PendingBanner extends ConsumerWidget {
                                     .join('\n')
                               : resource == 'notification-preferences'
                               ? 'Email 通知：${data['emailEnabled'] == true ? '開' : '關'}\n訂單通知：${data['orderUpdates'] == true ? '開' : '關'}\n商品提醒：${data['productAlerts'] == true ? '開' : '關'}\n版本：${data['version']}'
+                              : resource == 'loyalty'
+                              ? '生日：${dateLabel(data['birthday'])}\n我的推薦碼：${data['referralCode'] ?? '尚未產生'}\n可填寫推薦碼：${data['referralAvailable'] == true ? '是' : '否'}\n${p.path == 'referral' && p.method == 'POST' ? '原填寫推薦碼：${p.body['code']}\n若目前已無法填寫，請勿再送出；結果有疑問請聯絡客服。' : ''}'
                               : resource == 'favorites/ids'
                               ? '目前收藏商品：${(data['productIds'] as List).join('、')}'
                               : resource == 'product-alerts'
