@@ -203,6 +203,14 @@ class AccountScreen extends ConsumerWidget {
           ),
           const NotificationsEntry(),
           OutlinedButton(
+            onPressed: () => context.push('/account/push-devices'),
+            child: const Text('推播裝置'),
+          ),
+          OutlinedButton(
+            onPressed: () => context.push('/account/identities'),
+            child: const Text('已綁定帳號'),
+          ),
+          OutlinedButton(
             onPressed: () => context.push('/account/support-tickets'),
             child: const Text('客服中心'),
           ),

@@ -9,6 +9,7 @@ import 'core/providers.dart';
 import 'features/auth.dart';
 import 'features/catalog.dart';
 import 'features/common.dart';
+import 'features/connected_accounts.dart';
 import 'features/discovery.dart';
 import 'features/engagement.dart';
 import 'features/finance.dart';
@@ -161,6 +162,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'notifications',
                 builder: (_, _) => const NotificationsScreen(),
+              ),
+              GoRoute(
+                path: 'push-devices',
+                builder: (_, _) => const PushDevicesScreen(),
+              ),
+              GoRoute(
+                path: 'identities',
+                builder: (_, _) => const LinkedAccountsScreen(),
               ),
             ],
           ),
@@ -434,6 +443,10 @@ class PendingBanner extends ConsumerWidget {
                               ? 'product-alerts'
                               : p.path == 'notifications/read'
                               ? 'notifications?page=1&pageSize=20&unread=false'
+                              : p.path.startsWith('push-devices/')
+                              ? 'push-devices'
+                              : p.path.startsWith('identities/')
+                              ? 'identities'
                               : p.path.startsWith('addresses')
                               ? 'addresses'
                               : p.path.startsWith('orders/')
@@ -459,7 +472,11 @@ class PendingBanner extends ConsumerWidget {
                                     .map((a) => Address(a).label)
                                     .join('\n')
                               : resource == 'notification-preferences'
-                              ? 'Email 通知：${data['emailEnabled'] == true ? '開' : '關'}\n訂單通知：${data['orderUpdates'] == true ? '開' : '關'}\n商品提醒：${data['productAlerts'] == true ? '開' : '關'}\n版本：${data['version']}'
+                              ? notificationPreferencesSummary(object(data))
+                              : resource == 'push-devices'
+                              ? pushDevicesSummary(data)
+                              : resource == 'identities'
+                              ? identitiesSummary(data)
                               : resource == 'invoice-profile'
                               ? '$invoiceNotice\n${invoiceProfileSummary(object(data))}'
                               : resource == 'personalization'

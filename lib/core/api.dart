@@ -367,6 +367,7 @@ class Writes extends ChangeNotifier {
     }
     dynamic result;
     final refreshOnConflict =
+        pending!.path == 'notifications/read-all' ||
         pending!.path.startsWith('shipments/') ||
         pending!.path.startsWith('promotions/') ||
         pending!.path.startsWith('reviews/') ||

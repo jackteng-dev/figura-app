@@ -1,5 +1,17 @@
 # Shop_app 交接
 
+## 2026-12-01：Commerce V3 Phase 6 通知中心與綁定帳號（分支 `feat/v3-notify`，未提交）
+
+- 唯讀核對 figura-api 同名分支的契約 §7、NotificationCenter／Oidc controllers、DTO 與服務。只修改 figura-app，未操作資料庫；未新增套件，pubspec.yaml／pubspec.lock 未改。
+- 會員通知入口使用 `notifications/unread-count` 並顯示徽章；全部已讀改為 `notifications/read-all`，送 UUID requestId 與已載入通知最新的原始 createdAt 作為 before（保留微秒、空列表停用）。沿用 Writes 的安全 pending／owner 隔離；未知結果只由 PendingBanner 明確用原 UUID/body 核對重送，409 重新載入，ACK 後 GET 失敗只重讀。
+- 通知偏好改為五種類別 × INBOX／EMAIL／PUSH；ORDER／PREORDER INBOX 固定開啟，PROMOTION 缺省全部關閉。PUT 僅送 channels 與 expectedVersion；409 重讀、須手動再操作，不自動覆寫；未知結果只讀完整管道設定與版本供核對。
+- 新增登入保護的 `/account/push-devices` 與 `/account/identities`，會員頁提供入口。推播裝置只顯示遮罩末六碼、可移除，沒有註冊 token／FCM SDK；明示此 App build 尚未啟用推播，後端目前僅 mock。
+- 綁定帳號顯示 provider／linked_at；確認對話框輸入密碼，先 POST `auth/reauth` 才 DELETE `identities/{provider}`，409 顯示「至少保留一種登入方式」並重讀。密碼僅存在表單／請求，立即清除，不經 Writes 或持久儲存；再驗證期間顧客變更會阻止解除。裝置移除／解除綁定的未知結果保存安全 DELETE body，只重讀清單核對；ACK 後不重送。
+- **App OIDC 尚未實作**：目前無 package:crypto（PKCE S256）、url_launcher 或 deep-link handler，因此沒有第三方登入／綁定按鈕。後續需作者決定 crypto + url_launcher + app links 整合，以受控、含 package lock 的變更處理套件／原生回呼設定，再驗證 PKCE、state 與平台回呼；不可把目前的帳號清單／解除功能視為 OIDC 登入完成。
+- 新增 `test/notification_center_test.dart` 純邏輯與 widget 測試，並更新既有通知偏好／會員入口 fixtures。涵蓋 cutoff／原 UUID 重建核對、409、ACK 後 GET 失敗、管道鎖定／預設、機密遮罩、再驗證與確認／取消／失敗、顧客隔離、未知解除核對及訪客路由保護。
+- 驗證：`work/flutter/bin/dart format lib test` 通過；`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` **194 通過，2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功。未驗證真後端、真實推播／OIDC、Android／iOS 真機或商店上架。
+- 開始時工作樹乾淨、HEAD `615b0aa`、分支正確，已讀現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff；fetch 因沙箱禁止寫入 `.git/FETCH_HEAD` 失敗，無法核對最新遠端，未更新分支。依使用者指示不 commit／push／開 PR。
+
 ## 2026-12-01：Commerce V3 Phase 5 顧客評價、推薦、瀏覽與日曆（分支 `feat/v3-reviews`，未提交）
 
 - 從上次中斷留下的未追蹤 `lib/features/reviews.dart` 繼續。唯讀使用 `git show feat/v3-reviews:...` 核對 figura-api 的 Review／Discovery／Catalog controllers、ReviewPayloads、Review／Calendar／Recommendation services、契約 §6 與 V40 權限；後端工作目錄目前為 `feat/v3-notify`，未切換或修改。只改 figura-app，未操作資料庫，未引入員工 API，pubspec.yaml／pubspec.lock 未改。
