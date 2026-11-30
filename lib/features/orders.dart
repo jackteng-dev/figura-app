@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'promotions.dart';
 
 /// 統一訂單中心（後端 /order-center）：現貨與預購同一個列表，伺服器端篩選、排序與全域分頁。
 /// 詳情、付款、取消等操作沿用原本的現貨／預購詳情畫面。
@@ -168,6 +169,8 @@ class OrderScreen extends ConsumerWidget {
               ),
               moneyRow('商品小計', j['subtotalTwd']),
               moneyRow('運費', j['shippingTwd']),
+              if ((j['discountTwd'] as num? ?? 0) > 0)
+                moneyRow('優惠折抵', -(j['discountTwd'] as num)),
               moneyRow('訂單合計', order.total, emphasis: true),
               Text('建立 ${dateLabel(j['createdAt'])}'),
               if (order.pending) Text('付款期限 ${dateLabel(j['expiresAt'])}'),
@@ -176,6 +179,12 @@ class OrderScreen extends ConsumerWidget {
                   '${j['paymentMode'] == 'DEPOSIT' ? '訂金付款' : '付款'} ${dateLabel(j['paidAt'])}',
                 ),
             ]),
+            if ((j['discountTwd'] as num? ?? 0) > 0)
+              OrderDiscounts(
+                kind: preorder ? 'PREORDER' : 'STOCK',
+                id: id,
+                order: j,
+              ),
             // Phase 4：訂金制預購（訂金確保名額，到貨通知後付尾款）
             if (preorder && j['paymentMode'] == 'DEPOSIT')
               infoCard('訂金與尾款', [

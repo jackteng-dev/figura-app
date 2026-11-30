@@ -11,6 +11,7 @@ import 'features/catalog.dart';
 import 'features/common.dart';
 import 'features/engagement.dart';
 import 'features/orders.dart';
+import 'features/promotions.dart';
 import 'features/shipments.dart';
 import 'features/shopping.dart';
 import 'features/support.dart';
@@ -25,6 +26,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final public =
           path == '/login' ||
           path == '/account' ||
+          path == '/promotions' ||
           path == '/account/site-pages' ||
           path.startsWith('/account/site-pages/') ||
           path.startsWith('/products') ||
@@ -58,6 +60,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+          GoRoute(
+            path: '/promotions',
+            builder: (_, _) => const PromotionsScreen(),
+          ),
           GoRoute(path: '/cart', builder: (_, _) => const CartScreen()),
           GoRoute(
             path: '/addresses',
@@ -67,6 +73,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/account',
             builder: (_, _) => const AccountScreen(),
             routes: [
+              GoRoute(
+                path: 'coupons',
+                builder: (_, _) => const CouponCenterScreen(),
+              ),
               GoRoute(
                 path: 'site-pages',
                 builder: (_, _) => const SitePagesScreen(),
@@ -350,6 +360,10 @@ class PendingBanner extends ConsumerWidget {
                                       e is ShopError &&
                                       e.status == 409
                                   ? '出貨單已變更'
+                                  : p.path.startsWith('promotions/') &&
+                                        e is ShopError &&
+                                        e.status == 409
+                                  ? e.detail ?? e.message
                                   : e,
                             );
                           }

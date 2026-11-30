@@ -1,5 +1,16 @@
 # Shop_app 交接
 
+## 2026-11-30：Commerce V3 Phase 1 顧客優惠（分支 `feat/v3-promotions`，未提交）
+
+- 依 figura-api `docs/commerce-v3/COMMERCE_V3_API_CONTRACT.md` §1、`PromotionPayloads`／`CheckoutPayloads` 與 `OrderDiscount` 回應實作，僅修改 figura-app。全部 UI 為繁體中文；未新增 pub 相依，未實作員工功能，未操作資料庫。
+- 購物車結帳支援各最多 3 個優惠碼與會員券。優惠碼驗證格式、去除前後空白並轉大寫、防重複；會員券選擇器每次從 Bearer `mobile/customer/coupons` 重讀，只提供 `usable` 券。增刪選擇使用重複的 `couponCodes`／`couponIds` query 重新報價，下單帶相同陣列。已套用活動、商品／運費折抵、未套用原因、各子單折抵、合計與訂金／尾款金額均取自伺服器；不在 App 試算優惠。下單 409 只重讀含原選擇的報價，不自動重送。
+- 會員頁新增 `/account/coupons` 優惠券中心：可使用／已使用／已過期／領券中心。保留中與撤銷券另顯示明確狀態；領券後更新會員券與活動資料。領券 POST 使用 UUID `requestId`、`Writes.run(replayable: true)` 與既有原生安全儲存／owner 隔離。結果未知由 `PendingBanner` 明確以原 body 核對；核對 409 顯示後端原因並重讀。ACK 後 GET 失敗只重讀。
+- 現貨／預購目錄新增公開「優惠活動」入口，`/promotions` 使用不帶 Bearer 的 `catalog/promotions`。會員優惠券路由仍需登入。直接預購詳情與結帳顯示「優惠僅適用於購物車結帳」；目前 App 沒有獨立現貨直接購買畫面，後續直接下單優惠支援列入 `docs/PROGRESS.md`。
+- 現貨／預購訂單詳情在 `discountTwd > 0` 時顯示優惠折抵，另讀本人 `order-discounts/{STOCK|PREORDER}/{id}` 顯示活動、碼、商品／運費分攤及回沖狀態。商品名稱／款式對照訂單快照；明細讀取失敗保留訂單金額並可獨立重讀。
+- 新增 `test/promotions_test.dart` **16 項 widget 測試**：優惠碼／券重複 query 與下單 body、伺服器金額與各組折扣、格式／重複／數量限制、拒絕原因、選券取消、領券與結帳未知結果重建後原 UUID/body 核對、初次與核對 409、ACK 後讀取失敗、券狀態分頁、會員／公開入口及 Bearer 隔離、現貨／預購分攤與明細重讀、直接預購提示。
+- 驗證（repo 內 `work/flutter`）：`dart format lib test test_support` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **114 通過、2 項既有 opt-in live 略過**。`flutter build web --release --no-pub` 成功。未執行真後端、真機、正式簽章或商店上架驗證。
+- 開始時工作樹乾淨、HEAD `8029a7d`、分支正確；已讀本機與本機遠端追蹤版 `origin/main:docs/HANDOFF.md` 並核對 status/log/diff。`git fetch origin` 因 `.git/FETCH_HEAD` 寫入被拒失敗，因此無法確認遠端最新狀態，未更新分支。已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑。依使用者指示不 commit／push／開 PR，由 reviewer 提交。
+
 ## 2026-11-30：商品詳情圖庫與文字對齊（分支 `feat/product-gallery`，PR 未合併）
 
 - 實作由本機 Codex 完成（workspace-write），Claude 審查 diff、修正 Codex 唯讀複核的問題並代為 commit／push／開 PR。

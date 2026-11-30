@@ -182,6 +182,10 @@ class AccountScreen extends ConsumerWidget {
           ]),
           const SizedBox(height: 20),
           OutlinedButton(
+            onPressed: () => context.push('/account/coupons'),
+            child: const Text('優惠券中心'),
+          ),
+          OutlinedButton(
             onPressed: () => context.push('/account/favorites'),
             child: const Text('我的收藏'),
           ),

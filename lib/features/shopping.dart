@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/api.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'promotions.dart';
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
@@ -362,6 +364,45 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
+  final codeInput = TextEditingController();
+  List<String> couponCodes = [];
+  List<Json> coupons = [];
+  String? codeError;
+
+  String get quotePath => Uri(
+    path: 'checkout/quote',
+    queryParameters: {
+      'shippingMethod': method,
+      'deliveryStrategy': strategy,
+      if (couponCodes.isNotEmpty) 'couponCodes': couponCodes,
+      if (coupons.isNotEmpty)
+        'couponIds': coupons.map((j) => j['id'] as String).toList(),
+    },
+  ).toString();
+
+  void addCode() {
+    final code = codeInput.text.trim().toUpperCase();
+    setState(() {
+      codeError = couponCodes.length >= 3
+          ? '最多加入 3 個優惠碼'
+          : !RegExp(r'^[A-Z0-9][A-Z0-9_-]{2,31}$').hasMatch(code)
+          ? '優惠碼需為 3–32 位英數字、底線或連字號'
+          : couponCodes.contains(code)
+          ? '已加入此優惠碼'
+          : null;
+      if (codeError == null) {
+        couponCodes = [...couponCodes, code];
+        codeInput.clear();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    codeInput.dispose();
+    super.dispose();
+  }
+
   String? selected;
   int quantity = 1;
   // 配送（Phase 5，只用於購物車結帳）：方式、合併／分開寄、超商測試門市
@@ -376,22 +417,23 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       method = p.body['shippingMethod'] ?? 'HOME';
       strategy = p.body['deliveryStrategy'] ?? 'SPLIT';
       store = p.body['pickupStoreId'];
+      couponCodes = List<String>.from(p.body['couponCodes'] ?? []);
+      coupons = [
+        for (final id in p.body['couponIds'] ?? []) {'id': id, 'name': id},
+      ];
     }
   }
 
   @override
   Widget build(BuildContext context) => RequestView(
     // 換配送方式或寄送方式就重新向伺服器報價
-    key: ValueKey('$method|$strategy'),
+    key: ValueKey(quotePath),
     load: () async {
       final api = ref.read(apiProvider);
       final values = await Future.wait([
         api.request('GET', 'addresses'),
         widget.batchId == null
-            ? api.request(
-                'GET',
-                'checkout/quote?shippingMethod=$method&deliveryStrategy=$strategy',
-              )
+            ? api.request('GET', quotePath)
             : api.publicGet('preorders/${widget.batchId}'),
         if (widget.batchId == null)
           api.request('GET', 'checkout/pickup-stores'),
@@ -437,6 +479,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 16),
           infoCard('確認商品', [
             if (preorder) ...[
+              const Text(cartCouponNotice),
               Text('${purchase['productTitle']} · ${purchase['skuLabel']}'),
               Text('${purchase['name']}'),
               DropdownButtonFormField<int>(
@@ -486,6 +529,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     ),
                   ),
                 ),
+                if (!restoring && (g['discountTwd'] as num? ?? 0) > 0)
+                  moneyRow('優惠折抵', -(g['discountTwd'] as num)),
                 moneyRow('這張訂單', g['totalTwd']),
                 if ((g['payLaterTwd'] as num? ?? 0) > 0)
                   Text(
@@ -494,6 +539,84 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ],
             ],
           ]),
+          if (!preorder)
+            infoCard('優惠券與優惠碼', [
+              const Text('優惠碼與會員券各最多 3 個，折抵以伺服器報價為準。'),
+              TextField(
+                controller: codeInput,
+                enabled: !locked && couponCodes.length < 3,
+                decoration: InputDecoration(
+                  labelText: '優惠碼',
+                  errorText: codeError,
+                ),
+                onSubmitted: locked ? null : (_) => addCode(),
+              ),
+              OutlinedButton(
+                onPressed: locked || couponCodes.length >= 3 ? null : addCode,
+                child: const Text('加入優惠碼'),
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final code in couponCodes)
+                    InputChip(
+                      label: Text(code),
+                      onDeleted: locked
+                          ? null
+                          : () => setState(
+                              () => couponCodes = couponCodes
+                                  .where((c) => c != code)
+                                  .toList(),
+                            ),
+                    ),
+                ],
+              ),
+              OutlinedButton(
+                onPressed: locked
+                    ? null
+                    : () async {
+                        final values = await pickCoupons(context, coupons);
+                        if (!mounted ||
+                            values == null ||
+                            ref.read(writesProvider).pending != null) {
+                          return;
+                        }
+                        setState(() => coupons = values);
+                      },
+                child: const Text('選擇優惠券'),
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final coupon in coupons)
+                    InputChip(
+                      label: Text(coupon['name']),
+                      onDeleted: locked
+                          ? null
+                          : () => setState(
+                              () => coupons = coupons
+                                  .where((c) => c['id'] != coupon['id'])
+                                  .toList(),
+                            ),
+                    ),
+                ],
+              ),
+              if (!restoring) ...[
+                for (final p in objects(
+                  object(purchase['promotions'] ?? {})['applied'] ?? [],
+                )) ...[
+                  Text(
+                    '已套用：${p['name']}${p['code'] != null ? '（${p['code']}）' : ''}',
+                  ),
+                  moneyRow('商品折抵', p['goodsDiscountTwd']),
+                  moneyRow('運費折抵', p['shippingDiscountTwd']),
+                ],
+                for (final p in objects(
+                  object(purchase['promotions'] ?? {})['rejected'] ?? [],
+                ))
+                  Text('未套用：${p['name'] ?? p['code'] ?? '優惠券'}：${p['reason']}'),
+              ],
+            ]),
           infoCard('收件地址', [
             if (selectedAddress != null)
               DropdownButtonFormField<String>(
@@ -596,6 +719,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             if (!restoring) ...[
               moneyRow('商品小計', preorder ? subtotal : purchase['subtotalTwd']),
               moneyRow('運費', preorder ? 0 : purchase['shippingTwd']),
+              if (!preorder)
+                moneyRow('優惠折抵', -(purchase['discountTwd'] as num? ?? 0)),
+              if (!preorder && purchase['payNowTwd'] != null)
+                moneyRow('現在應付', purchase['payNowTwd']),
+              if (!preorder && (purchase['payLaterTwd'] as num? ?? 0) > 0)
+                moneyRow('之後應付尾款', purchase['payLaterTwd']),
             ],
             if (restoring) const Text('上一筆結帳結果未確認：請用原編號核對／重試，金額與配送以原操作為準。'),
             if (restoring)
@@ -629,18 +758,32 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   'shippingMethod': method,
                   'deliveryStrategy': purchase['deliveryStrategy'] ?? strategy,
                   if (method == 'CVS') 'pickupStoreId': store,
+                  if (couponCodes.isNotEmpty)
+                    'couponCodes': List<String>.of(couponCodes),
+                  if (coupons.isNotEmpty)
+                    'couponIds': coupons.map((j) => j['id']).toList(),
                 },
               };
-              final result = object(
-                await ref
-                    .read(writesProvider)
-                    .run(
-                      'POST',
-                      preorder ? 'preorders' : 'checkout',
-                      body,
-                      replayable: true,
-                    ),
-              );
+              final Json result;
+              try {
+                result = object(
+                  await ref
+                      .read(writesProvider)
+                      .run(
+                        'POST',
+                        preorder ? 'preorders' : 'checkout',
+                        body,
+                        replayable: true,
+                      ),
+                );
+              } on ShopError catch (e) {
+                if (!preorder && e.status == 409) {
+                  // 已知未成立，重讀含原優惠選擇的報價；不自動重新下單。
+                  reload();
+                  throw ShopError(e.detail ?? e.message, status: e.status);
+                }
+                rethrow;
+              }
               if (!context.mounted) return;
               if (preorder) {
                 context.go('/orders/preorder/${object(result['order'])['id']}');
