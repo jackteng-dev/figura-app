@@ -404,6 +404,25 @@ void main() {
   );
 
   testWidgets(
+    'wrong reauth password (400) is sent once and explained without refresh',
+    (tester) async {
+      final a = fixture(
+        (r) async => response(
+          r.method == 'POST' ? 400 : 200,
+          r.method == 'GET' ? [identity()] : null,
+        ),
+      );
+      final session = await mount(tester, a, identitiesPath);
+      await openUnlink(tester);
+      await password(tester);
+      await tap(tester, '確認解除綁定');
+      expect(mutations(a), hasLength(1));
+      expect(find.text('密碼不正確'), findsOneWidget);
+      expect(session.writes.pending, null);
+    },
+  );
+
+  testWidgets(
     'unlink 409 explains that at least one login method must remain',
     (tester) async {
       final a = fixture(

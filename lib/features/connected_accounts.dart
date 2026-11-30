@@ -158,7 +158,12 @@ class _UnlinkDialogState extends ConsumerState<_UnlinkDialog> {
       );
       if (mounted) Navigator.pop(context, true);
     } on ShopError catch (e) {
-      if (e.status == 409) {
+      // Reauth rejects a wrong password with 400 (not 401, so no refresh/resend) and too many tries with 429.
+      if (e.status == 400 && writes.pending == null) {
+        throw ShopError('密碼不正確', status: 400);
+      } else if (e.status == 429) {
+        throw ShopError('嘗試次數過多，請 10 分鐘後再試', status: 429);
+      } else if (e.status == 409) {
         if (mounted) {
           message(context, '至少保留一種登入方式');
           Navigator.pop(context, true);
