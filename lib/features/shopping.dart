@@ -490,6 +490,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
+          infoCard('發票', [
+            const Text('若啟用模擬發票自動開立，將使用付款完成時的發票設定；預購訂金制於付清尾款時開立。'),
+            OutlinedButton(
+              onPressed: () => context.push('/account/invoice-profile'),
+              child: const Text('發票設定'),
+            ),
+          ]),
           infoCard('確認商品', [
             if (preorder) ...[
               const Text(cartCouponNotice),

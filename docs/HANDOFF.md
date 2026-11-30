@@ -1,5 +1,15 @@
 # Shop_app 交接
 
+## 2026-11-30：Commerce V3 Phase 9 顧客發票（分支 `feat/v3-finance`，未提交）
+
+- 唯讀核對 figura-api `COMMERCE_V3_API_CONTRACT.md` §3.2、`FinancePayloads.Profile`、`FinanceController`、`InvoiceService` 與 `InvoiceRules`。只修改 figura-app；未新增相依、未操作資料庫、員工功能仍僅 Web。
+- `lib/features/finance.dart` 新增登入保護的 `/account/invoice-profile` 與 `/account/invoices`，會員主頁、會員權益中心提供兩個入口，購物車／直接預購結帳提供發票設定入口。只呼叫 Bearer `mobile/customer/invoice-profile` GET／PUT 與 `mobile/customer/invoices` GET。
+- 設定表單支援 PERSONAL／COMPANY／DONATION、NONE／MOBILE／CITIZEN／MEMBER。提示及檢查與 server 一致：手機條碼字元與長度、自然人憑證格式、本人會員載具、統編擴充檢查碼（可被 5 整除及第 7 碼為 7 特例）、公司抬頭必填／120 字、捐贈碼 3–7 位數字。切換類型清除不相容資料，公司／捐贈不混用載具。PUT 帶讀取版本 `expectedVersion`（新設定為 0），不帶 requestId 或 owner；409 重讀最新設定，須核對後手動儲存。
+- 設定寫入沿用 `Writes` 安全儲存與顧客隔離，不可重送。未知結果保留原 body 並鎖定輸入／新寫入；`PendingBanner` 只重讀本人發票設定，顯示完整設定與版本供核對後解除。ACK 後 GET 失敗只有重讀。發票列表顯示每張「模擬」徽章、「非政府核發電子發票」說明、號碼、現貨／預購訂單、開立／作廢時間、狀態、含稅金額、稅額、累計及逐筆模擬折讓；資料與金額均取自 API。
+- 新增 `test/finance_test.dart` 17 項 widget 測試，涵蓋驗證提示、統編檢查碼、型別切換、完整 PUT body／expectedVersion／Bearer、409 重讀與新版本手動送出、未知結果重建核對不重送、ACK 後 GET 失敗、列表／折讓／模擬標記／作廢／空白與失敗重讀、會員／權益／結帳入口與訪客保護。既有 `unified_cart_test.dart` 改為先捲動到建立訂單按鈕，以容納新增發票區塊。
+- 驗證：指定 `dart format lib test test_support` 通過；`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` **144 通過、2 項既有 opt-in live 略過**。Web release build 結果待核對。未驗證真後端、真機、原生正式簽章或商店上架。
+- 開始時工作樹乾淨、HEAD `34e46be`、分支正確；已讀本機與現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff。fetch 因沙箱禁止寫入 `.git/FETCH_HEAD` 失敗，無法核對最新遠端，未更新分支。已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑。依使用者指示不 commit／push／開 PR。
+
 ## 2026-11-30：Commerce V3 Phase 2 顧客會員權益（分支 `feat/v3-loyalty`，未提交）
 
 - 依 figura-api `docs/commerce-v3/COMMERCE_V3_API_CONTRACT.md` §2、`LoyaltyService` Summary／TierView／Entry／Tender、`LoyaltyController` 與 `CheckoutPayloads` 實作。僅修改 figura-app、繁體中文 UI、未新增相依套件；員工功能留在 Web，未操作資料庫。
