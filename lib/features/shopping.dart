@@ -45,7 +45,7 @@ class CartScreen extends ConsumerWidget {
             (line) => infoCard(line['title'], [
               Text(line['label']),
               moneyRow('單價', line['unitPriceTwd'], reference: true),
-              UiText(ui(context, '數量 {p0}', [line['quantity']])),
+              Text(ui(context, '數量 {p0}', [line['quantity']])),
               if (line['issue'] != null)
                 UiText(
                   const {
@@ -106,20 +106,20 @@ class CartScreen extends ConsumerWidget {
             ),
           ...preorders.map(
             (line) => infoCard(ui(context, '預購 · {p0}', [line['title']]), [
-              UiText(
+              Text(
                 ui(context, '批次：{p0} · {p1}', [
                   line['batchName'],
                   line['label'],
                 ]),
               ),
-              UiText(
+              Text(
                 ui(context, '預估到貨 {p0} ～ {p1}', [
                   dateLabel(line['arrivalFrom']),
                   dateLabel(line['arrivalTo']),
                 ]),
               ),
               moneyRow('單價', line['unitPriceTwd'], reference: true),
-              UiText(
+              Text(
                 ui(context, '數量 {p0} · 剩餘名額 {p1}', [
                   line['quantity'],
                   line['availableQuota'],
@@ -238,8 +238,8 @@ class AddressesScreen extends ConsumerWidget {
             ),
           ...addresses.map(
             (j) => infoCard(j['recipientName'], [
-              UiText('${j['phone']}'),
-              UiText(
+              Text('${j['phone']}'),
+              Text(
                 '${j['postalCode']} ${j['city']}${j['district']}${j['street']}',
               ),
               const SizedBox(height: 12),
@@ -518,7 +518,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               onPressed: () => context.push('/account/invoice-profile'),
               child: const UiText('發票設定'),
             ),
-          ]),
+          ], translateTitle: true),
           infoCard('確認商品', [
             if (preorder) ...[
               TranslationNotice(
@@ -535,21 +535,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   100,
                   (i) => DropdownMenuItem(
                     value: i + 1,
-                    child: UiText(ui(context, '{p0} 件', [i + 1])),
+                    child: Text(ui(context, '{p0} 件', [i + 1])),
                   ),
                 ),
                 onChanged: ref.watch(writesProvider).pending != null
                     ? null
                     : (v) => setState(() => quantity = v!),
               ),
-              UiText(
+              Text(
                 ui(context, '預估到貨 {p0} ～ {p1}', [
                   dateLabel(purchase['arrivalFrom']),
                   dateLabel(purchase['arrivalTo']),
                 ]),
               ),
               if (purchase['paymentMode'] == 'DEPOSIT')
-                UiText(
+                Text(
                   ui(context, '訂金制：現在付訂金 {p0}，尾款到貨通知後 {p1} 天內支付', [
                     twd((purchase['depositTwd'] as num) * quantity),
                     purchase['balanceDays'],
@@ -557,7 +557,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
             ] else ...[
               if (groups.length > 1)
-                UiText(
+                Text(
                   ui(
                     context,
                     '這次結帳會拆成 {p0} 張訂單：現貨一張、每個預購批次各一張，各自付款，依所選寄送方式出貨。',
@@ -566,13 +566,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
               for (final g in groups) ...[
                 const SizedBox(height: 8),
-                UiText(
+                Text(
                   g['kind'] == 'PREORDER'
                       ? ui(context, '預購 · {p0}', [g['title']])
-                      : '現貨訂單',
+                      : ui(context, '現貨訂單'),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                UiText(
+                Text(
                   g['arrivalFrom'] != null
                       ? ui(context, '預估到貨 {p0} ～ {p1}', [
                           dateLabel(g['arrivalFrom']),
@@ -581,13 +581,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       : (purchase['deliveryStrategy'] ?? strategy) ==
                                 'COMBINED' &&
                             groups.length > 1
-                      ? '付款後等預購到齊一起寄出'
-                      : '付款後出貨',
+                      ? ui(context, '付款後等預購到齊一起寄出')
+                      : ui(context, '付款後出貨'),
                 ),
                 ...objects(g['lines']).map(
                   (j) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: UiText(
+                    child: Text(
                       '${j['title']} · ${j['label']} × ${j['quantity']} — ${twd(j['lineTotalTwd'])}${j['issue'] != null ? ui(context, '（無法下單）') : ''}',
                     ),
                   ),
@@ -600,7 +600,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   moneyRow('購物金折抵', -(g['creditTwd'] as num), reference: true),
                 moneyRow('這張訂單', g['totalTwd'], reference: true),
                 if ((g['payLaterTwd'] as num? ?? 0) > 0)
-                  UiText(
+                  Text(
                     ui(context, '訂金制：現在付 {p0}，尾款 {p1} 到貨通知後支付', [
                       twd(g['payNowTwd']),
                       twd(g['payLaterTwd']),
@@ -608,7 +608,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   ),
               ],
             ],
-          ]),
+          ], translateTitle: true),
           if (!preorder)
             infoCard('優惠券與優惠碼', [
               const UiText('優惠碼與會員券各最多 3 個，折抵以伺服器報價為準。'),
@@ -630,7 +630,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 children: [
                   for (final code in couponCodes)
                     InputChip(
-                      label: UiText(code),
+                      label: Text(code),
                       onDeleted: locked
                           ? null
                           : () => setState(
@@ -675,7 +675,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 for (final p in objects(
                   object(purchase['promotions'] ?? {})['applied'] ?? [],
                 )) ...[
-                  UiText(
+                  Text(
                     ui(context, '已套用：{p0}{p1}', [
                       p['name'],
                       p['code'] != null ? '（${p['code']}）' : '',
@@ -687,14 +687,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 for (final p in objects(
                   object(purchase['promotions'] ?? {})['rejected'] ?? [],
                 ))
-                  UiText(
+                  Text(
                     ui(context, '未套用：{p0}：{p1}', [
                       p['name'] ?? p['code'] ?? ui(context, '優惠券'),
                       p['reason'],
                     ]),
                   ),
               ],
-            ]),
+            ], translateTitle: true),
           if (!preorder)
             infoCard('點數與購物金', [
               const UiText(
@@ -743,7 +743,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                             tenderError = null;
                           });
                         },
-                  child: UiText(
+                  child: Text(
                     ui(context, '全部使用{p0}', [
                       ui(context, isPoints ? '點數' : '購物金'),
                     ]),
@@ -779,7 +779,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               if (pointsInput.text != '$pointsToUse' ||
                   creditInput.text != '$creditToUse')
                 const UiText('折抵輸入已變更，請先更新折抵報價。'),
-            ]),
+            ], translateTitle: true),
           infoCard('收件地址', [
             if (selectedAddress != null)
               DropdownButtonFormField<String>(
@@ -805,7 +805,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               },
               child: const UiText('管理收件地址'),
             ),
-          ]),
+          ], translateTitle: true),
           if (!preorder)
             infoCard('配送方式', [
               for (final m in objects(purchase['methods']))
@@ -819,11 +819,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   title: Text(
                     Localizations.localeOf(context).languageCode == 'zh'
                         ? '${m['name']}'
-                        : ui(
-                            context,
-                            const {'HOME': '宅配', 'CVS': '超商取貨'}[m['code']] ??
-                                '${m['name']}',
-                          ),
+                        : switch (m['code']) {
+                            'HOME' => ui(context, '宅配'),
+                            'CVS' => ui(context, '超商取貨'),
+                            _ => '${m['name']}',
+                          },
                   ),
                   subtitle: UiText(
                     m['enabled'] == true
@@ -856,7 +856,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       .map(
                         (s) => DropdownMenuItem(
                           value: s['storeId'] as String,
-                          child: UiText(
+                          child: Text(
                             '${s['brandName']} ${s['storeName']}',
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -889,16 +889,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         : () => setState(() => strategy = s[0]),
                   ),
               ],
-              UiText(
+              Text(
                 ui(context, '共 {p0} 個包裹。出貨與配送為測試物流，不會實際寄送。', [
                   objects(purchase['shipments']).length,
                 ]),
               ),
-            ]),
+            ], translateTitle: true),
           infoCard('金額確認', [
             const ReferenceNotice(),
             if (groups.length > 1)
-              UiText(ui(context, '訂單數 {p0} 張', [groups.length])),
+              Text(ui(context, '訂單數 {p0} 張', [groups.length])),
             // 未確認的結帳：購物車可能已被原操作清空，只顯示原操作金額，不混用即時明細
             if (!restoring) ...[
               moneyRow(
@@ -956,7 +956,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               )
             else
               moneyRow('合計', subtotal, emphasis: true, reference: true),
-          ]),
+          ], translateTitle: true),
           const UiText(
             '付款為模擬流程（訂金制預購先付訂金，到貨通知後付尾款）。訂單建立後保留 30 分鐘，預購不晚於截單時間；多張訂單會一起建立，任一張無法建立就全部不建立。',
           ),

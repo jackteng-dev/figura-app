@@ -162,7 +162,7 @@ class ProductModelSection extends ConsumerWidget {
     children: [
       OutlinedButton.icon(
         icon: const Icon(Icons.view_in_ar),
-        label: UiText(
+        label: Text(
           ui(context, '3D 檢視（{p0}）', [modelSizeLabel(context, model)]),
         ),
         onPressed: () => Navigator.of(context).push<void>(
@@ -192,24 +192,21 @@ class ModelNotices extends StatelessWidget {
     children: [
       for (final notice in model.notices) Text(notice),
       if (model.sourceType.isNotEmpty)
-        UiText(
+        Text(
           ui(context, '來源：{p0}', [
-            ui(
-              context,
-              const {
-                    'OFFICIAL': '廠商提供',
-                    'LICENSED': '取得授權',
-                    'SELF_MADE': '店家自製',
-                    'AI_GENERATED': 'AI 生成',
-                  }[model.sourceType] ??
-                  model.sourceType,
-            ),
+            switch (model.sourceType) {
+              'OFFICIAL' => ui(context, '廠商提供'),
+              'LICENSED' => ui(context, '取得授權'),
+              'SELF_MADE' => ui(context, '店家自製'),
+              'AI_GENERATED' => ui(context, 'AI 生成'),
+              _ => model.sourceType,
+            },
           ]),
         ),
       if (model.attribution.isNotEmpty)
-        UiText(ui(context, '來源標示：{p0}', [model.attribution])),
+        Text(ui(context, '來源標示：{p0}', [model.attribution])),
       if (model.licenseName.isNotEmpty)
-        UiText(ui(context, '授權：{p0}', [model.licenseName])),
+        Text(ui(context, '授權：{p0}', [model.licenseName])),
       // url_launcher is only transitive. Keep license URLs copyable plain text.
       if (model.safeLicenseUri != null)
         SelectableText(model.safeLicenseUri.toString()),

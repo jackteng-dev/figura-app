@@ -3,13 +3,22 @@ import 'package:flutter/material.dart';
 import 'app_localizations.dart';
 import 'app_localizations_zh.dart';
 
-// Adapter for existing shared label maps. Known UI messages use generated ARB
-// accessors; unknown messages retain their authoritative Traditional Chinese.
+final _placeholder = RegExp(r'\{p(\d+)\}');
+
+// Only explicit UI templates belong here. API/user content must use Text,
+// even when it happens to match a dictionary key.
 String ui(
   BuildContext context,
   String source, [
   List<Object?> values = const [],
 ]) {
+  if (_placeholder
+      .allMatches(source)
+      .any(
+        (match) => (int.tryParse(match[1]!) ?? values.length) >= values.length,
+      )) {
+    return source;
+  }
   final l =
       Localizations.of<AppLocalizations>(context, AppLocalizations) ??
       AppLocalizationsZh();
@@ -462,6 +471,7 @@ String ui(
   };
 }
 
+// Explicit opt-in for UI labels; use Text for content or an already formatted ui().
 class UiText extends StatelessWidget {
   final String data;
   final TextStyle? style;

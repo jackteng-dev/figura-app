@@ -8,9 +8,13 @@ import 'package:figura/core/providers.dart';
 import 'package:figura/core/reference_currency.dart';
 import 'package:figura/core/storage.dart';
 import 'package:figura/core/models.dart';
+import 'package:figura/core/api.dart';
 import 'package:figura/features/catalog_model.dart';
 import 'package:figura/features/catalog_specs.dart';
 import 'package:figura/features/display_settings.dart';
+import 'package:figura/features/common.dart';
+import 'package:figura/features/shopping.dart';
+import 'package:figura/features/reviews.dart';
 import 'package:figura/features/translation_notice.dart';
 import 'package:figura/l10n/app_localizations.dart';
 import 'package:figura/l10n/ui.dart';
@@ -44,7 +48,231 @@ Widget localized(Widget child, {Locale locale = const Locale('en')}) =>
       home: Scaffold(body: child),
     );
 
+class _FailOnceStore extends MemoryStore {
+  final String failingKey;
+  final reads = <String>[];
+  bool failed = false;
+  _FailOnceStore(this.failingKey);
+
+  @override
+  Future<String?> read(String key) async {
+    reads.add(key);
+    if (key == failingKey && !failed) {
+      failed = true;
+      throw StateError('Storage temporarily unavailable');
+    }
+    return super.read(key);
+  }
+}
+
 void main() {
+  test(
+    'failed locale restore retries both reads and caches only success',
+    () async {
+      for (final key in ['display_language', 'reference_currency']) {
+        final store = _FailOnceStore(key);
+        await store.write('display_language', 'ja');
+        await store.write('reference_currency', 'USD');
+        final settings = LocaleSettings(store);
+        addTearDown(settings.dispose);
+        final first = settings.restore();
+        expect(identical(first, settings.restore()), isTrue);
+        await expectLater(first, throwsStateError);
+        expect(settings.language, 'system');
+        expect(settings.currency, 'TWD');
+        final retry = settings.restore();
+        expect(identical(first, retry), isFalse);
+        await retry;
+        expect(settings.language, 'ja');
+        expect(settings.currency, 'USD');
+        final reads = List<String>.of(store.reads);
+        expect(reads.where((k) => k == 'display_language'), hasLength(2));
+        expect(identical(retry, settings.restore()), isTrue);
+        await settings.restore();
+        expect(store.reads, reads);
+      }
+    },
+  );
+
+  testWidgets('startup reconnect retries failed locale storage', (
+    tester,
+  ) async {
+    final store = _FailOnceStore('display_language');
+    await store.write('display_language', 'en');
+    await store.write('reference_currency', 'USD');
+    final api = apiFor(
+      Adapter(
+        (_) async => response(200, {'items': [], 'total': 0, 'pageSize': 20}),
+      ),
+      store,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [apiProvider.overrideWith((_) => api)],
+        child: const ShopApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('重新連線'));
+    await tester.pumpAndSettle();
+    expect(api.contentLocale, 'en');
+    expect(find.text('重新連線'), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(store.reads.where((k) => k == 'display_language'), hasLength(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('UI templates with missing values fall back without throwing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localized(
+        Builder(
+          builder: (context) => Column(
+            children: [
+              Text(ui(context, '數量 {p0}')),
+              Text(ui(context, '第 {p0} 頁 · 共 {p1} 筆', [1])),
+              Text(ui(context, '約 {p0} MB')),
+              Text(ui(context, '數量 {p0}', [2])),
+              infoCard('登入', const []),
+              infoCard('登入', const [], translateTitle: true),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('數量 {p0}'), findsOneWidget);
+    expect(find.text('第 {p0} 頁 · 共 {p1} 筆'), findsOneWidget);
+    expect(find.text('約 {p0} MB'), findsOneWidget);
+    expect(find.text('Quantity: 2'), findsOneWidget);
+    expect(find.text('登入'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'recipient names and product and review dictionary keys render verbatim',
+    (tester) async {
+      for (final screen in [
+        const AddressesScreen(),
+        const CartScreen(),
+        const MyReviewsScreen(),
+      ]) {
+        final api =
+            apiFor(
+                Adapter(
+                  (r) async => switch (r.path) {
+                    'mobile/customer/addresses' => response(200, [
+                      {
+                        'id': 'a1',
+                        'recipientName': '數量 {p0}',
+                        'phone': '0912345678',
+                        'postalCode': '100',
+                        'city': '登入',
+                        'district': '',
+                        'street': '數量 {p0}',
+                      },
+                    ]),
+                    'mobile/customer/cart' => response(200, {
+                      'version': 1,
+                      'items': [
+                        {
+                          'title': '登入',
+                          'label': '數量 {p0}',
+                          'quantity': 1,
+                          'unitPriceTwd': 100,
+                          'lineTotalTwd': 100,
+                        },
+                      ],
+                      'preorders': [],
+                      'totalTwd': 100,
+                    }),
+                    'mobile/customer/reviews' => response(200, [
+                      {
+                        'id': 'r1',
+                        'productId': 'p1',
+                        'title': '登入',
+                        'body': '數量 {p0}',
+                        'status': 'APPROVED',
+                        'rating': 5,
+                        'version': 1,
+                      },
+                    ]),
+                    _ => response(200, []),
+                  },
+                ),
+                MemoryStore(),
+              )
+              ..accessToken = 'test'
+              ..customer = {'id': 'owner'};
+        await tester.pumpWidget(
+          ProviderScope(
+            key: UniqueKey(),
+            overrides: [apiProvider.overrideWith((_) => api)],
+            child: localized(screen),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('數量 {p0}'), findsOneWidget);
+        if (screen is AddressesScreen) {
+          expect(find.text('100 登入數量 {p0}'), findsOneWidget);
+        } else {
+          expect(find.text('登入'), findsOneWidget);
+          expect(find.text('Sign in'), findsNothing);
+        }
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets('API error dictionary keys remain verbatim in shared errors', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localized(
+        RequestView(
+          load: () async => throw ShopError('登入'),
+          render: (_, _) => const SizedBox(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('登入'), findsOneWidget);
+    message(tester.element(find.byType(RequestView)), ShopError('數量 {p0}'));
+    await tester.pumpAndSettle();
+    expect(find.text('數量 {p0}'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('unknown API codes never become UI templates', (tester) async {
+    final model = PublicModel.fromJson({
+      'notices': ['登入'],
+      'sourceType': '數量 {p0}',
+      'attribution': '登入',
+      'licenseName': '數量 {p0}',
+    })!;
+    await tester.pumpWidget(
+      localized(
+        Column(
+          children: [
+            ModelNotices(model: model),
+            const ProductSpecs(
+              product: {
+                'specs': {'scale': '登入'},
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Source: 數量 {p0}'), findsOneWidget);
+    expect(find.text('License: 數量 {p0}'), findsOneWidget);
+    expect(find.text('登入'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
   test('reference prices use exact HALF_UP, carry and grouping', () {
     for (final (twd, rate, currency, expected) in [
       (395, '32', 'USD', r'約 US$12.34'),

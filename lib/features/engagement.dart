@@ -110,12 +110,16 @@ class ProductEngagement extends ConsumerWidget {
                 ),
               ],
             ),
-            UiText(
+            Text(
               kinds.isEmpty
-                  ? '尚未訂閱商品提醒'
+                  ? ui(context, '尚未訂閱商品提醒')
                   : ui(context, '已訂閱：{p0}', [
                       kinds
-                          .map((k) => ui(context, alertLabels[k] ?? k))
+                          .map(
+                            (k) => alertLabels.containsKey(k)
+                                ? ui(context, alertLabels[k]!)
+                                : k,
+                          )
                           .join('、'),
                     ]),
             ),
@@ -307,7 +311,11 @@ class _EngagementListState extends State<EngagementList> {
         for (final item in items) widget.item(item, reload),
         if (loading) const Center(child: CircularProgressIndicator()),
         if (error != null) ...[
-          UiText(error is ShopError ? (error as ShopError).message : '無法讀取資料'),
+          Text(
+            error is ShopError
+                ? (error as ShopError).message
+                : ui(context, '無法讀取資料'),
+          ),
           TextButton(onPressed: load, child: const UiText('重新讀取')),
         ],
         if (!loading && error == null && items.isEmpty) UiText(widget.empty),
@@ -495,7 +503,7 @@ class NotificationPreferencesScreen extends ConsumerWidget {
                       }
                     },
             ),
-        ]),
+        ], translateTitle: true),
       ],
     ),
   );

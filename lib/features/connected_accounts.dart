@@ -43,7 +43,7 @@ class PushDevicesScreen extends ConsumerWidget {
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        infoCard('推播裝置', [const Text(pushBuildNotice)]),
+        infoCard('推播裝置', [const Text(pushBuildNotice)], translateTitle: true),
         if (objects(data).isEmpty) const Text('目前沒有推播裝置'),
         for (final device in objects(data))
           infoCard('${device['label']}', [
@@ -99,7 +99,7 @@ class LinkedAccountsScreen extends ConsumerWidget {
                 },
               ),
             ),
-        ]),
+        ], translateTitle: true),
       ],
     ),
   );

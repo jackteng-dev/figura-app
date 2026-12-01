@@ -122,7 +122,7 @@ class ProductRecommendations extends ConsumerWidget {
         );
       },
     ),
-  ]);
+  ], translateTitle: true);
 }
 
 class ReviewDiscoveryAccountLinks extends StatelessWidget {

@@ -85,7 +85,7 @@ class CatalogScreen extends ConsumerWidget {
                                   const ReferenceNotice(),
                                 ],
                                 if (preorder)
-                                  UiText(
+                                  Text(
                                     ui(context, '截單 {p0}', [
                                       dateLabel(j['deadlineAt']),
                                     ]),
@@ -263,7 +263,7 @@ class BatchScreen extends ConsumerWidget {
             Text(j['description'] ?? ''),
             moneyRow('單價', j['priceTwd'], emphasis: true, reference: true),
             const ReferenceNotice(),
-            UiText(ui(context, '剩餘預購名額 {p0}', [j['availableQuota']])),
+            Text(ui(context, '剩餘預購名額 {p0}', [j['availableQuota']])),
             UiText(
               j['paymentMode'] == 'DEPOSIT'
                   ? ui(context, '付款方式：訂金 {p0}／件，到貨通知後 {p1} 天內付尾款', [
@@ -272,8 +272,8 @@ class BatchScreen extends ConsumerWidget {
                     ])
                   : '付款方式：下單付清全額',
             ),
-            UiText(ui(context, '截單 {p0}', [dateLabel(j['deadlineAt'])])),
-            UiText(
+            Text(ui(context, '截單 {p0}', [dateLabel(j['deadlineAt'])])),
+            Text(
               ui(context, '預估到貨 {p0} ～ {p1}', [
                 dateLabel(j['arrivalFrom']),
                 dateLabel(j['arrivalTo']),

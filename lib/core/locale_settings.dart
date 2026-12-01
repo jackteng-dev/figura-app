@@ -26,7 +26,12 @@ class LocaleSettings extends ChangeNotifier {
   String language = 'system', currency = 'TWD';
   LocaleSettings(this.store);
   Future<void>? _restoring;
-  Future<void> restore() => _restoring ??= _restore();
+  // Share in-flight/successful restores; explicit retries re-read after failure.
+  Future<void> restore() =>
+      _restoring ??= _restore().catchError((Object error, StackTrace stack) {
+        _restoring = null;
+        Error.throwWithStackTrace(error, stack);
+      });
   Future<void> _restore() async {
     final lang = await store.read('display_language');
     final cur = await store.read('reference_currency');

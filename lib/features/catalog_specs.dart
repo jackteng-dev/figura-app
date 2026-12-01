@@ -70,12 +70,10 @@ class ProductAvailability extends StatelessWidget {
         ),
         if (product['availability'] == 'PREORDER' && preorder != null) ...[
           if (_value(preorder['deadlineAt']) != null)
-            UiText(
-              ui(context, '預購截止 {p0}', [dateLabel(preorder['deadlineAt'])]),
-            ),
+            Text(ui(context, '預購截止 {p0}', [dateLabel(preorder['deadlineAt'])])),
           if (_value(preorder['arrivalFrom']) != null ||
               _value(preorder['arrivalTo']) != null)
-            UiText(
+            Text(
               ui(context, '預計到貨 {p0} ～ {p1}', [
                 dateLabel(preorder['arrivalFrom']),
                 dateLabel(preorder['arrivalTo']),
@@ -124,7 +122,7 @@ class ProductSpecs extends StatelessWidget {
     add('品牌', product['brand']);
     add('製造商', specs['manufacturer']);
     if (_value(specs['scale']) case final String value) {
-      add('比例', ui(context, scaleLabel(value)));
+      add('比例', value == 'NON_SCALE' ? ui(context, '無比例') : value);
     }
     add('全高（mm）', specs['heightMm']);
     add('尺寸', specs['dimensions']);
@@ -164,6 +162,6 @@ class ProductSpecs extends StatelessWidget {
         ),
         children: rows,
       ),
-    ]);
+    ], translateTitle: true);
   }
 }

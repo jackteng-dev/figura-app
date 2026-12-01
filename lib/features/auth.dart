@@ -189,14 +189,14 @@ class AccountScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           infoCard('會員資料', [
-            UiText(ui(context, 'Email：{p0}', [mail ?? ui(context, '未設定')])),
+            Text(ui(context, 'Email：{p0}', [mail ?? ui(context, '未設定')])),
             if (mail != null)
               // Email 驗證信目前為測試環境模擬、不會真的寄出：只顯示狀態，不要求去收信
               UiText(
                 data['emailVerified'] == true ? 'Email 已驗證' : 'Email 尚未驗證',
               ),
-            UiText(ui(context, '手機：{p0}', [mobile ?? ui(context, '未設定')])),
-          ]),
+            Text(ui(context, '手機：{p0}', [mobile ?? ui(context, '未設定')])),
+          ], translateTitle: true),
           const SizedBox(height: 20),
           OutlinedButton(
             onPressed: () => context.push('/account/loyalty'),

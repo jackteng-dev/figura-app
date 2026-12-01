@@ -120,7 +120,9 @@ class _ProductReviewsState extends ConsumerState<ProductReviews> {
     final product = widget.product;
     final summary = RatingSummary(object(product['ratingSummary'] ?? {}));
     if (!canReviewProduct(product)) {
-      return infoCard('商品評價', [const UiText('概念展示商品不開放評價')]);
+      return infoCard('商品評價', [
+        const UiText('概念展示商品不開放評價'),
+      ], translateTitle: true);
     }
     return infoCard('商品評價', [
       UiText(
@@ -133,7 +135,7 @@ class _ProductReviewsState extends ConsumerState<ProductReviews> {
       ),
       if (summary.total > 0)
         for (var i = 5; i >= 1; i--)
-          UiText(ui(context, '{p0} 星：{p1} 則', [i, summary.stars[i]])),
+          Text(ui(context, '{p0} 星：{p1} 則', [i, summary.stars[i]])),
       if (unavailable)
         const UiText(reviewsUnavailable)
       else ...[
@@ -196,7 +198,7 @@ class _ProductReviewsState extends ConsumerState<ProductReviews> {
                       onPressed: page > 1 ? () => setState(() => page--) : null,
                       child: const UiText('上一頁評價'),
                     ),
-                    UiText(ui(context, '第 {p0} 頁', [page])),
+                    Text(ui(context, '第 {p0} 頁', [page])),
                     TextButton(
                       onPressed: reviews.length == 20
                           ? () => setState(() => page++)
@@ -210,7 +212,7 @@ class _ProductReviewsState extends ConsumerState<ProductReviews> {
           },
         ),
       ],
-    ]);
+    ], translateTitle: true);
   }
 }
 
@@ -242,7 +244,7 @@ class PublicReviewCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => infoCard(review.title, [
-    UiText(ui(context, '{p0} 星 · {p1}', [review.rating, review.displayName])),
+    Text(ui(context, '{p0} 星 · {p1}', [review.rating, review.displayName])),
     if (review.purchased) const UiText('已購買'),
     if (review.demoLabel != null) Text(review.demoLabel!),
     Text(review.body),
@@ -267,7 +269,7 @@ class PublicReviewCard extends ConsumerWidget {
       const UiText('商家回覆', style: TextStyle(fontWeight: FontWeight.bold)),
       Text(review.replyBody!),
     ],
-    UiText(ui(context, '有幫助：{p0}', [review.helpfulCount])),
+    Text(ui(context, '有幫助：{p0}', [review.helpfulCount])),
     if (ref.watch(apiProvider).signedIn)
       Wrap(
         spacing: 8,
@@ -362,10 +364,10 @@ class MyReviewsScreen extends ConsumerWidget {
           if (reviews.isEmpty) const UiText('目前沒有評價'),
           const UiText('需有已出貨且未全額退款的本人訂單才能評價；請從商品詳情撰寫評價。'),
           for (final r in reviews)
-            infoCard(r.title.isEmpty ? '商品評價' : r.title, [
+            infoCard(r.title.isEmpty ? ui(context, '商品評價') : r.title, [
               UiText(r.stateLabel),
               if (r.status != 'DELETED') ...[
-                UiText('${r.rating} 星'),
+                Text('${r.rating} 星'),
                 Text(r.body),
                 OutlinedButton(
                   onPressed: () => context

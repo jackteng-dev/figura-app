@@ -187,7 +187,7 @@ class _GalleryViewerState extends State<_GalleryViewer> {
     );
     final caption = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: UiText(
+      child: Text(
         '${ui(context, _purpose(widget.images[_index]))}'
         '${widget.images.length > 1 ? '　${ui(context, '第 {p0}／{p1} 張', [_index + 1, widget.images.length])}' : ''}',
       ),

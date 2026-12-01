@@ -98,7 +98,7 @@ class _MemberCenterScreenState extends ConsumerState<MemberCenterScreen> {
               ),
             ] else if (tier.isNotEmpty)
               const Text('目前已達最高等級'),
-          ]),
+          ], translateTitle: true),
           infoCard('點數與購物金', [
             Text('點數餘額：${j['pointsBalance']} 點'),
             const Text('1 點折 1 元'),
@@ -108,7 +108,7 @@ class _MemberCenterScreenState extends ConsumerState<MemberCenterScreen> {
               Text('最近到期日：${dateLabel(j['nextExpiryAt'])}'),
             moneyRow('購物金餘額', j['creditBalance']),
             const Text('購物金不會到期，不能儲值、提領或轉讓。'),
-          ]),
+          ], translateTitle: true),
           infoCard('生日', [
             const Text('生日只能設定一次，如需更正請聯絡客服。'),
             if (j['birthday'] != null)
@@ -133,7 +133,7 @@ class _MemberCenterScreenState extends ConsumerState<MemberCenterScreen> {
                 await save('PUT', 'birthday', {'birthday': value}, reload);
               },
             ),
-          ]),
+          ], translateTitle: true),
           infoCard('推薦好友', [
             if (code != null) ...[
               SelectableText('我的推薦碼：$code'),
@@ -172,7 +172,7 @@ class _MemberCenterScreenState extends ConsumerState<MemberCenterScreen> {
               ),
             ] else
               const Text('目前無法填寫推薦碼'),
-          ]),
+          ], translateTitle: true),
           const LoyaltyLedger(),
         ],
       );
@@ -256,7 +256,7 @@ class _LoyaltyLedgerState extends ConsumerState<LoyaltyLedger> {
         );
       },
     ),
-  ]);
+  ], translateTitle: true);
 }
 
 class OrderTenders extends ConsumerWidget {
@@ -283,5 +283,5 @@ class OrderTenders extends ConsumerWidget {
         ],
       ),
     ),
-  ]);
+  ], translateTitle: true);
 }

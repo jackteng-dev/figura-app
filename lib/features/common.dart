@@ -11,12 +11,12 @@ import 'display_settings.dart';
 void message(BuildContext context, Object error) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: UiText(
+      content: Text(
         error is ShopError
             ? error.message
             : error is String
             ? error
-            : '操作失敗，請稍後重試',
+            : ui(context, '操作失敗，請稍後重試'),
       ),
     ),
   );
@@ -81,10 +81,11 @@ Widget moneyRow(
     ],
   ),
 );
+// Titles are content by default. Opt in only for application-owned UI labels.
 Widget infoCard(
   String title,
   List<Widget> children, {
-  bool translateTitle = true,
+  bool translateTitle = false,
 }) => Card(
   child: Padding(
     padding: const EdgeInsets.all(18),
@@ -146,10 +147,10 @@ class _RequestViewState extends State<RequestView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              UiText(
+              Text(
                 snapshot.error is ShopError
                     ? (snapshot.error as ShopError).message
-                    : '無法讀取資料',
+                    : ui(context, '無法讀取資料'),
               ),
               const SizedBox(height: 16),
               FilledButton(onPressed: reload, child: const UiText('重新讀取')),
@@ -207,7 +208,7 @@ class _PagedViewState extends State<PagedView> {
                 onPressed: page > 1 ? () => setState(() => page--) : null,
                 child: const UiText('上一頁'),
               ),
-              UiText(ui(context, '第 {p0} 頁 · 共 {p1} 筆', [page, j['total']])),
+              Text(ui(context, '第 {p0} 頁 · 共 {p1} 筆', [page, j['total']])),
               TextButton(
                 onPressed: page * (j['pageSize'] as int) < (j['total'] as int)
                     ? () => setState(() => page++)

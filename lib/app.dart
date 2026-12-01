@@ -573,8 +573,8 @@ class PendingBanner extends ConsumerWidget {
                             builder: (ctx) => AlertDialog(
                               title: const UiText('目前伺服器資料'),
                               content: SingleChildScrollView(
-                                child: UiText(
-                                  summary.isEmpty ? '目前沒有資料' : summary,
+                                child: Text(
+                                  summary.isEmpty ? ui(ctx, '目前沒有資料') : summary,
                                 ),
                               ),
                               actions: [

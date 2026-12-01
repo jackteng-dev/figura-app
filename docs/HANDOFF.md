@@ -1,5 +1,12 @@
 # Shop_app 交接
 
+## 2026-12-02：P10 App review #2／#3 修正（分支 `feat/v3-i18n`，未提交）
+
+- #2：逐一核對 `infoCard`／`ui()`／`UiText` 呼叫，`translateTitle` 預設改為 `false`，固定 UI 標題明確選用翻譯；收件人、商品／評價／客服等 API 標題、地址、伺服器錯誤與待核對摘要保留原文。插值結果使用 `Text`，未知規格／來源／提醒／配送代碼不進字典；`ui()` 缺少 placeholder 參數時回傳完整原始模板。
+- #3：設定還原失敗時清除 `_restoring`，保留原始錯誤與 stack；下次明確重試重新讀取語系及幣別，進行中及成功的 Future 仍共用快取。
+- `test/i18n_test.dart` 新增 6 項回歸測試：收件人「數量 {p0}」及命中字典的商品／評價標題原文、翻譯選用及缺參數 fallback、API 錯誤、未知代碼原文、任一設定讀取首次失敗後重試成功／成功快取，以及啟動畫面「重新連線」。`work/flutter/bin/dart format lib test`、`flutter analyze --no-pub` 通過；`flutter test --no-pub --timeout 60s` **262 通過、2 項既有 opt-in live 略過**；`git diff --check` 通過。
+- 開始時工作樹乾淨、HEAD `95d26c1`；已讀 review 及本機現有 `origin/main:docs/HANDOFF.md`，僅修改 figura-app。依本輪指示全程不連網、不 fetch、不 pub get、不 commit／push／開 PR；未新增相依，未操作資料庫或真機。
+
 ## 2026-12-02：Commerce V3 Phase 10（P10 App）多語系與外幣參考價（分支 `feat/v3-i18n`，未提交）
 
 - 延續使用額度中斷前的工作樹，先檢查 status／diff／log，保留既有正確變更；HEAD `2271a1a` 已由作者加入直接相依 `intl: 0.20.3`。唯讀核對 figura-api `feat/v3-i18n` 工作樹的契約 §10、`COMMERCE_V3_I18N.md`、`I18nController` 及 `CatalogPayloads`。遵照本輪要求全程不連網、不 fetch、不 pub get、不 commit／push／開 PR；僅修改 figura-app，未操作資料庫，未改 API、帳密或 token 儲存方式。已讀本機現有 `origin/main:docs/HANDOFF.md`，遠端追蹤資訊未更新；本 repo 無 CD 受保護路徑。

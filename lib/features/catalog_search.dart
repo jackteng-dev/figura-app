@@ -189,7 +189,7 @@ class _SemanticResultsState extends ConsumerState<_SemanticResults> {
               '目前以關鍵字搜尋顯示結果',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          UiText(ui(context, '顯示 {p0} 筆', [items.length])),
+          Text(ui(context, '顯示 {p0} 筆', [items.length])),
           for (final product in items) _ProductTile(product: product),
           if (items.isEmpty) const UiText('目前沒有上架商品'),
         ],
@@ -328,7 +328,7 @@ class _ProductResultsState extends ConsumerState<_ProductResults> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-            child: UiText(ui(context, '共 {p0} 筆', [_total])),
+            child: Text(ui(context, '共 {p0} 筆', [_total])),
           ),
           Expanded(
             child: NotificationListener<ScrollNotification>(
@@ -393,12 +393,17 @@ const _groups = [
   ('edition', 'editions', '版本'),
 ];
 
-String _facetLabel(String key, String value, String label) => switch (key) {
-  'availability' => availabilityLabels[value] ?? '未知',
-  'scale' => scaleLabel(value),
-  'material' => materialLabels[value] ?? '未知',
-  'productType' => productTypeLabels[value] ?? '未知',
-  'edition' => editionLabels[value] ?? '未知',
+String _facetLabel(
+  BuildContext context,
+  String key,
+  String value,
+  String label,
+) => switch (key) {
+  'availability' => ui(context, availabilityLabels[value] ?? '未知'),
+  'scale' => value == 'NON_SCALE' ? ui(context, '無比例') : value,
+  'material' => ui(context, materialLabels[value] ?? '未知'),
+  'productType' => ui(context, productTypeLabels[value] ?? '未知'),
+  'edition' => ui(context, editionLabels[value] ?? '未知'),
   _ => label,
 };
 
@@ -557,10 +562,10 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 return ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    UiText(ui(context, '目前條件共 {p0} 筆', [facets['total']])),
+                    Text(ui(context, '目前條件共 {p0} 筆', [facets['total']])),
                     if (facets['priceMin'] != null &&
                         facets['priceMax'] != null)
-                      UiText(
+                      Text(
                         ui(context, '商品價格 {p0} ～ {p1}', [
                           twd(facets['priceMin']),
                           twd(facets['priceMax']),
@@ -619,7 +624,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     final labels = _labels.putIfAbsent(key, () => {});
     for (final option in data is List ? objects(data) : <Json>[]) {
       final value = '${option['value']}';
-      labels[value] = _facetLabel(key, value, '${option['label']}');
+      labels[value] = _facetLabel(context, key, value, '${option['label']}');
       options[value] = option;
     }
     // Keep selected zero-result values removable after a narrower facets response.
@@ -651,8 +656,8 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
             for (final entry in options.entries)
               FilterChip(
                 key: ValueKey('filter-$key-${entry.key}'),
-                label: UiText(
-                  '${['brandId', 'workId', 'categoryId'].contains(key) ? labels[entry.key] ?? entry.key : ui(context, labels[entry.key] ?? _facetLabel(key, entry.key, entry.key))}（${entry.value['count']}）',
+                label: Text(
+                  '${labels[entry.key] ?? _facetLabel(context, key, entry.key, entry.key)}（${entry.value['count']}）',
                 ),
                 selected: selected.contains(entry.key),
                 onSelected: (_) => _toggle(key, entry.key),

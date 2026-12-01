@@ -160,7 +160,7 @@ class _PolicyAssistantState extends ConsumerState<PolicyAssistantScreen> {
             if (result['answered'] == true) ...[
               infoCard('回答', [
                 SelectableText(result['answer'] as String? ?? ''),
-              ]),
+              ], translateTitle: true),
               for (final citation in objects(result['citations']))
                 Card(
                   child: ListTile(
@@ -457,7 +457,7 @@ class ShipmentTrackingScreen extends ConsumerWidget {
           ),
           Text('物流商：${data['carrier'] ?? '尚未提供'}'),
           Text('貨件號：${data['trackingNumber'] ?? '尚未提供'}'),
-        ]),
+        ], translateTitle: true),
         if (objects(data['events']).isEmpty) const Text('目前沒有物流事件'),
         for (final event in objects(data['events']))
           IntrinsicHeight(

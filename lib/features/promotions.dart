@@ -311,5 +311,5 @@ class OrderDiscounts extends ConsumerWidget {
         ],
       ),
     ),
-  ]);
+  ], translateTitle: true);
 }
