@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +16,8 @@ typedef ProductModelViewerBuilder = Widget Function(
   required String title,
   required bool arEnabled,
   required VoidCallback onError,
+  required VoidCallback onLoad,
+  required VoidCallback onProgress,
 });
 
 // Tests inject a fake so they never create a WebView/platform view.
@@ -25,11 +29,15 @@ final productModelViewerProvider = Provider<ProductModelViewerBuilder>(
         required title,
         required arEnabled,
         required onError,
+        required onLoad,
+        required onProgress,
       }) => _ProductModelViewer(
         src: src,
         title: title,
         arEnabled: arEnabled,
         onError: onError,
+        onLoad: onLoad,
+        onProgress: onProgress,
       ),
 );
 
@@ -37,11 +45,14 @@ class _ProductModelViewer extends StatefulWidget {
   final String src, title;
   final bool arEnabled;
   final VoidCallback onError;
+  final VoidCallback onLoad, onProgress;
   const _ProductModelViewer({
     required this.src,
     required this.title,
     required this.arEnabled,
     required this.onError,
+    required this.onLoad,
+    required this.onProgress,
   });
 
   @override
@@ -56,7 +67,12 @@ class _ProductModelViewerState extends State<_ProductModelViewer> {
   @override
   void initState() {
     super.initState();
-    removeErrorListener = listenForModelError(viewerId, widget.onError);
+    removeErrorListener = listenForModelEvents(
+      viewerId,
+      onError: widget.onError,
+      onLoad: widget.onLoad,
+      onProgress: widget.onProgress,
+    );
   }
 
   @override
@@ -96,11 +112,24 @@ class _ProductModelViewerState extends State<_ProductModelViewer> {
           'ProductModelError',
           onMessageReceived: (_) => widget.onError(),
         ),
+        JavascriptChannel(
+          'ProductModelStatus',
+          onMessageReceived: (message) {
+            if (message.message == 'load') widget.onLoad();
+            if (message.message == 'progress') widget.onProgress();
+          },
+        ),
       },
       relatedJs:
           '''
 document.getElementById('$viewerId').addEventListener('error', function () {
   if (window.ProductModelError) ProductModelError.postMessage('error');
+});
+document.getElementById('$viewerId').addEventListener('load', function () {
+  if (window.ProductModelStatus) ProductModelStatus.postMessage('load');
+});
+document.getElementById('$viewerId').addEventListener('progress', function () {
+  if (window.ProductModelStatus) ProductModelStatus.postMessage('progress');
 });
 ''',
     );
@@ -169,12 +198,14 @@ class ProductModelScreen extends StatefulWidget {
   final String src;
   final String title;
   final ProductModelViewerBuilder viewerBuilder;
+  final Future<void> Function() initializeViewer;
   const ProductModelScreen({
     super.key,
     required this.model,
     required this.src,
     required this.title,
     required this.viewerBuilder,
+    this.initializeViewer = prepareModelViewer,
   });
 
   @override
@@ -184,31 +215,85 @@ class ProductModelScreen extends StatefulWidget {
 class _ProductModelScreenState extends State<ProductModelScreen> {
   Widget? viewer;
   bool failed = false;
+  bool failurePending = false;
+  bool loaded = false;
+  int attempt = 0;
+  Timer? loadTimer;
 
-  void onError() {
+  bool isCurrent(int current) =>
+      mounted && attempt == current && !failed && !failurePending;
+
+  void onError(int current) {
+    if (!isCurrent(current)) return;
+    failurePending = true;
+    loadTimer?.cancel();
     // A builder may report an unsupported platform synchronously while building.
     // Defer the state change, and ignore callbacks after leaving the screen.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !failed) setState(() => failed = true);
+      if (mounted && attempt == current) {
+        setState(() {
+          failed = true;
+          viewer = null;
+        });
+      }
     });
     WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void onProgress(int current) {
+    if (!isCurrent(current) || loaded) return;
+    loadTimer?.cancel();
+    // Also catches WebView/script startup failures which emit no DOM error.
+    // Progress refreshes the inactivity deadline; only a model load ends it.
+    loadTimer = Timer(const Duration(seconds: 20), () => onError(current));
+  }
+
+  void onLoad(int current) {
+    if (!isCurrent(current)) return;
+    loaded = true;
+    loadTimer?.cancel();
+  }
+
+  Future<void> createViewer(int current) async {
+    try {
+      await widget.initializeViewer().timeout(const Duration(seconds: 10));
+      if (!mounted || !isCurrent(current)) return;
+      onProgress(current);
+      final created = widget.viewerBuilder(
+        context,
+        src: widget.src,
+        title: widget.title,
+        arEnabled: widget.model.arEnabled,
+        onError: () => onError(current),
+        onLoad: () => onLoad(current),
+        onProgress: () => onProgress(current),
+      );
+      if (isCurrent(current)) setState(() => viewer = created);
+    } catch (_) {
+      onError(current);
+    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (viewer != null || failed) return;
-    try {
-      viewer = widget.viewerBuilder(
-        context,
-        src: widget.src,
-        title: widget.title,
-        arEnabled: widget.model.arEnabled,
-        onError: onError,
-      );
-    } catch (_) {
-      failed = true;
-    }
+    if (attempt != 0) return;
+    unawaited(createViewer(++attempt));
+  }
+
+  void retry() {
+    setState(() {
+      failed = false;
+      failurePending = false;
+      loaded = false;
+    });
+    unawaited(createViewer(++attempt));
+  }
+
+  @override
+  void dispose() {
+    loadTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -220,7 +305,17 @@ class _ProductModelScreenState extends State<ProductModelScreen> {
         children: [
           SizedBox(
             height: MediaQuery.sizeOf(context).height * .45,
-            child: failed ? const Center(child: Text('此裝置無法顯示 3D 模型')) : viewer,
+            child: failed
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('此裝置無法顯示 3D 模型'),
+                        TextButton(onPressed: retry, child: const Text('重試')),
+                      ],
+                    ),
+                  )
+                : viewer ?? const Center(child: CircularProgressIndicator()),
           ),
           Text(widget.model.sizeLabel),
           if (widget.model.arEnabled) ...[

@@ -71,7 +71,12 @@ Future<void> mount(
                 required title,
                 required arEnabled,
                 required onError,
-              }) => const Text('fake viewer'),
+                required onLoad,
+                required onProgress,
+              }) {
+                onLoad();
+                return const Text('fake viewer');
+              },
         ),
       ],
       child: const MaterialApp(
@@ -199,6 +204,8 @@ void main() {
             required title,
             required arEnabled,
             required onError,
+            required onLoad,
+            required onProgress,
           }) {
             calls++;
             expect(
@@ -207,6 +214,7 @@ void main() {
             );
             expect(title, '模型測試商品');
             expect(arEnabled, isTrue);
+            onLoad();
             return const Text('fake viewer');
           },
     );
@@ -253,8 +261,11 @@ void main() {
               required title,
               required arEnabled,
               required onError,
+              required onLoad,
+              required onProgress,
             }) {
               expect(arEnabled, isFalse);
+              onLoad();
               return const Text('fake viewer');
             },
       );
@@ -282,8 +293,11 @@ void main() {
               required title,
               required arEnabled,
               required onError,
+              required onLoad,
+              required onProgress,
             }) {
               fail = onError;
+              onLoad();
               return const Text('fake viewer');
             },
       );
@@ -317,6 +331,8 @@ void main() {
         required title,
         required arEnabled,
         required onError,
+        required onLoad,
+        required onProgress,
       }) => throw UnsupportedError('platform'),
     );
     await tester.tap(find.text('3D 檢視（約 1.5 MB）'));

@@ -1,5 +1,15 @@
 # Shop_app 交接
 
+## 2026-12-01：P8 App review #2／#3 修正（分支 `feat/v3-3d`，未提交）
+
+- 開始時工作樹乾淨，HEAD `82c4129` 已包含 P8 viewer；已檢查 status／log／diff，並唯讀查看本機現有 `origin/main:docs/HANDOFF.md`。遵照本輪限制未連網、未 fetch、未執行 pub get，也不 commit／push／開 PR；只修改 figura-app，pubspec.yaml／pubspec.lock 未變更。
+- **Review #1 已由 API 修正**：依作者提供的結果，公開 GLB 端點現在回傳 `Access-Control-Allow-Origin: *`，不允許 credentials；App 無需為此修改。此輪未連線重新驗證 API，原生 loopback／Web origin 的實際模型與 AR 仍需裝置覆驗。
+- **Review #2 Web 初始化**：加入可用 fake 測試的 `ModelViewerBootstrap`；首次開啟 3D 才檢查 WebGL2、建立 module script，使用共用載入 Future 包住腳本 load 與 `customElements.whenDefined('model-viewer')` 的 JS Promise，整個初始化上限 10 秒。成功後才呼叫 viewer builder；腳本錯誤、definition 拒絕、逾時、WebGL2 不可用／檢查拋錯均走 `onError`，顯示「此裝置無法顯示 3D 模型」。失敗清除共用初始化結果並移除 script／script listeners，允許明確重試；成功結果供後續開啟共用。
+- **Review #2 原生與失敗 UI**：WebView 的 `load`／`progress` 經 JavascriptChannel 回報，Web 以限定 viewer ID 的 DOM capture listener 接收；保留既有 `error`。viewer 建立後若 20 秒沒有 load／progress 訊號就失敗；progress 重設這段無活動期限，load 取消計時，避免下載進度中被固定總時間誤判。失敗顯示「重試」，並保留 notices／授權／返回商品；重試重建 viewer，以 attempt 隔離舊 callback，離頁取消計時並移除 DOM listeners。注入 builder 保留，新增 `onLoad`／`onProgress`，初始化函式也可注入。
+- **Review #3 延遲載入**：移除 `web/index.html` 的 eager module script；程式以 `document.baseURI` 解析套件 asset 相對路徑，支援 Flutter `--base-href`。仍使用內附 viewer JS，沒有新增 CDN 或相依套件；Draco／KTX2 decoder 的既有限制見原 P8 交接。
+- 新增 `test/model_viewer_initialization_test.dart` **14 項** fake 測試：延遲且共用初始化、等待 definition 後才建 viewer、根目錄／子路徑 URL、script／definition／WebGL2 失敗、script／definition 10 秒逾時與成功重試、失敗不快取、原生 20 秒無訊號、progress 延展與停滯、load 取消計時、load 後 error、舊 attempt／離頁 callback 隔離。既有 product model tests 更新 fake 的載入訊號，均不建立真 WebView。
+- 驗證（repo-local SDK，Windows 使用 `.bat`）：`work/flutter/bin/dart format lib test` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **242 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功（含 Wasm dry run），產物 index 無 eager viewer script，bundle viewer asset 仍在；`git diff --check` 通過。未驗證瀏覽器真 GLB／互動、Android／iOS build 或真機 AR。
+
 ## 2026-12-01：Commerce V3 Phase 8（P8 App）接入實際 3D／AR viewer（分支 `feat/v3-3d`，未提交）
 
 - 延續前輪未提交的 P8 工作。作者已在沙箱外成功加入固定版本 **`model_viewer_plus: 1.10.0`，Apache-2.0**（本機 pub cache 的 README／LICENSE／實作已核對；[版本](https://pub.dev/packages/model_viewer_plus/versions/1.10.0)、[授權](https://pub.dev/packages/model_viewer_plus/license)）。保留作者產生的 pubspec.yaml／pubspec.lock；本輪未執行 pub get／pub add、未連網。`webview_flutter 4.14.1` 與 `url_launcher` 為傳遞相依，App 沒有直接 import；授權網址維持可複製純文字。
