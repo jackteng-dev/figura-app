@@ -31,3 +31,11 @@ String? normalizeLoginId(String? raw) {
   if (value.contains('@')) return normalizeEmail(value);
   return normalizePhone(value);
 }
+
+/// P11：雙因素驗證碼。6 位數 TOTP，或（[allowBackup] 時）10 碼備用碼（可含空白與 -）。
+String? normalizeMfaCode(String? raw, {bool allowBackup = true}) {
+  final v = (raw ?? '').replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
+  if (RegExp(r'^\d{6}$').hasMatch(v)) return v;
+  if (allowBackup && RegExp(r'^[A-HJ-NP-Z2-9]{10}$').hasMatch(v)) return v;
+  return null;
+}

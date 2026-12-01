@@ -1319,4 +1319,184 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get offerQuoteNotice => '対象商品・適用条件・実際の割引額は購入手続き時に確定します。';
+
+  @override
+  String get ui363 => 'IPは先頭部分のみ表示し、端末名はおおよその判定です。';
+
+  @override
+  String get ui364 => '次へ';
+
+  @override
+  String get ui365 => '個人データの準備ができました。7日以内にダウンロードできます。';
+
+  @override
+  String get ui366 => '無効にする';
+
+  @override
+  String get ui367 => '2段階認証を無効にする';
+
+  @override
+  String get ui368 => 'バックアップコード（一度だけ表示）';
+
+  @override
+  String get ui369 => '保存';
+
+  @override
+  String get ui370 => '猶予期間終了';
+
+  @override
+  String get ui371 => '猶予期間・審査待ち';
+
+  @override
+  String get ui372 => '残りのバックアップコード';
+
+  @override
+  String get ui373 => '個人データを出力';
+
+  @override
+  String get ui374 => '出力ファイルはウェブサイトの「プライバシーと個人データ」ページからダウンロードしてください。';
+
+  @override
+  String get ui375 => '削除申請を取り消す';
+
+  @override
+  String get ui376 => 'ダウンロード可';
+
+  @override
+  String get ui377 => 'プロモーションメールを受け取る';
+
+  @override
+  String get ui378 => 'プロモーションのプッシュ通知を受け取る';
+
+  @override
+  String get ui379 => '2段階認証を有効にする';
+
+  @override
+  String get ui380 => '試行回数が多すぎます。しばらくしてから再度お試しください。';
+
+  @override
+  String get ui381 =>
+      '認証アプリ（Google Authenticator、1Password など）でアカウントを追加し、下のキーを入力してください。';
+
+  @override
+  String get ui382 => 'パスワードを変更';
+
+  @override
+  String get ui383 => 'まだ記録はありません。';
+
+  @override
+  String get ui384 => '削除済み';
+
+  @override
+  String get ui385 => '取り消し済み';
+
+  @override
+  String get ui386 => '削除申請を取り消しました。';
+
+  @override
+  String get ui387 => '削除申請を受け付けました。7日間の猶予期間中は取り消せます。';
+
+  @override
+  String get ui388 => '承認済み・実行待ち';
+
+  @override
+  String get ui389 => '期限切れ';
+
+  @override
+  String get ui390 => '却下';
+
+  @override
+  String get ui391 => 'アカウントのセキュリティ';
+
+  @override
+  String get ui392 => '削除後は元に戻せないことを理解しました';
+
+  @override
+  String get ui393 => '保存しました';
+
+  @override
+  String get ui394 => 'スマートフォンを紛失した場合はバックアップコードでログインできます。各コードは1回のみ使えます。';
+
+  @override
+  String get ui395 => '新しい端末からのログイン';
+
+  @override
+  String get ui396 => 'この機能は現在ご利用いただけません。個人データの出力・削除はサポートへお問い合わせください。';
+
+  @override
+  String get ui397 => 'このアカウントは2段階認証が有効です。認証アプリの6桁のコード、またはバックアップコードを入力してください。';
+
+  @override
+  String get ui398 =>
+      '会員情報・住所・注文・ポイント・レビュー・設定を含むJSONファイルを作成します。24時間に1回まで、ファイルは7日間保存されます。';
+
+  @override
+  String get ui399 => '出力ファイルを作成';
+
+  @override
+  String get ui400 => 'アカウント削除を申請';
+
+  @override
+  String get ui401 =>
+      '申請後7日間の猶予期間があり、その間は取り消せます。承認され未完了の注文がなければ、アカウントは停止され個人を特定できる情報は削除されます。注文・支払い記録は法定期間保存した後に匿名化します。';
+
+  @override
+  String get ui402 => 'ログイン試行が多すぎるため一時的にロック';
+
+  @override
+  String get ui403 => 'ログアウト';
+
+  @override
+  String get ui404 => '他のすべての端末からログアウト';
+
+  @override
+  String get ui405 => '他の端末からログアウト';
+
+  @override
+  String get ui406 => '現在の状態';
+
+  @override
+  String get ui407 => 'この端末';
+
+  @override
+  String get ui408 => '有効にする';
+
+  @override
+  String get ui409 => 'お知らせの設定を更新しました。';
+
+  @override
+  String get ui410 => 'バックアップコードをコピー';
+
+  @override
+  String get ui411 => 'キーをコピー';
+
+  @override
+  String get ui412 => '注文・予約・アカウントのセキュリティに関する通知には影響しません。';
+
+  @override
+  String get ui413 => '6桁の認証コードを入力してください。';
+
+  @override
+  String get ui414 => '認証コードまたはバックアップコードを入力してください。';
+
+  @override
+  String get ui415 => '再発行';
+
+  @override
+  String get ui416 => 'バックアップコードを再発行';
+
+  @override
+  String get ui417 => 'プライバシーと個人データ';
+
+  @override
+  String get ui418 => '2段階認証';
+
+  @override
+  String get ui419 => '2段階認証は現在ご利用いただけません。';
+
+  @override
+  String get ui420 => '先に完了が必要';
+
+  @override
+  String get ui421 => 'コードが正しくないか有効期限切れです。もう一度ログインしてください。';
 }

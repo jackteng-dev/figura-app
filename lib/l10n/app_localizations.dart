@@ -2476,6 +2476,360 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'適用商品、資格與實際折抵以結帳報價為準。'**
   String get offerQuoteNotice;
+
+  /// No description provided for @ui363.
+  ///
+  /// In zh, this message translates to:
+  /// **'IP 只顯示前段，裝置名稱為粗略判斷。'**
+  String get ui363;
+
+  /// No description provided for @ui364.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一步'**
+  String get ui364;
+
+  /// No description provided for @ui365.
+  ///
+  /// In zh, this message translates to:
+  /// **'個人資料已準備好，可在 7 天內下載。'**
+  String get ui365;
+
+  /// No description provided for @ui366.
+  ///
+  /// In zh, this message translates to:
+  /// **'停用'**
+  String get ui366;
+
+  /// No description provided for @ui367.
+  ///
+  /// In zh, this message translates to:
+  /// **'停用雙因素驗證'**
+  String get ui367;
+
+  /// No description provided for @ui368.
+  ///
+  /// In zh, this message translates to:
+  /// **'備用碼（只顯示這一次）'**
+  String get ui368;
+
+  /// No description provided for @ui369.
+  ///
+  /// In zh, this message translates to:
+  /// **'儲存'**
+  String get ui369;
+
+  /// No description provided for @ui370.
+  ///
+  /// In zh, this message translates to:
+  /// **'冷靜期至'**
+  String get ui370;
+
+  /// No description provided for @ui371.
+  ///
+  /// In zh, this message translates to:
+  /// **'冷靜期／待審核'**
+  String get ui371;
+
+  /// No description provided for @ui372.
+  ///
+  /// In zh, this message translates to:
+  /// **'剩餘備用碼'**
+  String get ui372;
+
+  /// No description provided for @ui373.
+  ///
+  /// In zh, this message translates to:
+  /// **'匯出個人資料'**
+  String get ui373;
+
+  /// No description provided for @ui374.
+  ///
+  /// In zh, this message translates to:
+  /// **'匯出檔請在網站「隱私與個人資料」頁下載。'**
+  String get ui374;
+
+  /// No description provided for @ui375.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消刪除申請'**
+  String get ui375;
+
+  /// No description provided for @ui376.
+  ///
+  /// In zh, this message translates to:
+  /// **'可下載'**
+  String get ui376;
+
+  /// No description provided for @ui377.
+  ///
+  /// In zh, this message translates to:
+  /// **'同意接收促銷 Email'**
+  String get ui377;
+
+  /// No description provided for @ui378.
+  ///
+  /// In zh, this message translates to:
+  /// **'同意接收促銷推播'**
+  String get ui378;
+
+  /// No description provided for @ui379.
+  ///
+  /// In zh, this message translates to:
+  /// **'啟用雙因素驗證'**
+  String get ui379;
+
+  /// No description provided for @ui380.
+  ///
+  /// In zh, this message translates to:
+  /// **'嘗試次數過多，請稍後再試'**
+  String get ui380;
+
+  /// No description provided for @ui381.
+  ///
+  /// In zh, this message translates to:
+  /// **'在驗證 App（如 Google Authenticator、1Password）新增帳號，輸入下方金鑰。'**
+  String get ui381;
+
+  /// No description provided for @ui382.
+  ///
+  /// In zh, this message translates to:
+  /// **'密碼已變更'**
+  String get ui382;
+
+  /// No description provided for @ui383.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚無紀錄。'**
+  String get ui383;
+
+  /// No description provided for @ui384.
+  ///
+  /// In zh, this message translates to:
+  /// **'已刪除'**
+  String get ui384;
+
+  /// No description provided for @ui385.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消'**
+  String get ui385;
+
+  /// No description provided for @ui386.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消刪除申請。'**
+  String get ui386;
+
+  /// No description provided for @ui387.
+  ///
+  /// In zh, this message translates to:
+  /// **'已收到刪除申請。7 天冷靜期內可以取消。'**
+  String get ui387;
+
+  /// No description provided for @ui388.
+  ///
+  /// In zh, this message translates to:
+  /// **'已核准，等待執行'**
+  String get ui388;
+
+  /// No description provided for @ui389.
+  ///
+  /// In zh, this message translates to:
+  /// **'已過期'**
+  String get ui389;
+
+  /// No description provided for @ui390.
+  ///
+  /// In zh, this message translates to:
+  /// **'已駁回'**
+  String get ui390;
+
+  /// No description provided for @ui391.
+  ///
+  /// In zh, this message translates to:
+  /// **'帳號安全'**
+  String get ui391;
+
+  /// No description provided for @ui392.
+  ///
+  /// In zh, this message translates to:
+  /// **'我了解刪除後無法復原'**
+  String get ui392;
+
+  /// No description provided for @ui393.
+  ///
+  /// In zh, this message translates to:
+  /// **'我已保存'**
+  String get ui393;
+
+  /// No description provided for @ui394.
+  ///
+  /// In zh, this message translates to:
+  /// **'手機遺失時，可用備用碼登入，每組只能用一次。'**
+  String get ui394;
+
+  /// No description provided for @ui395.
+  ///
+  /// In zh, this message translates to:
+  /// **'新裝置登入'**
+  String get ui395;
+
+  /// No description provided for @ui396.
+  ///
+  /// In zh, this message translates to:
+  /// **'此功能目前未開放。如需匯出或刪除個人資料，請聯絡客服。'**
+  String get ui396;
+
+  /// No description provided for @ui397.
+  ///
+  /// In zh, this message translates to:
+  /// **'此帳號已啟用雙因素驗證，請輸入驗證 App 的 6 位數驗證碼，或一組備用碼。'**
+  String get ui397;
+
+  /// No description provided for @ui398.
+  ///
+  /// In zh, this message translates to:
+  /// **'產生一份 JSON 檔，包含會員資料、地址、訂單、點數、評價與設定。每 24 小時可匯出一次，檔案保留 7 天。'**
+  String get ui398;
+
+  /// No description provided for @ui399.
+  ///
+  /// In zh, this message translates to:
+  /// **'產生匯出檔'**
+  String get ui399;
+
+  /// No description provided for @ui400.
+  ///
+  /// In zh, this message translates to:
+  /// **'申請刪除帳號'**
+  String get ui400;
+
+  /// No description provided for @ui401.
+  ///
+  /// In zh, this message translates to:
+  /// **'申請後有 7 天冷靜期，期間可以取消。審核通過且沒有未完成的訂單後，帳號會被停用並移除可識別的個人資料；訂單與付款紀錄依法保留一段期間後再匿名化。'**
+  String get ui401;
+
+  /// No description provided for @ui402.
+  ///
+  /// In zh, this message translates to:
+  /// **'登入嘗試過多，暫時鎖定'**
+  String get ui402;
+
+  /// No description provided for @ui403.
+  ///
+  /// In zh, this message translates to:
+  /// **'登出'**
+  String get ui403;
+
+  /// No description provided for @ui404.
+  ///
+  /// In zh, this message translates to:
+  /// **'登出其他所有裝置'**
+  String get ui404;
+
+  /// No description provided for @ui405.
+  ///
+  /// In zh, this message translates to:
+  /// **'登出其他裝置'**
+  String get ui405;
+
+  /// No description provided for @ui406.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前狀態'**
+  String get ui406;
+
+  /// No description provided for @ui407.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前裝置'**
+  String get ui407;
+
+  /// No description provided for @ui408.
+  ///
+  /// In zh, this message translates to:
+  /// **'確認啟用'**
+  String get ui408;
+
+  /// No description provided for @ui409.
+  ///
+  /// In zh, this message translates to:
+  /// **'行銷訊息設定已更新。'**
+  String get ui409;
+
+  /// No description provided for @ui410.
+  ///
+  /// In zh, this message translates to:
+  /// **'複製備用碼'**
+  String get ui410;
+
+  /// No description provided for @ui411.
+  ///
+  /// In zh, this message translates to:
+  /// **'複製金鑰'**
+  String get ui411;
+
+  /// No description provided for @ui412.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂單、預購與帳號安全通知不受此設定影響。'**
+  String get ui412;
+
+  /// No description provided for @ui413.
+  ///
+  /// In zh, this message translates to:
+  /// **'請輸入 6 位數驗證碼'**
+  String get ui413;
+
+  /// No description provided for @ui414.
+  ///
+  /// In zh, this message translates to:
+  /// **'請輸入驗證碼或備用碼'**
+  String get ui414;
+
+  /// No description provided for @ui415.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新產生'**
+  String get ui415;
+
+  /// No description provided for @ui416.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新產生備用碼'**
+  String get ui416;
+
+  /// No description provided for @ui417.
+  ///
+  /// In zh, this message translates to:
+  /// **'隱私與個人資料'**
+  String get ui417;
+
+  /// No description provided for @ui418.
+  ///
+  /// In zh, this message translates to:
+  /// **'雙因素驗證'**
+  String get ui418;
+
+  /// No description provided for @ui419.
+  ///
+  /// In zh, this message translates to:
+  /// **'雙因素驗證目前未開放。'**
+  String get ui419;
+
+  /// No description provided for @ui420.
+  ///
+  /// In zh, this message translates to:
+  /// **'需先完成'**
+  String get ui420;
+
+  /// No description provided for @ui421.
+  ///
+  /// In zh, this message translates to:
+  /// **'驗證碼不正確或已過期，請重新登入'**
+  String get ui421;
 }
 
 class _AppLocalizationsDelegate

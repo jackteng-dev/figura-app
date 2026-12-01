@@ -534,10 +534,13 @@ void main() {
         a.requests.any((r) => r.path.endsWith('/notifications/unread-count')),
         true,
       );
+      // The account list is longer since P11; scroll in small steps so lazily built entries are not skipped.
+      await tester.scrollUntilVisible(find.text('推播裝置'), 40, continuous: true);
       await tap(tester, '推播裝置');
       expect(find.text(pushBuildNotice), findsOneWidget);
       session.router.go('/account');
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('已綁定帳號'), 40, continuous: true);
       await tap(tester, '已綁定帳號');
       expect(find.text('目前沒有綁定第三方帳號'), findsOneWidget);
     },

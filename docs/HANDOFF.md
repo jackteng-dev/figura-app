@@ -1,5 +1,18 @@
 # Shop_app 交接
 
+## 2026-12-02：Phase 11 App 帳號安全與個資（`feat/v3-security`，基於 `feat/v3-i18n`）
+
+- **完成**：
+  - 登入：帳號啟用雙因素驗證時改顯示驗證碼／備用碼輸入（`ShopApi.login` 回傳 challenge、新增 `loginMfa`）；登入失敗鎖定 429 顯示伺服器說明。
+  - `/account/security`：MFA 啟用（顯示金鑰並可複製，App 內不產生 QR code、不加套件）、停用、重新產生備用碼（只在畫面記憶體，可複製）；登入中的裝置與撤銷；最近安全紀錄。
+  - `/account/privacy`：行銷同意、個資匯出（下載請至網站）、刪除申請與取消；API 404 時顯示「未開放」。
+  - 含密碼或驗證碼的請求不走可重送寫入佇列（不寫入 secure storage）；未知結果以同一 requestId 重試。
+  - 59 個新字串加入繁中／英文／日文 ARB。
+  - App 尚無第三方登入（P6 OIDC 未在 App 實作），所以只處理密碼登入的 MFA。
+- **實作者**：Claude（Codex 額度用完）。
+- **測試**：format、analyze 無問題；`flutter test` 265 通過、2 略過（新增 account_security_test 3 項；notification_center_test 因會員頁變長改為小步捲動）。
+- **未驗證**：未接真後端、未在 Android／iOS 真機與 authenticator App 驗證。
+
 ## 2026-12-02：P10 App review #2／#3 修正（分支 `feat/v3-i18n`，未提交）
 
 - #2：逐一核對 `infoCard`／`ui()`／`UiText` 呼叫，`translateTitle` 預設改為 `false`，固定 UI 標題明確選用翻譯；收件人、商品／評價／客服等 API 標題、地址、伺服器錯誤與待核對摘要保留原文。插值結果使用 `Text`，未知規格／來源／提醒／配送代碼不進字典；`ui()` 缺少 placeholder 參數時回傳完整原始模板。
