@@ -384,6 +384,13 @@ class ShopApi extends ChangeNotifier {
     // Rebuild a known public route, never attach bearer tokens or trust arbitrary image URLs.
     return '${dio.options.baseUrl}catalog/products/${Uri.encodeComponent(productId)}/image/${Uri.encodeComponent(imageId)}';
   }
+
+  String modelUrl(String productId, PublicModel model) {
+    // PublicModel.url currently contains /api/catalog/...; future mobile or
+    // absolute URLs are handled identically. Trust only the configured base and
+    // projection IDs, never a response origin, prefix, query or credentials.
+    return '${dio.options.baseUrl}mobile/catalog/products/${Uri.encodeComponent(productId)}/model/${Uri.encodeComponent(model.id)}';
+  }
 }
 
 class PendingWrite {
