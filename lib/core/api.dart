@@ -297,7 +297,8 @@ class ShopApi extends ChangeNotifier {
   }
 
   /// 登入：[identifier] 為手機或 Email。後端欄位名稱沿用 `username`。
-  Future<void> login(String identifier, String password) async {
+  /// 帳號已啟用雙因素驗證時不建立登入，回傳一次性 challenge，需再呼叫 [loginMfa]。
+  Future<String?> login(String identifier, String password) async {
     final generation = ++_generation;
     var device = await store.read('device_id');
     device ??= const Uuid().v4();
@@ -312,6 +313,24 @@ class ShopApi extends ChangeNotifier {
           'deviceId': device,
           'rememberMe': false,
         },
+      ),
+    );
+    if (generation != _generation) return null;
+    if (data['mfaRequired'] == true && data['challenge'] is String) {
+      return data['challenge'] as String;
+    }
+    await _accept(data, generation);
+    return null;
+  }
+
+  /// P11：以驗證 App 的 6 位數驗證碼或備用碼完成雙因素登入。
+  Future<void> loginMfa(String challenge, String code) async {
+    final generation = ++_generation;
+    final data = object(
+      await _raw(
+        'POST',
+        'mobile/customer/auth/login/mfa',
+        body: {'challenge': challenge, 'code': code},
       ),
     );
     if (generation != _generation) return;

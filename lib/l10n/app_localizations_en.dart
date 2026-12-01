@@ -1332,4 +1332,191 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offerQuoteNotice =>
       'Eligible items, eligibility and final discounts are confirmed at checkout.';
+
+  @override
+  String get ui363 =>
+      'Only the first part of the IP is shown; device names are approximate.';
+
+  @override
+  String get ui364 => 'Next';
+
+  @override
+  String get ui365 => 'Your data is ready. You can download it within 7 days.';
+
+  @override
+  String get ui366 => 'Turn off';
+
+  @override
+  String get ui367 => 'Turn off two-factor authentication';
+
+  @override
+  String get ui368 => 'Backup codes (shown only once)';
+
+  @override
+  String get ui369 => 'Save';
+
+  @override
+  String get ui370 => 'Waiting period until';
+
+  @override
+  String get ui371 => 'Waiting period / under review';
+
+  @override
+  String get ui372 => 'Backup codes left';
+
+  @override
+  String get ui373 => 'Export my data';
+
+  @override
+  String get ui374 =>
+      'Download the export from the \"Privacy and personal data\" page on the website.';
+
+  @override
+  String get ui375 => 'Cancel deletion request';
+
+  @override
+  String get ui376 => 'Ready to download';
+
+  @override
+  String get ui377 => 'Send me promotional emails';
+
+  @override
+  String get ui378 => 'Send me promotional push notifications';
+
+  @override
+  String get ui379 => 'Turn on two-factor authentication';
+
+  @override
+  String get ui380 => 'Too many attempts. Please try again later.';
+
+  @override
+  String get ui381 =>
+      'Add an account in your authenticator app (e.g. Google Authenticator, 1Password) and enter the key below.';
+
+  @override
+  String get ui382 => 'Password changed';
+
+  @override
+  String get ui383 => 'Nothing yet.';
+
+  @override
+  String get ui384 => 'Deleted';
+
+  @override
+  String get ui385 => 'Cancelled';
+
+  @override
+  String get ui386 => 'Deletion request cancelled.';
+
+  @override
+  String get ui387 =>
+      'We\'ve received your deletion request. You can cancel it during the 7-day waiting period.';
+
+  @override
+  String get ui388 => 'Approved, awaiting execution';
+
+  @override
+  String get ui389 => 'Expired';
+
+  @override
+  String get ui390 => 'Rejected';
+
+  @override
+  String get ui391 => 'Account security';
+
+  @override
+  String get ui392 => 'I understand this cannot be undone';
+
+  @override
+  String get ui393 => 'I\'ve saved them';
+
+  @override
+  String get ui394 =>
+      'If you lose your phone, sign in with a backup code. Each code works once.';
+
+  @override
+  String get ui395 => 'Sign-in from a new device';
+
+  @override
+  String get ui396 =>
+      'This isn\'t available yet. To export or delete your data, please contact support.';
+
+  @override
+  String get ui397 =>
+      'This account uses two-factor authentication. Enter the 6-digit code from your authenticator app, or a backup code.';
+
+  @override
+  String get ui398 =>
+      'Creates a JSON file with your profile, addresses, orders, points, reviews and settings. Once every 24 hours; files are kept for 7 days.';
+
+  @override
+  String get ui399 => 'Create export';
+
+  @override
+  String get ui400 => 'Request account deletion';
+
+  @override
+  String get ui401 =>
+      'After you apply there is a 7-day waiting period in which you can cancel. Once approved and with no open orders, the account is disabled and identifying data is removed; order and payment records are kept for the legally required period and then anonymized.';
+
+  @override
+  String get ui402 => 'Too many sign-in attempts; temporarily locked';
+
+  @override
+  String get ui403 => 'Sign out';
+
+  @override
+  String get ui404 => 'Sign out all other devices';
+
+  @override
+  String get ui405 => 'Signed out other devices';
+
+  @override
+  String get ui406 => 'Status';
+
+  @override
+  String get ui407 => 'This device';
+
+  @override
+  String get ui408 => 'Turn on';
+
+  @override
+  String get ui409 => 'Marketing preferences updated.';
+
+  @override
+  String get ui410 => 'Copy backup codes';
+
+  @override
+  String get ui411 => 'Copy key';
+
+  @override
+  String get ui412 =>
+      'Order, preorder and account security notices are not affected.';
+
+  @override
+  String get ui413 => 'Enter the 6-digit code.';
+
+  @override
+  String get ui414 => 'Enter a verification code or a backup code.';
+
+  @override
+  String get ui415 => 'Regenerate';
+
+  @override
+  String get ui416 => 'Regenerate backup codes';
+
+  @override
+  String get ui417 => 'Privacy and personal data';
+
+  @override
+  String get ui418 => 'Two-factor authentication';
+
+  @override
+  String get ui419 => 'Two-factor authentication is not available yet.';
+
+  @override
+  String get ui420 => 'Must be completed first';
+
+  @override
+  String get ui421 => 'The code is wrong or has expired. Please sign in again.';
 }

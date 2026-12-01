@@ -10,6 +10,7 @@ import 'core/providers.dart';
 import 'core/locale_settings.dart';
 import 'core/reference_currency.dart';
 import 'l10n/app_localizations.dart';
+import 'features/account_security.dart';
 import 'features/auth.dart';
 import 'features/catalog.dart';
 import 'features/common.dart';
@@ -175,6 +176,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'push-devices',
                 builder: (_, _) => const PushDevicesScreen(),
+              ),
+              GoRoute(
+                path: 'security',
+                builder: (_, _) => const AccountSecurityScreen(),
+              ),
+              GoRoute(
+                path: 'privacy',
+                builder: (_, _) => const AccountPrivacyScreen(),
               ),
               GoRoute(
                 path: 'identities',

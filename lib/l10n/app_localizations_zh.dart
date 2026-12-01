@@ -1315,9 +1315,367 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get offerQuoteNotice => '適用商品、資格與實際折抵以結帳報價為準。';
+
+  @override
+  String get ui363 => 'IP 只顯示前段，裝置名稱為粗略判斷。';
+
+  @override
+  String get ui364 => '下一步';
+
+  @override
+  String get ui365 => '個人資料已準備好，可在 7 天內下載。';
+
+  @override
+  String get ui366 => '停用';
+
+  @override
+  String get ui367 => '停用雙因素驗證';
+
+  @override
+  String get ui368 => '備用碼（只顯示這一次）';
+
+  @override
+  String get ui369 => '儲存';
+
+  @override
+  String get ui370 => '冷靜期至';
+
+  @override
+  String get ui371 => '冷靜期／待審核';
+
+  @override
+  String get ui372 => '剩餘備用碼';
+
+  @override
+  String get ui373 => '匯出個人資料';
+
+  @override
+  String get ui374 => '匯出檔請在網站「隱私與個人資料」頁下載。';
+
+  @override
+  String get ui375 => '取消刪除申請';
+
+  @override
+  String get ui376 => '可下載';
+
+  @override
+  String get ui377 => '同意接收促銷 Email';
+
+  @override
+  String get ui378 => '同意接收促銷推播';
+
+  @override
+  String get ui379 => '啟用雙因素驗證';
+
+  @override
+  String get ui380 => '嘗試次數過多，請稍後再試';
+
+  @override
+  String get ui381 => '在驗證 App（如 Google Authenticator、1Password）新增帳號，輸入下方金鑰。';
+
+  @override
+  String get ui382 => '密碼已變更';
+
+  @override
+  String get ui383 => '尚無紀錄。';
+
+  @override
+  String get ui384 => '已刪除';
+
+  @override
+  String get ui385 => '已取消';
+
+  @override
+  String get ui386 => '已取消刪除申請。';
+
+  @override
+  String get ui387 => '已收到刪除申請。7 天冷靜期內可以取消。';
+
+  @override
+  String get ui388 => '已核准，等待執行';
+
+  @override
+  String get ui389 => '已過期';
+
+  @override
+  String get ui390 => '已駁回';
+
+  @override
+  String get ui391 => '帳號安全';
+
+  @override
+  String get ui392 => '我了解刪除後無法復原';
+
+  @override
+  String get ui393 => '我已保存';
+
+  @override
+  String get ui394 => '手機遺失時，可用備用碼登入，每組只能用一次。';
+
+  @override
+  String get ui395 => '新裝置登入';
+
+  @override
+  String get ui396 => '此功能目前未開放。如需匯出或刪除個人資料，請聯絡客服。';
+
+  @override
+  String get ui397 => '此帳號已啟用雙因素驗證，請輸入驗證 App 的 6 位數驗證碼，或一組備用碼。';
+
+  @override
+  String get ui398 =>
+      '產生一份 JSON 檔，包含會員資料、地址、訂單、點數、評價與設定。每 24 小時可匯出一次，檔案保留 7 天。';
+
+  @override
+  String get ui399 => '產生匯出檔';
+
+  @override
+  String get ui400 => '申請刪除帳號';
+
+  @override
+  String get ui401 =>
+      '申請後有 7 天冷靜期，期間可以取消。審核通過且沒有未完成的訂單後，帳號會被停用並移除可識別的個人資料；訂單與付款紀錄依法保留一段期間後再匿名化。';
+
+  @override
+  String get ui402 => '登入嘗試過多，暫時鎖定';
+
+  @override
+  String get ui403 => '登出';
+
+  @override
+  String get ui404 => '登出其他所有裝置';
+
+  @override
+  String get ui405 => '登出其他裝置';
+
+  @override
+  String get ui406 => '目前狀態';
+
+  @override
+  String get ui407 => '目前裝置';
+
+  @override
+  String get ui408 => '確認啟用';
+
+  @override
+  String get ui409 => '行銷訊息設定已更新。';
+
+  @override
+  String get ui410 => '複製備用碼';
+
+  @override
+  String get ui411 => '複製金鑰';
+
+  @override
+  String get ui412 => '訂單、預購與帳號安全通知不受此設定影響。';
+
+  @override
+  String get ui413 => '請輸入 6 位數驗證碼';
+
+  @override
+  String get ui414 => '請輸入驗證碼或備用碼';
+
+  @override
+  String get ui415 => '重新產生';
+
+  @override
+  String get ui416 => '重新產生備用碼';
+
+  @override
+  String get ui417 => '隱私與個人資料';
+
+  @override
+  String get ui418 => '雙因素驗證';
+
+  @override
+  String get ui419 => '雙因素驗證目前未開放。';
+
+  @override
+  String get ui420 => '需先完成';
+
+  @override
+  String get ui421 => '驗證碼不正確或已過期，請重新登入';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get ui363 => 'IP 只顯示前段，裝置名稱為粗略判斷。';
+
+  @override
+  String get ui364 => '下一步';
+
+  @override
+  String get ui365 => '個人資料已準備好，可在 7 天內下載。';
+
+  @override
+  String get ui366 => '停用';
+
+  @override
+  String get ui367 => '停用雙因素驗證';
+
+  @override
+  String get ui368 => '備用碼（只顯示這一次）';
+
+  @override
+  String get ui369 => '儲存';
+
+  @override
+  String get ui370 => '冷靜期至';
+
+  @override
+  String get ui371 => '冷靜期／待審核';
+
+  @override
+  String get ui372 => '剩餘備用碼';
+
+  @override
+  String get ui373 => '匯出個人資料';
+
+  @override
+  String get ui374 => '匯出檔請在網站「隱私與個人資料」頁下載。';
+
+  @override
+  String get ui375 => '取消刪除申請';
+
+  @override
+  String get ui376 => '可下載';
+
+  @override
+  String get ui377 => '同意接收促銷 Email';
+
+  @override
+  String get ui378 => '同意接收促銷推播';
+
+  @override
+  String get ui379 => '啟用雙因素驗證';
+
+  @override
+  String get ui380 => '嘗試次數過多，請稍後再試';
+
+  @override
+  String get ui381 => '在驗證 App（如 Google Authenticator、1Password）新增帳號，輸入下方金鑰。';
+
+  @override
+  String get ui382 => '密碼已變更';
+
+  @override
+  String get ui383 => '尚無紀錄。';
+
+  @override
+  String get ui384 => '已刪除';
+
+  @override
+  String get ui385 => '已取消';
+
+  @override
+  String get ui386 => '已取消刪除申請。';
+
+  @override
+  String get ui387 => '已收到刪除申請。7 天冷靜期內可以取消。';
+
+  @override
+  String get ui388 => '已核准，等待執行';
+
+  @override
+  String get ui389 => '已過期';
+
+  @override
+  String get ui390 => '已駁回';
+
+  @override
+  String get ui391 => '帳號安全';
+
+  @override
+  String get ui392 => '我了解刪除後無法復原';
+
+  @override
+  String get ui393 => '我已保存';
+
+  @override
+  String get ui394 => '手機遺失時，可用備用碼登入，每組只能用一次。';
+
+  @override
+  String get ui395 => '新裝置登入';
+
+  @override
+  String get ui396 => '此功能目前未開放。如需匯出或刪除個人資料，請聯絡客服。';
+
+  @override
+  String get ui397 => '此帳號已啟用雙因素驗證，請輸入驗證 App 的 6 位數驗證碼，或一組備用碼。';
+
+  @override
+  String get ui398 =>
+      '產生一份 JSON 檔，包含會員資料、地址、訂單、點數、評價與設定。每 24 小時可匯出一次，檔案保留 7 天。';
+
+  @override
+  String get ui399 => '產生匯出檔';
+
+  @override
+  String get ui400 => '申請刪除帳號';
+
+  @override
+  String get ui401 =>
+      '申請後有 7 天冷靜期，期間可以取消。審核通過且沒有未完成的訂單後，帳號會被停用並移除可識別的個人資料；訂單與付款紀錄依法保留一段期間後再匿名化。';
+
+  @override
+  String get ui402 => '登入嘗試過多，暫時鎖定';
+
+  @override
+  String get ui403 => '登出';
+
+  @override
+  String get ui404 => '登出其他所有裝置';
+
+  @override
+  String get ui405 => '登出其他裝置';
+
+  @override
+  String get ui406 => '目前狀態';
+
+  @override
+  String get ui407 => '目前裝置';
+
+  @override
+  String get ui408 => '確認啟用';
+
+  @override
+  String get ui409 => '行銷訊息設定已更新。';
+
+  @override
+  String get ui410 => '複製備用碼';
+
+  @override
+  String get ui411 => '複製金鑰';
+
+  @override
+  String get ui412 => '訂單、預購與帳號安全通知不受此設定影響。';
+
+  @override
+  String get ui413 => '請輸入 6 位數驗證碼';
+
+  @override
+  String get ui414 => '請輸入驗證碼或備用碼';
+
+  @override
+  String get ui415 => '重新產生';
+
+  @override
+  String get ui416 => '重新產生備用碼';
+
+  @override
+  String get ui417 => '隱私與個人資料';
+
+  @override
+  String get ui418 => '雙因素驗證';
+
+  @override
+  String get ui419 => '雙因素驗證目前未開放。';
+
+  @override
+  String get ui420 => '需先完成';
+
+  @override
+  String get ui421 => '驗證碼不正確或已過期，請重新登入';
 }
