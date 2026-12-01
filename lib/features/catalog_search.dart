@@ -71,7 +71,8 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
   Widget build(BuildContext context) {
     final parameters = {if (_q.isNotEmpty) 'q': _q, ..._filters, 'sort': _sort};
     final disabled = ref.watch(semanticSearchDisabledProvider);
-    final semantic = _semantic && _q.isNotEmpty && _filters.isEmpty;
+    final semantic =
+        !disabled && _semantic && _q.isNotEmpty && _filters.isEmpty;
     return Column(
       children: [
         Padding(
@@ -158,22 +159,6 @@ class _SemanticResults extends ConsumerStatefulWidget {
 class _SemanticResultsState extends ConsumerState<_SemanticResults> {
   Future<dynamic> _load() async {
     final api = ref.read(apiProvider);
-    // A refresh after DISABLED uses ordinary search for the current query too.
-    if (ref.read(semanticSearchDisabledProvider)) {
-      return {
-        ...object(
-          await api.publicGet(
-            _path('products', {
-              'q': widget.query,
-              'sort': 'NEWEST',
-              'page': '1',
-              'pageSize': '20',
-            }),
-          ),
-        ),
-        'mode': 'KEYWORD',
-      };
-    }
     final result = object(await api.semanticSearch(widget.query));
     if (mounted && result['fallbackReason'] == 'DISABLED') {
       ref.read(semanticSearchDisabledProvider.notifier).state = true;

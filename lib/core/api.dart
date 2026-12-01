@@ -11,10 +11,17 @@ class ShopError implements Exception {
   final String message;
   final int? status;
   final bool uncertain;
+  final String? errorCode;
 
   /// 伺服器回傳的說明文字（只在註冊等需要告訴使用者具體原因時採用）。
   final String? detail;
-  ShopError(this.message, {this.status, this.uncertain = false, this.detail});
+  ShopError(
+    this.message, {
+    this.status,
+    this.uncertain = false,
+    this.detail,
+    this.errorCode,
+  });
   @override
   String toString() => message;
 }
@@ -45,6 +52,7 @@ class ShopApi extends ChangeNotifier {
   String? accessToken;
   Json? customer;
   Future<void>? _refreshing;
+  ({String token, String cookie})? _policyCsrf;
   int _generation = 0;
   Future<void> _credentialQueue = Future.value();
   Future<void> _credentials(Future<void> Function() action) {
@@ -66,7 +74,7 @@ class ShopApi extends ChangeNotifier {
     dio.options.connectTimeout = const Duration(seconds: 10);
     dio.options.receiveTimeout = const Duration(seconds: 20);
     dio.options.sendTimeout = const Duration(seconds: 20);
-    // No logging/cookie/retry interceptors. Only a server-rejected 401 may refresh once.
+    // No logging, persistent cookie jar, or general retry interceptors.
   }
   bool get signedIn => customer != null && accessToken != null;
   Future<dynamic> _raw(
@@ -74,6 +82,25 @@ class ShopApi extends ChangeNotifier {
     String path, {
     Json? body,
     String? token,
+    Map<String, String>? headers,
+    Duration? receiveTimeout,
+  }) async => object(
+    (await _send(
+      method,
+      path,
+      body: body,
+      token: token,
+      headers: headers,
+      receiveTimeout: receiveTimeout,
+    )).data,
+  )['data'];
+
+  Future<Response<dynamic>> _send(
+    String method,
+    String path, {
+    Json? body,
+    String? token,
+    Map<String, String>? headers,
     Duration? receiveTimeout,
   }) async {
     try {
@@ -83,12 +110,15 @@ class ShopApi extends ChangeNotifier {
         options: Options(
           method: method,
           receiveTimeout: receiveTimeout,
-          headers: {if (token != null) 'Authorization': 'Bearer $token'},
+          headers: {
+            ...?headers,
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
         ),
       );
       final envelope = object(response.data);
       if (envelope['code'] != 0) throw ShopError('伺服器未接受操作');
-      return envelope['data'];
+      return response;
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       final data = e.response?.data;
@@ -111,6 +141,9 @@ class ShopApi extends ChangeNotifier {
         status: status,
         uncertain: status == null || status >= 500,
         detail: detail,
+        errorCode: data is Map && data['errorCode'] is String
+            ? data['errorCode'] as String
+            : null,
       );
     }
   }
@@ -118,8 +151,8 @@ class ShopApi extends ChangeNotifier {
   Future<dynamic> publicGet(String path) => _raw('GET', 'catalog/$path');
   Future<dynamic> publicPageGet(String path) => _raw('GET', path);
 
-  // Public mobile AI endpoints also allow guests. Do not refresh/replay a
-  // question or put it in the persistent business-write queue.
+  // Public mobile AI endpoints also allow guests. Questions never enter the
+  // persistent business-write queue or use automatic Bearer refresh.
   Future<dynamic> semanticSearch(String query) => _raw(
     'GET',
     Uri(
@@ -129,18 +162,46 @@ class ShopApi extends ChangeNotifier {
   );
 
   Future<dynamic> askPolicy(String question) async {
+    final body = {'question': question};
     try {
-      return await _raw(
-        'POST',
-        'mobile/support/ai/ask',
-        body: {'question': question},
-        // The local model's default chat budget is 25s, plus embedding time.
-        receiveTimeout: const Duration(seconds: 40),
-      );
+      for (var attempt = 0; ; attempt++) {
+        final csrf = _policyCsrf ??= await _fetchPolicyCsrf();
+        try {
+          return await _raw(
+            'POST',
+            'mobile/support/ai/ask',
+            body: body,
+            token: signedIn ? accessToken : null,
+            headers: {'X-XSRF-TOKEN': csrf.token, 'Cookie': csrf.cookie},
+            // The local model's default chat budget is 25s, plus embedding time.
+            receiveTimeout: const Duration(seconds: 40),
+          );
+        } on ShopError catch (e) {
+          if (e.status != 403 || e.errorCode != 'CSRF_INVALID') rethrow;
+          _policyCsrf = null;
+          if (attempt != 0) rethrow;
+          // Explicit rejection happened before processing; resend only once.
+        }
+      }
     } on ShopError catch (e) {
       if (e.status == 429) throw ShopError('請稍後再試', status: 429);
       rethrow;
     }
+  }
+
+  Future<({String token, String cookie})> _fetchPolicyCsrf() async {
+    final response = await _send('GET', 'auth/csrf');
+    final token = object(object(response.data)['data'])['token'];
+    final cookies = response.headers['set-cookie'] ?? [];
+    if (token is String &&
+        token.isNotEmpty &&
+        !RegExp(r'[\s;,]').hasMatch(token)) {
+      final cookie = 'XSRF-TOKEN=$token';
+      if (cookies.any((value) => value.split(';').first.trim() == cookie)) {
+        return (token: token, cookie: cookie);
+      }
+    }
+    throw ShopError('無法取得操作驗證，請稍後重試');
   }
 
   Future<dynamic> request(String method, String path, {Json? body}) async {

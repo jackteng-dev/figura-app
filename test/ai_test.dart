@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:figura/core/api.dart';
@@ -37,6 +38,29 @@ List<RequestOptions> questions(Adapter adapter) => adapter.requests
     .where((r) => r.method == 'POST' && r.path == 'mobile/support/ai/ask')
     .toList();
 
+ResponseBody csrfResponse(String token) {
+  final result = response(200, {'token': token});
+  result.headers['set-cookie'] = [
+    'unrelated-cookie=ignored; Path=/',
+    'XSRF-TOKEN=$token; Path=/; Secure; HttpOnly; SameSite=Strict',
+  ];
+  return result;
+}
+
+ResponseBody csrfInvalid() => ResponseBody.fromString(
+  jsonEncode({'code': 1, 'errorCode': 'CSRF_INVALID', 'message': '操作驗證失效'}),
+  403,
+  headers: {
+    Headers.contentTypeHeader: ['application/json'],
+  },
+);
+
+Adapter policyAdapter(Future<ResponseBody> Function(RequestOptions) respond) =>
+    Adapter(
+      (r) async =>
+          r.path == 'auth/csrf' ? csrfResponse('test-csrf') : respond(r),
+    );
+
 Future<void> search(WidgetTester tester, String query) async {
   await tester.enterText(find.widgetWithText(TextField, '搜尋商品'), query);
   await tester.tap(find.byTooltip('送出搜尋'));
@@ -53,7 +77,7 @@ void main() {
     testWidgets('semantic $reason renders keyword note and ordinary tiles', (
       tester,
     ) async {
-      final adapter = Adapter((r) async {
+      final adapter = policyAdapter((r) async {
         if (Uri.parse(r.path).path == 'mobile/catalog/semantic-search') {
           return response(200, {
             'mode': 'KEYWORD',
@@ -87,7 +111,7 @@ void main() {
   testWidgets(
     'semantic opt-in waits for query; switching off restores search and sort',
     (tester) async {
-      final adapter = Adapter(
+      final adapter = policyAdapter(
         (r) async => response(
           200,
           Uri.parse(r.path).path == 'mobile/catalog/semantic-search'
@@ -125,7 +149,7 @@ void main() {
   testWidgets('filters use normal search while semantic switch is on', (
     tester,
   ) async {
-    final adapter = Adapter((r) async {
+    final adapter = policyAdapter((r) async {
       final path = Uri.parse(r.path).path;
       if (path == 'catalog/facets') return response(200, catalog.facets());
       if (path == 'mobile/catalog/semantic-search') {
@@ -157,7 +181,7 @@ void main() {
   testWidgets(
     'DISABLED hides switch across navigation; next query stays normal',
     (tester) async {
-      final adapter = Adapter(
+      final adapter = policyAdapter(
         (r) async => response(
           200,
           Uri.parse(r.path).path == 'mobile/catalog/semantic-search'
@@ -178,8 +202,8 @@ void main() {
       await search(tester, '星 月');
       await tester.tap(find.byType(SwitchListTile));
       await tester.pumpAndSettle();
-      expect(find.text('目前以關鍵字搜尋顯示結果'), findsOneWidget);
-      expect(find.text('商品 7'), findsOneWidget);
+      expect(find.text('商品 1'), findsOneWidget);
+      expect(find.text('商品 7'), findsNothing);
       expect(find.text('智慧搜尋（實驗）'), findsNothing);
       await search(tester, '模型');
       expect(catalog.query(catalog.searches(adapter).last)['q'], '模型');
@@ -194,11 +218,72 @@ void main() {
     },
   );
 
+  testWidgets(
+    'DISABLED restores selected sort, normal pagination and refresh',
+    (tester) async {
+      final adapter = policyAdapter((r) async {
+        if (Uri.parse(r.path).path == 'mobile/catalog/semantic-search') {
+          return response(200, {
+            'mode': 'KEYWORD',
+            'fallbackReason': 'DISABLED',
+            'items': [catalog.product(99)],
+          });
+        }
+        return response(
+          200,
+          catalog.page(int.parse(catalog.query(r)['page']!)),
+        );
+      });
+      await catalog.mount(tester, adapter, const ProductSearch());
+      await tester.tap(find.text('最新'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('價格低到高').last);
+      await tester.pumpAndSettle();
+      await search(tester, '星 月');
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+      expect(find.text('智慧搜尋（實驗）'), findsNothing);
+      expect(find.text('商品 99'), findsNothing);
+      expect(find.text('共 21 筆'), findsOneWidget);
+      expect(catalog.query(catalog.searches(adapter).last), {
+        'q': '星 月',
+        'sort': 'PRICE_ASC',
+        'page': '1',
+        'pageSize': '20',
+      });
+      expect(
+        tester
+            .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+            .onChanged,
+        isNotNull,
+      );
+      final beforeRefresh = catalog.searches(adapter).length;
+      await tester.drag(find.byType(ListView), const Offset(0, 500));
+      await tester.pumpAndSettle();
+      expect(catalog.searches(adapter), hasLength(beforeRefresh + 1));
+      expect(
+        catalog.query(catalog.searches(adapter).last)['sort'],
+        'PRICE_ASC',
+      );
+      expect(catalog.query(catalog.searches(adapter).last)['page'], '1');
+      await catalog.reachSecondPage(tester, adapter);
+      await tester.pumpAndSettle();
+      expect(catalog.query(catalog.searches(adapter).last), {
+        'q': '星 月',
+        'sort': 'PRICE_ASC',
+        'page': '2',
+        'pageSize': '20',
+      });
+      expect(semantics(adapter), hasLength(1));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('late semantic response cannot replace restored normal results', (
     tester,
   ) async {
     final pending = Completer<ResponseBody>();
-    final adapter = Adapter(
+    final adapter = policyAdapter(
       (r) async => Uri.parse(r.path).path == 'mobile/catalog/semantic-search'
           ? pending.future
           : response(200, catalog.page(1, total: 1)),
@@ -225,7 +310,7 @@ void main() {
     'guest answer and citations are plain text; citation opens existing policy',
     (tester) async {
       final store = MemoryStore();
-      final adapter = Adapter((r) async {
+      final adapter = policyAdapter((r) async {
         if (r.path == 'site-pages/returns') {
           return response(200, {
             'title': '退換貨政策',
@@ -269,7 +354,7 @@ void main() {
   testWidgets(
     'unanswered hides answer/citations and points to authenticated support',
     (tester) async {
-      final adapter = Adapter(
+      final adapter = policyAdapter(
         (r) async => response(
           200,
           r.path.startsWith('mobile/customer/support-tickets')
@@ -286,7 +371,10 @@ void main() {
       await support.tap(tester, '前往客服中心');
       expect(find.byType(SupportTicketsScreen), findsOneWidget);
       expect(questions(adapter), hasLength(1));
-      expect(questions(adapter).single.headers['Authorization'], isNull);
+      expect(
+        questions(adapter).single.headers['Authorization'],
+        'Bearer test-access',
+      );
     },
   );
 
@@ -294,13 +382,13 @@ void main() {
     tester,
   ) async {
     final store = MemoryStore();
-    final adapter = Adapter((_) async => response(429, null));
+    final adapter = policyAdapter((_) async => response(429, null));
     await support.mount(tester, adapter, assistantPath, store: store);
     final requestsBefore = adapter.requests.length;
     await ask(tester);
     expect(find.text('請稍後再試'), findsOneWidget);
     expect(questions(adapter), hasLength(1));
-    expect(adapter.requests.length - requestsBefore, 1);
+    expect(adapter.requests.length - requestsBefore, 2);
     expect(store.values, isEmpty);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
@@ -308,7 +396,7 @@ void main() {
   testWidgets(
     'question validates trimmed 2–500 code points and submits only question',
     (tester) async {
-      final adapter = Adapter(
+      final adapter = policyAdapter(
         (_) async => response(200, answer(answered: false)),
       );
       await support.mount(tester, adapter, assistantPath, signedIn: false);
@@ -329,7 +417,7 @@ void main() {
     tester,
   ) async {
     final store = MemoryStore();
-    final adapter = Adapter((_) async => response(200, answer()));
+    final adapter = policyAdapter((_) async => response(200, answer()));
     final session = await support.mount(
       tester,
       adapter,
@@ -352,7 +440,9 @@ void main() {
   });
 
   testWidgets('support center provides policy assistant entry', (tester) async {
-    final adapter = Adapter((_) async => response(200, support.paged([])));
+    final adapter = policyAdapter(
+      (_) async => response(200, support.paged([])),
+    );
     await support.mount(tester, adapter, support.root);
     await support.tap(tester, '政策助理（實驗）');
     expect(find.byType(PolicyAssistantScreen), findsOneWidget);
@@ -362,7 +452,7 @@ void main() {
     'in-flight question disables duplicate asks and ignores late result after exit',
     (tester) async {
       final pending = Completer<ResponseBody>();
-      final adapter = Adapter((_) => pending.future);
+      final adapter = policyAdapter((_) => pending.future);
       final session = await support.mount(
         tester,
         adapter,
@@ -391,8 +481,8 @@ void main() {
   test(
     'policy failures preserve ShopError status/uncertainty without replay',
     () async {
-      for (final status in [401, 429, 503]) {
-        final adapter = Adapter((_) async => response(status, null));
+      for (final status in [401, 403, 429, 503]) {
+        final adapter = policyAdapter((_) async => response(status, null));
         final api = apiFor(adapter, MemoryStore())
           ..accessToken = 'test-access'
           ..customer = {'id': 'owner'};
@@ -404,9 +494,141 @@ void main() {
                 .having((e) => e.uncertain, 'uncertain', status >= 500),
           ),
         );
-        expect(adapter.requests, hasLength(1));
-        expect(adapter.requests.single.headers['Authorization'], isNull);
+        expect(adapter.requests, hasLength(2));
+        expect(questions(adapter), hasLength(1));
+        expect(
+          questions(adapter).single.headers['Authorization'],
+          'Bearer test-access',
+        );
       }
     },
   );
+
+  for (final signedIn in [false, true]) {
+    test(
+      'policy CSRF cookie/token stay in memory; optional Bearer=$signedIn',
+      () async {
+        final store = MemoryStore();
+        final adapter = policyAdapter((_) async => response(200, answer()));
+        final api = apiFor(adapter, store);
+        if (signedIn) {
+          api.accessToken = 'test-access';
+          api.customer = {'id': 'owner'};
+        }
+        await api.askPolicy('如何退貨？');
+        await api.askPolicy('如何配送？');
+        expect(
+          adapter.requests.where((r) => r.path == 'auth/csrf'),
+          hasLength(1),
+        );
+        for (final r in questions(adapter)) {
+          expect(r.headers['X-XSRF-TOKEN'], 'test-csrf');
+          expect(r.headers['Cookie'], 'XSRF-TOKEN=test-csrf');
+          expect(
+            r.headers['Authorization'],
+            signedIn ? 'Bearer test-access' : null,
+          );
+        }
+        await api.publicPageGet('site-pages');
+        expect(adapter.requests.last.headers['Cookie'], isNull);
+        expect(adapter.requests.last.headers['X-XSRF-TOKEN'], isNull);
+        expect(store.values, isEmpty);
+        // A new client cannot restore CSRF credentials from storage.
+        await apiFor(adapter, store).askPolicy('如何退貨？');
+        expect(
+          adapter.requests.where((r) => r.path == 'auth/csrf'),
+          hasLength(2),
+        );
+      },
+    );
+  }
+
+  for (final rejectTwice in [false, true]) {
+    test(
+      'explicit CSRF_INVALID refreshes and resends once; rejectTwice=$rejectTwice',
+      () async {
+        var fetches = 0, asks = 0;
+        final adapter = Adapter((r) async {
+          if (r.path == 'auth/csrf') return csrfResponse('csrf-${++fetches}');
+          asks++;
+          return asks == 1 || rejectTwice
+              ? csrfInvalid()
+              : response(200, answer());
+        });
+        final store = MemoryStore();
+        final api = apiFor(adapter, store)
+          ..accessToken = 'test-access'
+          ..customer = {'id': 'owner'};
+        if (rejectTwice) {
+          await expectLater(
+            api.askPolicy('如何退貨？'),
+            throwsA(
+              isA<ShopError>().having(
+                (e) => e.errorCode,
+                'errorCode',
+                'CSRF_INVALID',
+              ),
+            ),
+          );
+        } else {
+          expect(await api.askPolicy('如何退貨？'), answer());
+        }
+        expect(fetches, 2);
+        expect(asks, 2);
+        expect(adapter.requests.map((r) => r.path), [
+          'auth/csrf',
+          'mobile/support/ai/ask',
+          'auth/csrf',
+          'mobile/support/ai/ask',
+        ]);
+        final sent = questions(adapter);
+        expect(sent[0].headers['X-XSRF-TOKEN'], 'csrf-1');
+        expect(sent[0].headers['Cookie'], 'XSRF-TOKEN=csrf-1');
+        expect(sent[1].headers['X-XSRF-TOKEN'], 'csrf-2');
+        expect(sent[1].headers['Cookie'], 'XSRF-TOKEN=csrf-2');
+        expect(sent[0].data, {'question': '如何退貨？'});
+        expect(sent[1].data, sent[0].data);
+        expect(
+          sent.every((r) => r.headers['Authorization'] == 'Bearer test-access'),
+          isTrue,
+        );
+        expect(store.values, isEmpty);
+      },
+    );
+  }
+
+  test(
+    'lost policy response never refreshes CSRF or resends question',
+    () async {
+      final adapter = policyAdapter(
+        (r) async => throw DioException(
+          requestOptions: r,
+          type: DioExceptionType.receiveTimeout,
+        ),
+      );
+      final api = apiFor(adapter, MemoryStore());
+      await expectLater(
+        api.askPolicy('如何退貨？'),
+        throwsA(isA<ShopError>().having((e) => e.uncertain, 'uncertain', true)),
+      );
+      expect(adapter.requests, hasLength(2));
+      expect(questions(adapter), hasLength(1));
+    },
+  );
+
+  test('missing or mismatched CSRF cookie prevents asking', () async {
+    for (final cookie in [null, 'XSRF-TOKEN=different; Path=/']) {
+      final adapter = Adapter((_) async {
+        final result = response(200, {'token': 'csrf-token'});
+        if (cookie != null) result.headers['set-cookie'] = [cookie];
+        return result;
+      });
+      await expectLater(
+        apiFor(adapter, MemoryStore()).askPolicy('如何退貨？'),
+        throwsA(isA<ShopError>()),
+      );
+      expect(adapter.requests, hasLength(1));
+      expect(questions(adapter), isEmpty);
+    }
+  });
 }

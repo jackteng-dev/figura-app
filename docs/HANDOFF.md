@@ -1,5 +1,13 @@
 # Shop_app 交接
 
+## 2026-12-01：P7 App review 修正（分支 `feat/v3-ai`，未提交）
+
+- 修正 review #1 P1：政策助理先 GET `auth/csrf`，確認回應 token 與 `XSRF-TOKEN` cookie 相符，只在 ShopApi 記憶體保存；POST `mobile/support/ai/ask` 附 `X-XSRF-TOKEN` 與該 cookie，會員另附目前 Bearer，訪客不帶 Bearer。僅明確 `403 CSRF_INVALID` 才清除驗證、重新取得並以原 question/body 重送一次；一般 403、401、429、5xx 或逾時不自動重送，也不更新 Bearer、不進 Writes 或持久化。
+- 修正 review #3 P2：semantic 判斷納入 `!disabled`；收到 DISABLED 立即改用一般 `_ProductResults`，重新讀取當前關鍵字與使用者原排序，恢復排序選單及分頁。移除語意元件內固定 NEWEST 的退回重讀路徑，當次未排序的語意退回商品由一般搜尋結果取代。
+- `test/ai_test.dart` 新增 7 項回歸測試，並更新既有 fixtures／預期：訪客及會員的 CSRF 配對、僅記憶體保存／不外帶其他 cookie、明確拒絕只重送一次且保留 body、逾時不重送、缺少或不匹配 cookie 不送問題、DISABLED 後排序／下拉重讀／第二頁。一般 403 亦納入既有錯誤測試。
+- 驗證：`dart format lib test test_support` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **217 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功；`git diff --check` 通過。未連真後端、未跑真機。未新增套件、未改 pubspec.yaml／pubspec.lock。
+- 開始時 HEAD `68a26b2`、分支正確且工作樹乾淨；已讀現有 `origin/main:docs/HANDOFF.md`、核對 status／log／diff。fetch 因 `.git/FETCH_HEAD` 寫入權限失敗，未更新分支；已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑。依使用者指示不 commit／push／開 PR，後端只讀未修改。
+
 ## 2026-12-01：Commerce V3 Phase 7（P7 App）本機 AI（分支 `feat/v3-ai`，未提交）
 
 - 唯讀核對 figura-api `feat/v3-ai` 工作樹的契約 §8、`AiController` 與 `AiPublicService`；後端有尚未提交的 P7 實作，本輪未切換或修改後端。只修改 figura-app，未新增套件、未改 pubspec.yaml／pubspec.lock、未操作資料庫或員工 API。
