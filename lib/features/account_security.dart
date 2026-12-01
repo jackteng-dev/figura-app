@@ -48,6 +48,74 @@ void _show(BuildContext context, Object e) => ScaffoldMessenger.of(context)
       SnackBar(content: Text(e is String ? e : errorText(context, e))),
     );
 
+/// Review fix (P11): while a command's result is unknown (no response / 5xx), its requestId AND body
+/// are frozen. Retrying the same kind resends exactly the original body, even if the form changed,
+/// so a late original can never overwrite a newer choice. A definite answer releases the latch.
+class CommandLatch {
+  String? kind, id;
+  Json? body;
+  bool uncertain = false;
+  final String Function() newId;
+  CommandLatch([String Function()? newId])
+    : newId = newId ?? (() => const Uuid().v4());
+
+  String requestId(String k) {
+    if (kind == k && uncertain) return id!;
+    kind = k;
+    id = newId();
+    body = null;
+    uncertain = false;
+    return id!;
+  }
+
+  /// Returns the body to send: the frozen original while uncertain, otherwise [b] (remembered).
+  Json bodyFor(Json b) {
+    if (b['requestId'] != id) return b;
+    if (uncertain && body != null) return body!;
+    body = Map<String, dynamic>.from(b);
+    return b;
+  }
+
+  void settle(Object? error) {
+    final unknown =
+        error != null &&
+        (error is! ShopError ||
+            error.uncertain ||
+            error.status == null ||
+            error.status! >= 500);
+    if (unknown) {
+      uncertain = true;
+      return;
+    }
+    kind = null;
+    id = null;
+    body = null;
+    uncertain = false;
+  }
+}
+
+/// Routes command bodies through a [CommandLatch]; reads pass straight through.
+class LatchedApi {
+  final ShopApi api;
+  final CommandLatch latch;
+  LatchedApi(this.api, this.latch);
+  Future<dynamic> request(String method, String path, {Json? body}) async {
+    final command = body != null && body['requestId'] == latch.id;
+    try {
+      final r = await api.request(
+        method,
+        path,
+        body: body == null ? null : latch.bodyFor(body),
+      );
+      if (command) latch.settle(null);
+      return r;
+    } catch (e) {
+      if (command) latch.settle(e);
+      rethrow;
+    }
+  }
+}
+
 class AccountSecurityScreen extends ConsumerStatefulWidget {
   const AccountSecurityScreen({super.key});
   @override
@@ -64,7 +132,7 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
   bool busy = false;
   final password = TextEditingController(), code = TextEditingController();
   // Unknown result: same requestId is reused when the user retries the same action.
-  String? pendingKind, pendingId;
+  final latch = CommandLatch();
 
   @override
   void initState() {
@@ -79,13 +147,7 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
     super.dispose();
   }
 
-  String requestId(String kind) {
-    if (pendingKind != kind) {
-      pendingKind = kind;
-      pendingId = const Uuid().v4();
-    }
-    return pendingId!;
-  }
+  String requestId(String kind) => latch.requestId(kind);
 
   Future<void> load() async {
     final api = ref.read(apiProvider);
@@ -111,16 +173,15 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
     mode = 'idle';
     setupToken = null;
     secret = null;
-    pendingKind = null;
     password.clear();
     code.clear();
   });
 
-  Future<void> run(Future<void> Function(ShopApi api) action) async {
+  Future<void> run(Future<void> Function(LatchedApi api) action) async {
     if (busy) return;
     setState(() => busy = true);
     try {
-      await action(ref.read(apiProvider));
+      await action(LatchedApi(ref.read(apiProvider), latch));
     } catch (e) {
       if (mounted) _show(context, e);
     } finally {
@@ -201,7 +262,6 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
       'security/sessions/${Uri.encodeComponent('${s['realm']}')}/${Uri.encodeComponent('${s['deviceId']}')}',
       body: {'requestId': requestId('revoke:${s['realm']}${s['deviceId']}')},
     );
-    pendingKind = null;
     await load();
   });
 
@@ -211,7 +271,6 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
       'security/sessions/revoke-others',
       body: {'requestId': requestId('revoke-others')},
     );
-    pendingKind = null;
     await load();
   });
 
@@ -415,7 +474,7 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
   final exportPassword = TextEditingController(),
       deletePassword = TextEditingController(),
       reason = TextEditingController();
-  String? pendingKind, pendingId;
+  final latch = CommandLatch();
 
   @override
   void initState() {
@@ -431,13 +490,7 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
     super.dispose();
   }
 
-  String requestId(String kind) {
-    if (pendingKind != kind) {
-      pendingKind = kind;
-      pendingId = const Uuid().v4();
-    }
-    return pendingId!;
-  }
+  String requestId(String kind) => latch.requestId(kind);
 
   Future<void> load() async {
     final api = ref.read(apiProvider);
@@ -469,14 +522,13 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
   }
 
   Future<void> run(
-    Future<void> Function(ShopApi api) action,
+    Future<void> Function(LatchedApi api) action,
     String done,
   ) async {
     if (busy) return;
     setState(() => busy = true);
     try {
-      await action(ref.read(apiProvider));
-      pendingKind = null;
+      await action(LatchedApi(ref.read(apiProvider), latch));
       if (mounted) _show(context, ui(context, done));
       await load();
     } catch (e) {
@@ -532,7 +584,7 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
                               'PUT',
                               'privacy/consents',
                               body: {
-                                'requestId': requestId('consent:$email$push'),
+                                'requestId': requestId('consent'),
                                 'marketingEmail': email,
                                 'marketingPush': push,
                               },

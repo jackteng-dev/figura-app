@@ -45,4 +45,33 @@ void main() {
     );
     expect(errorText(ctx, ShopError('連線失敗，請稍後重試', status: 503)), '連線失敗，請稍後重試');
   });
+
+  test('command latch freezes id and body while the result is unknown', () {
+    var n = 0;
+    final latch = CommandLatch(() => 'id-${++n}');
+    final first = latch.requestId('consent');
+    expect(latch.bodyFor({'requestId': first, 'email': true})['email'], true);
+    latch.settle(ShopError('連線失敗', uncertain: true));
+    final retry = latch.requestId('consent');
+    expect(retry, first);
+    expect(
+      latch.bodyFor({'requestId': retry, 'email': false})['email'],
+      true,
+      reason: 'frozen original body',
+    );
+    latch.settle(null);
+    expect(latch.requestId('consent'), 'id-2');
+    latch.settle(ShopError('資料已更新', status: 409));
+    expect(
+      latch.requestId('consent'),
+      'id-3',
+      reason: 'definite answers release the latch',
+    );
+    latch.settle(ShopError('伺服器錯誤', status: 503));
+    expect(
+      latch.requestId('export'),
+      'id-4',
+      reason: 'other kinds start fresh',
+    );
+  });
 }
