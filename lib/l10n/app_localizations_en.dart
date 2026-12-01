@@ -1519,4 +1519,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui421 => 'The code is wrong or has expired. Please sign in again.';
+
+  @override
+  String get ui422 => 'Orders & shopping';
+
+  @override
+  String get ui423 => 'Member benefits';
+
+  @override
+  String get ui424 => 'Notifications & help';
+
+  @override
+  String get ui425 => 'Account & privacy';
 }

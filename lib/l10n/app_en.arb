@@ -918,5 +918,9 @@
   "ui418": "Two-factor authentication",
   "ui419": "Two-factor authentication is not available yet.",
   "ui420": "Must be completed first",
-  "ui421": "The code is wrong or has expired. Please sign in again."
+  "ui421": "The code is wrong or has expired. Please sign in again.",
+  "ui422": "Orders & shopping",
+  "ui423": "Member benefits",
+  "ui424": "Notifications & help",
+  "ui425": "Account & privacy"
 }

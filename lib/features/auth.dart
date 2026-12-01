@@ -263,7 +263,19 @@ class AccountScreen extends ConsumerWidget {
               ),
             Text(ui(context, '手機：{p0}', [mobile ?? ui(context, '未設定')])),
           ], translateTitle: true),
-          const SizedBox(height: 20),
+          // P13: grouped by task, same entries and labels as before.
+          const SizedBox(height: 16),
+          const AccountSectionTitle('訂單與購物'),
+          OutlinedButton(
+            onPressed: () => context.push('/account/shipments'),
+            child: const UiText('我的出貨'),
+          ),
+          OutlinedButton(
+            onPressed: () => context.push('/addresses'),
+            child: const UiText('收件地址'),
+          ),
+          const SizedBox(height: 16),
+          const AccountSectionTitle('會員權益'),
           OutlinedButton(
             onPressed: () => context.push('/account/loyalty'),
             child: const UiText('會員權益中心'),
@@ -278,6 +290,8 @@ class AccountScreen extends ConsumerWidget {
             onPressed: () => context.push('/account/favorites'),
             child: const UiText('我的收藏'),
           ),
+          const SizedBox(height: 16),
+          const AccountSectionTitle('通知與服務'),
           OutlinedButton(
             onPressed: () => context.push('/account/notification-preferences'),
             child: const UiText('通知設定'),
@@ -288,21 +302,22 @@ class AccountScreen extends ConsumerWidget {
             child: const UiText('推播裝置'),
           ),
           OutlinedButton(
+            onPressed: () => context.push('/account/support-tickets'),
+            child: const UiText('客服中心'),
+          ),
+          const SizedBox(height: 16),
+          const AccountSectionTitle('帳號與隱私'),
+          OutlinedButton(
             onPressed: () => context.push('/account/identities'),
             child: const UiText('已綁定帳號'),
           ),
           OutlinedButton(
-            onPressed: () => context.push('/account/support-tickets'),
-            child: const UiText('客服中心'),
+            onPressed: () => context.push('/account/security'),
+            child: const UiText('帳號安全'),
           ),
           OutlinedButton(
-            onPressed: () => context.push('/account/shipments'),
-            child: const UiText('我的出貨'),
-          ),
-          const SizedBox(height: 20),
-          OutlinedButton(
-            onPressed: () => context.push('/addresses'),
-            child: const UiText('收件地址'),
+            onPressed: () => context.push('/account/privacy'),
+            child: const UiText('隱私與個人資料'),
           ),
           const SizedBox(height: 20),
           OutlinedButton(
@@ -321,17 +336,25 @@ class AccountScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           const UiText('目前付款與配送為模擬流程，尚未接入正式服務。'),
-          const SizedBox(height: 20),
-          OutlinedButton(
-            onPressed: () => context.push('/account/security'),
-            child: const UiText('帳號安全'),
-          ),
-          OutlinedButton(
-            onPressed: () => context.push('/account/privacy'),
-            child: const UiText('隱私與個人資料'),
-          ),
         ],
       );
     },
+  );
+}
+
+/// P13: small section heading for the member page groups.
+class AccountSectionTitle extends StatelessWidget {
+  final String label;
+  const AccountSectionTitle(this.label, {super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: UiText(
+      label,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
   );
 }

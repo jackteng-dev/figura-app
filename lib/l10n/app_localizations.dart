@@ -2830,6 +2830,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'驗證碼不正確或已過期，請重新登入'**
   String get ui421;
+
+  /// No description provided for @ui422.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂單與購物'**
+  String get ui422;
+
+  /// No description provided for @ui423.
+  ///
+  /// In zh, this message translates to:
+  /// **'會員權益'**
+  String get ui423;
+
+  /// No description provided for @ui424.
+  ///
+  /// In zh, this message translates to:
+  /// **'通知與服務'**
+  String get ui424;
+
+  /// No description provided for @ui425.
+  ///
+  /// In zh, this message translates to:
+  /// **'帳號與隱私'**
+  String get ui425;
 }
 
 class _AppLocalizationsDelegate

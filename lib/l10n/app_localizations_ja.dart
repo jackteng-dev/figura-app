@@ -1499,4 +1499,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ui421 => 'コードが正しくないか有効期限切れです。もう一度ログインしてください。';
+
+  @override
+  String get ui422 => '注文とお買い物';
+
+  @override
+  String get ui423 => '会員特典';
+
+  @override
+  String get ui424 => '通知とサポート';
+
+  @override
+  String get ui425 => 'アカウントとプライバシー';
 }

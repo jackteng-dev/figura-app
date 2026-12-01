@@ -1494,6 +1494,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ui421 => '驗證碼不正確或已過期，請重新登入';
+
+  @override
+  String get ui422 => '訂單與購物';
+
+  @override
+  String get ui423 => '會員權益';
+
+  @override
+  String get ui424 => '通知與服務';
+
+  @override
+  String get ui425 => '帳號與隱私';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1678,4 +1690,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ui421 => '驗證碼不正確或已過期，請重新登入';
+
+  @override
+  String get ui422 => '訂單與購物';
+
+  @override
+  String get ui423 => '會員權益';
+
+  @override
+  String get ui424 => '通知與服務';
+
+  @override
+  String get ui425 => '帳號與隱私';
 }
