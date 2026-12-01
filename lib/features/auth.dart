@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -11,6 +13,7 @@ import 'common.dart';
 import 'discovery.dart';
 import 'finance.dart';
 import 'engagement.dart';
+import 'display_settings.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -79,12 +82,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     padding: const EdgeInsets.all(24),
     children: [
       const SizedBox(height: 24),
-      const Text(
+      const UiText(
         '收藏，從這裡開始。',
         style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
       ),
       const SizedBox(height: 12),
-      Text(registering ? '建立 Figura 會員' : '登入後管理收藏與訂單'),
+      UiText(registering ? '建立 Figura 會員' : '登入後管理收藏與訂單'),
       const SizedBox(height: 32),
       Form(
         key: form,
@@ -130,7 +133,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             FilledButton(
               onPressed: busy ? null : submit,
-              child: Text(
+              child: UiText(
                 busy
                     ? '處理中…'
                     : registering
@@ -142,7 +145,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               onPressed: busy
                   ? null
                   : () => setState(() => registering = !registering),
-              child: Text(registering ? '已有帳號，登入' : '建立新帳號'),
+              child: UiText(registering ? '已有帳號，登入' : '建立新帳號'),
             ),
           ],
         ),
@@ -157,16 +160,17 @@ class AccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
     children: [
+      const DisplaySettings(),
       Wrap(
         spacing: 8,
         children: [
           OutlinedButton(
             onPressed: () => context.push('/account/site-pages'),
-            child: const Text('政策與說明'),
+            child: const UiText('政策與說明'),
           ),
           OutlinedButton(
             onPressed: () => context.push('/account/support-ai'),
-            child: const Text('政策助理（實驗）'),
+            child: const UiText('政策助理（實驗）'),
           ),
         ],
       ),
@@ -185,52 +189,54 @@ class AccountScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           infoCard('會員資料', [
-            Text('Email：${mail ?? '未設定'}'),
+            UiText(ui(context, 'Email：{p0}', [mail ?? ui(context, '未設定')])),
             if (mail != null)
               // Email 驗證信目前為測試環境模擬、不會真的寄出：只顯示狀態，不要求去收信
-              Text(data['emailVerified'] == true ? 'Email 已驗證' : 'Email 尚未驗證'),
-            Text('手機：${mobile ?? '未設定'}'),
+              UiText(
+                data['emailVerified'] == true ? 'Email 已驗證' : 'Email 尚未驗證',
+              ),
+            UiText(ui(context, '手機：{p0}', [mobile ?? ui(context, '未設定')])),
           ]),
           const SizedBox(height: 20),
           OutlinedButton(
             onPressed: () => context.push('/account/loyalty'),
-            child: const Text('會員權益中心'),
+            child: const UiText('會員權益中心'),
           ),
           const InvoiceAccountLinks(),
           const ReviewDiscoveryAccountLinks(),
           OutlinedButton(
             onPressed: () => context.push('/account/coupons'),
-            child: const Text('優惠券中心'),
+            child: const UiText('優惠券中心'),
           ),
           OutlinedButton(
             onPressed: () => context.push('/account/favorites'),
-            child: const Text('我的收藏'),
+            child: const UiText('我的收藏'),
           ),
           OutlinedButton(
             onPressed: () => context.push('/account/notification-preferences'),
-            child: const Text('通知設定'),
+            child: const UiText('通知設定'),
           ),
           const NotificationsEntry(),
           OutlinedButton(
             onPressed: () => context.push('/account/push-devices'),
-            child: const Text('推播裝置'),
+            child: const UiText('推播裝置'),
           ),
           OutlinedButton(
             onPressed: () => context.push('/account/identities'),
-            child: const Text('已綁定帳號'),
+            child: const UiText('已綁定帳號'),
           ),
           OutlinedButton(
             onPressed: () => context.push('/account/support-tickets'),
-            child: const Text('客服中心'),
+            child: const UiText('客服中心'),
           ),
           OutlinedButton(
             onPressed: () => context.push('/account/shipments'),
-            child: const Text('我的出貨'),
+            child: const UiText('我的出貨'),
           ),
           const SizedBox(height: 20),
           OutlinedButton(
             onPressed: () => context.push('/addresses'),
-            child: const Text('收件地址'),
+            child: const UiText('收件地址'),
           ),
           const SizedBox(height: 20),
           OutlinedButton(
@@ -245,10 +251,10 @@ class AccountScreen extends ConsumerWidget {
                     await ref.read(writesProvider).restore();
                     if (context.mounted) context.go('/login');
                   },
-            child: const Text('登出此裝置'),
+            child: const UiText('登出此裝置'),
           ),
           const SizedBox(height: 24),
-          const Text('目前付款與配送為模擬流程，尚未接入正式服務。'),
+          const UiText('目前付款與配送為模擬流程，尚未接入正式服務。'),
         ],
       );
     },

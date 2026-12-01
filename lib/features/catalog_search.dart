@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,6 +11,8 @@ import '../core/providers.dart';
 import 'catalog.dart' show ProductImage;
 import 'catalog_specs.dart';
 import 'common.dart';
+import 'display_settings.dart';
+import 'translation_notice.dart';
 
 String _path(String resource, Map<String, String> parameters) =>
     Uri(path: resource, queryParameters: parameters).toString();
@@ -82,12 +86,12 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
             maxLength: 80,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              labelText: '搜尋商品',
-              hintText: '名稱、角色、作品或品牌',
+              labelText: ui(context, '搜尋商品'),
+              hintText: ui(context, '名稱、角色、作品或品牌'),
               counterText: '',
               border: const OutlineInputBorder(),
               suffixIcon: IconButton(
-                tooltip: '送出搜尋',
+                tooltip: ui(context, '送出搜尋'),
                 onPressed: _submit,
                 icon: const Icon(Icons.search),
               ),
@@ -97,11 +101,11 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
         ),
         if (!disabled)
           SwitchListTile(
-            title: const Text('智慧搜尋（實驗）'),
+            title: const UiText('智慧搜尋（實驗）'),
             value: _semantic,
             onChanged: (value) => setState(() => _semantic = value),
           ),
-        if (_semantic && _filters.isNotEmpty) const Text('已套用篩選，使用一般搜尋'),
+        if (_semantic && _filters.isNotEmpty) const UiText('已套用篩選，使用一般搜尋'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
@@ -111,13 +115,13 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
                   key: ValueKey(_sort),
                   initialValue: _sort,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: '排序'),
+                  decoration: InputDecoration(labelText: ui(context, '排序')),
                   items: [
                     for (final entry in _sorts.entries)
                       if (entry.key != 'RELEVANCE' || _q.isNotEmpty)
                         DropdownMenuItem(
                           value: entry.key,
-                          child: Text(entry.value),
+                          child: UiText(entry.value),
                         ),
                   ],
                   onChanged: semantic
@@ -131,7 +135,11 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
               OutlinedButton.icon(
                 onPressed: _filter,
                 icon: const Icon(Icons.filter_list),
-                label: Text(_filters.isEmpty ? '篩選' : '篩選（${_filters.length}）'),
+                label: UiText(
+                  _filters.isEmpty
+                      ? '篩選'
+                      : ui(context, '篩選（{p0}）', [_filters.length]),
+                ),
               ),
             ],
           ),
@@ -177,10 +185,13 @@ class _SemanticResultsState extends ConsumerState<_SemanticResults> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           if (result['mode'] == 'KEYWORD')
-            Text('目前以關鍵字搜尋顯示結果', style: Theme.of(context).textTheme.bodySmall),
-          Text('顯示 ${items.length} 筆'),
+            UiText(
+              '目前以關鍵字搜尋顯示結果',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          UiText(ui(context, '顯示 {p0} 筆', [items.length])),
           for (final product in items) _ProductTile(product: product),
-          if (items.isEmpty) const Text('目前沒有上架商品'),
+          if (items.isEmpty) const UiText('目前沒有上架商品'),
         ],
       );
     },
@@ -213,12 +224,18 @@ class _ProductTile extends StatelessWidget {
                     ),
                   ),
                   if (product['brand'] != null) Text('${product['brand']}'),
-                  Text(
+                  TranslationNotice(
+                    data: product,
+                    fields: const ['title', 'brand'],
+                  ),
+                  UiText(
                     product['minPriceTwd'] == null
                         ? '價格未提供'
-                        : '${twd(product['minPriceTwd'])} 起',
+                        : ui(context, '{p0} 起', [twd(product['minPriceTwd'])]),
                   ),
                   ProductAvailability(product: product),
+                  ReferenceAmount(product['minPriceTwd'] as num?),
+                  const ReferenceNotice(),
                 ],
               ),
             ),
@@ -311,7 +328,7 @@ class _ProductResultsState extends ConsumerState<_ProductResults> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-            child: Text('共 $_total 筆'),
+            child: UiText(ui(context, '共 {p0} 筆', [_total])),
           ),
           Expanded(
             child: NotificationListener<ScrollNotification>(
@@ -336,19 +353,19 @@ class _ProductResultsState extends ConsumerState<_ProductResults> {
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         children: [
-                          if (items.isEmpty) const Text('目前沒有上架商品'),
+                          if (items.isEmpty) const UiText('目前沒有上架商品'),
                           if (_loading)
                             const Center(child: CircularProgressIndicator()),
                           if (_error != null) ...[
-                            const Text('無法載入更多商品'),
+                            const UiText('無法載入更多商品'),
                             TextButton(
                               onPressed: _next,
-                              child: const Text('重試載入更多'),
+                              child: const UiText('重試載入更多'),
                             ),
                           ] else if (hasMore && !_loading)
                             TextButton(
                               onPressed: _next,
-                              child: const Text('載入更多'),
+                              child: const UiText('載入更多'),
                             ),
                         ],
                       ),
@@ -415,11 +432,13 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
         (!RegExp(r'^\d+$').hasMatch(text) ||
             int.tryParse(text) == null ||
             int.parse(text) > 2147483647)) {
-      return '請輸入有效的非負整數';
+      return ui(context, '請輸入有效的非負整數');
     }
     final min = int.tryParse(_min.text.trim()),
         max = int.tryParse(_max.text.trim());
-    if (min != null && max != null && min > max) return '最低價不可高於最高價';
+    if (min != null && max != null && min > max) {
+      return ui(context, '最低價不可高於最高價');
+    }
     return null;
   }
 
@@ -476,14 +495,14 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
           Row(
             children: [
               const Expanded(
-                child: Text(
+                child: UiText(
                   '篩選商品',
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('取消'),
+                child: const UiText('取消'),
               ),
             ],
           ),
@@ -494,7 +513,9 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 Expanded(
                   child: TextFormField(
                     controller: _min,
-                    decoration: const InputDecoration(labelText: '最低價格（NT\$）'),
+                    decoration: InputDecoration(
+                      labelText: ui(context, '最低價格（NT\$）'),
+                    ),
                     keyboardType: TextInputType.number,
                     validator: _priceError,
                     onChanged: _priceChanged,
@@ -504,7 +525,9 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 Expanded(
                   child: TextFormField(
                     controller: _max,
-                    decoration: const InputDecoration(labelText: '最高價格（NT\$）'),
+                    decoration: InputDecoration(
+                      labelText: ui(context, '最高價格（NT\$）'),
+                    ),
                     keyboardType: TextInputType.number,
                     validator: _priceError,
                     onChanged: _priceChanged,
@@ -515,7 +538,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('只看限定'),
+            title: const UiText('只看限定'),
             value: _draft['limited'] == 'true',
             onChanged: (value) => setState(() {
               if (value) {
@@ -534,16 +557,19 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 return ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    Text('目前條件共 ${facets['total']} 筆'),
+                    UiText(ui(context, '目前條件共 {p0} 筆', [facets['total']])),
                     if (facets['priceMin'] != null &&
                         facets['priceMax'] != null)
-                      Text(
-                        '商品價格 ${twd(facets['priceMin'])} ～ ${twd(facets['priceMax'])}',
+                      UiText(
+                        ui(context, '商品價格 {p0} ～ {p1}', [
+                          twd(facets['priceMin']),
+                          twd(facets['priceMax']),
+                        ]),
                       ),
                     for (final (key, name, title) in _groups) ...[
                       Padding(
                         padding: const EdgeInsets.only(top: 16, bottom: 8),
-                        child: Text(
+                        child: UiText(
                           title,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
@@ -567,7 +593,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     _max.clear();
                     setState(_draft.clear);
                   },
-                  child: const Text('清除篩選'),
+                  child: const UiText('清除篩選'),
                 ),
                 const Spacer(),
                 FilledButton(
@@ -577,7 +603,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                       Navigator.pop(context, Map<String, String>.of(_draft));
                     }
                   },
-                  child: const Text('套用篩選'),
+                  child: const UiText('套用篩選'),
                 ),
               ],
             ),
@@ -600,20 +626,39 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     for (final value in selected) {
       options.putIfAbsent(value, () => {'count': 0});
     }
-    if (options.isEmpty) return const Text('沒有符合的選項');
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
+    if (options.isEmpty) return const UiText('沒有符合的選項');
+    final fallback = ['brandId', 'workId', 'categoryId'].contains(key)
+        ? options.values
+              .where(
+                (option) =>
+                    option['label'] is String &&
+                    ContentTranslation(option).missing(
+                      Localizations.localeOf(context).languageCode,
+                      ['name'],
+                    ),
+              )
+              .firstOrNull
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final entry in options.entries)
-          FilterChip(
-            key: ValueKey('filter-$key-${entry.key}'),
-            label: Text(
-              '${labels[entry.key] ?? _facetLabel(key, entry.key, entry.key)}（${entry.value['count']}）',
-            ),
-            selected: selected.contains(entry.key),
-            onSelected: (_) => _toggle(key, entry.key),
-          ),
+        if (fallback != null)
+          TranslationNotice(data: fallback, fields: const ['name']),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final entry in options.entries)
+              FilterChip(
+                key: ValueKey('filter-$key-${entry.key}'),
+                label: UiText(
+                  '${['brandId', 'workId', 'categoryId'].contains(key) ? labels[entry.key] ?? entry.key : ui(context, labels[entry.key] ?? _facetLabel(key, entry.key, entry.key))}（${entry.value['count']}）',
+                ),
+                selected: selected.contains(entry.key),
+                onSelected: (_) => _toggle(key, entry.key),
+              ),
+          ],
+        ),
       ],
     );
   }

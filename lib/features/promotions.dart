@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -16,21 +18,31 @@ const couponStatuses = {
   'EXPIRED': '已過期',
 };
 
-List<Widget> promotionTerms(Json j) => [
+List<Widget> promotionTerms(Json j, BuildContext context) => [
   if (j['description'] != null) Text(j['description']),
   Text(
-    '適用範圍：${const {'ALL': '現貨與預購', 'STOCK': '現貨', 'PREORDER': '預購'}[j['scope']] ?? '依活動規則'}',
+    ui(context, '適用範圍：{p0}', [
+      ui(
+        context,
+        const {'ALL': '現貨與預購', 'STOCK': '現貨', 'PREORDER': '預購'}[j['scope']] ??
+            '依活動規則',
+      ),
+    ]),
   ),
-  if (j['audience'] == 'NEW_MEMBER') const Text('限尚無已付款訂單的新會員'),
-  if (j['amountTwd'] != null) Text('折抵 ${twd(j['amountTwd'])}'),
-  if (j['percent'] != null) Text('折抵 ${j['percent']}%'),
-  if (j['kind'] == 'FREE_SHIPPING') const Text('免運優惠'),
+  if (j['audience'] == 'NEW_MEMBER') const UiText('限尚無已付款訂單的新會員'),
+  if (j['amountTwd'] != null)
+    Text(ui(context, '折抵 {p0}', [twd(j['amountTwd'])])),
+  if (j['percent'] != null) Text(ui(context, '折抵 {p0}%', [j['percent']])),
+  if (j['kind'] == 'FREE_SHIPPING') const UiText('免運優惠'),
   if ((j['minSubtotalTwd'] as num? ?? 0) > 0)
-    Text('最低消費 ${twd(j['minSubtotalTwd'])}'),
-  if (j['maxDiscountTwd'] != null) Text('最高折抵 ${twd(j['maxDiscountTwd'])}'),
-  if (j['expiresAt'] != null) Text('有效至 ${dateLabel(j['expiresAt'])}'),
-  if (j['endsAt'] != null) Text('活動至 ${dateLabel(j['endsAt'])}'),
-  const Text('適用商品、資格與實際折抵以結帳報價為準。'),
+    Text(ui(context, '最低消費 {p0}', [twd(j['minSubtotalTwd'])])),
+  if (j['maxDiscountTwd'] != null)
+    Text(ui(context, '最高折抵 {p0}', [twd(j['maxDiscountTwd'])])),
+  if (j['expiresAt'] != null)
+    Text(ui(context, '有效至 {p0}', [dateLabel(j['expiresAt'])])),
+  if (j['endsAt'] != null)
+    Text(ui(context, '活動至 {p0}', [dateLabel(j['endsAt'])])),
+  const UiText('適用商品、資格與實際折抵以結帳報價為準。'),
 ];
 
 class PromotionsScreen extends ConsumerWidget {
@@ -45,7 +57,7 @@ class PromotionsScreen extends ConsumerWidget {
         if (objects(data).isEmpty) const Text('目前沒有優惠活動'),
         for (final j in objects(data))
           infoCard(j['name'], [
-            ...promotionTerms(j),
+            ...promotionTerms(j, context),
             Text(j['triggerMode'] == 'AUTO' ? '購物車結帳自動試算' : '請至會員優惠券中心領取'),
             if (j['soldOut'] == true) const Text('名額已滿'),
           ]),
@@ -107,7 +119,7 @@ class _CouponCenterScreenState extends ConsumerState<CouponCenterScreen> {
                         for (final j in coupons)
                           infoCard(j['name'], [
                             Text(couponStatuses[j['status']] ?? '目前無法使用'),
-                            ...promotionTerms(j),
+                            ...promotionTerms(j, context),
                             if (j['usable'] == true) const Text('請於購物車結帳時選用'),
                             if (j['status'] == 'AVAILABLE' &&
                                 j['usable'] != true)
@@ -128,7 +140,7 @@ class _CouponCenterScreenState extends ConsumerState<CouponCenterScreen> {
                     if (objects(data).isEmpty) const Text('目前沒有可領取的活動'),
                     for (final j in objects(data))
                       infoCard(j['name'], [
-                        ...promotionTerms(j),
+                        ...promotionTerms(j, context),
                         if (j['triggerMode'] == 'AUTO') const Text('購物車結帳自動試算'),
                         if (j['triggerMode'] == 'CLAIM')
                           WriteButton(
@@ -195,7 +207,7 @@ class _CouponPickerState extends ConsumerState<_CouponPicker> {
   late final selected = {for (final j in widget.selected) j['id'] as String: j};
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('選擇優惠券（最多 3 張）'),
+    title: const UiText('選擇優惠券（最多 3 張）'),
     content: SizedBox(
       width: 480,
       height: 360,
@@ -215,13 +227,13 @@ class _CouponPickerState extends ConsumerState<_CouponPicker> {
               .toList();
           return ListView(
             children: [
-              if (coupons.isEmpty) const Text('目前沒有可用優惠券'),
+              if (coupons.isEmpty) const UiText('目前沒有可用優惠券'),
               for (final j in coupons)
                 CheckboxListTile(
                   title: Text(j['name']),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: promotionTerms(j),
+                    children: promotionTerms(j, context),
                   ),
                   value: selected.containsKey(j['id']),
                   onChanged: (v) {
@@ -246,11 +258,11 @@ class _CouponPickerState extends ConsumerState<_CouponPicker> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: const UiText('取消'),
       ),
       FilledButton(
         onPressed: () => Navigator.pop(context, selected.values.toList()),
-        child: const Text('套用優惠券'),
+        child: const UiText('套用優惠券'),
       ),
     ],
   );

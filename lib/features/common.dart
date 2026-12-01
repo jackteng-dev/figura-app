@@ -1,14 +1,17 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
+import 'display_settings.dart';
 
 void message(BuildContext context, Object error) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(
+      content: UiText(
         error is ShopError
             ? error.message
             : error is String
@@ -27,46 +30,77 @@ Widget field(
   String? Function(String?)? validator,
 }) => Padding(
   padding: const EdgeInsets.only(bottom: 16),
-  child: TextFormField(
-    controller: controller,
-    obscureText: secret,
-    autocorrect: !secret,
-    enableSuggestions: !secret,
-    keyboardType: keyboard,
-    decoration: InputDecoration(
-      labelText: label,
-      border: const OutlineInputBorder(),
+  child: Builder(
+    builder: (context) => TextFormField(
+      controller: controller,
+      obscureText: secret,
+      autocorrect: !secret,
+      enableSuggestions: !secret,
+      keyboardType: keyboard,
+      decoration: InputDecoration(
+        labelText: ui(context, label),
+        border: const OutlineInputBorder(),
+      ),
+      validator: (v) {
+        final error = validator != null
+            ? validator(v)
+            : v == null || v.trim().isEmpty
+            ? ui(context, '請填寫{p0}', [ui(context, label)])
+            : null;
+        return error == null ? null : ui(context, error);
+      },
     ),
-    validator:
-        validator ?? (v) => v == null || v.trim().isEmpty ? '請填寫$label' : null,
   ),
 );
-Widget moneyRow(String label, num? value, {bool emphasis = false}) => Padding(
+Widget moneyRow(
+  String label,
+  num? value, {
+  bool emphasis = false,
+  bool reference = false,
+}) => Padding(
   padding: const EdgeInsets.symmetric(vertical: 6),
   child: Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Text(label),
-      Text(
-        twd(value),
-        style: TextStyle(
-          fontSize: emphasis ? 20 : 16,
-          fontWeight: emphasis ? FontWeight.bold : FontWeight.normal,
+      UiText(label),
+      Flexible(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            UiText(
+              twd(value),
+              style: TextStyle(
+                fontSize: emphasis ? 20 : 16,
+                fontWeight: emphasis ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+            if (reference) ReferenceAmount(value),
+          ],
         ),
       ),
     ],
   ),
 );
-Widget infoCard(String title, List<Widget> children) => Card(
+Widget infoCard(
+  String title,
+  List<Widget> children, {
+  bool translateTitle = true,
+}) => Card(
   child: Padding(
     padding: const EdgeInsets.all(18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-        ),
+        if (translateTitle)
+          UiText(
+            title,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          )
+        else
+          Text(
+            title,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          ),
         const SizedBox(height: 12),
         ...children,
       ],
@@ -112,13 +146,13 @@ class _RequestViewState extends State<RequestView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              UiText(
                 snapshot.error is ShopError
                     ? (snapshot.error as ShopError).message
                     : '無法讀取資料',
               ),
               const SizedBox(height: 16),
-              FilledButton(onPressed: reload, child: const Text('重新讀取')),
+              FilledButton(onPressed: reload, child: const UiText('重新讀取')),
             ],
           ),
         );
@@ -163,7 +197,7 @@ class _PagedViewState extends State<PagedView> {
           if (items.isEmpty)
             Padding(
               padding: const EdgeInsets.all(32),
-              child: Text(widget.empty),
+              child: UiText(widget.empty),
             ),
           ...items.map(widget.item),
           Row(
@@ -171,14 +205,14 @@ class _PagedViewState extends State<PagedView> {
             children: [
               TextButton(
                 onPressed: page > 1 ? () => setState(() => page--) : null,
-                child: const Text('上一頁'),
+                child: const UiText('上一頁'),
               ),
-              Text('第 $page 頁 · 共 ${j['total']} 筆'),
+              UiText(ui(context, '第 {p0} 頁 · 共 {p1} 筆', [page, j['total']])),
               TextButton(
                 onPressed: page * (j['pageSize'] as int) < (j['total'] as int)
                     ? () => setState(() => page++)
                     : null,
-                child: const Text('下一頁'),
+                child: const UiText('下一頁'),
               ),
             ],
           ),
@@ -221,7 +255,7 @@ class _WriteButtonState extends ConsumerState<WriteButton> {
                 if (mounted) setState(() => busy = false);
               }
             },
-      child: Text(busy ? '處理中…' : widget.label),
+      child: UiText(busy ? '處理中…' : widget.label),
     );
   }
 }

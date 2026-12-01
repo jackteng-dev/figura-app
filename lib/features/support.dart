@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -527,12 +529,14 @@ class SitePageScreen extends ConsumerWidget {
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (['en', 'ja'].contains(Localizations.localeOf(context).languageCode))
+          const UiText('本頁僅提供繁體中文版本，以中文為準'),
         infoCard(data['title'], [
           if (data['published'] != true)
             const Text('條款審核中')
           else
             SelectableText(data['body'] as String? ?? ''),
-        ]),
+        ], translateTitle: false),
       ],
     ),
   );

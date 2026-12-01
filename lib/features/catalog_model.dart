@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -102,7 +104,7 @@ class _ProductModelViewerState extends State<_ProductModelViewer> {
       debugLogging: false,
       // Static markup only: API metadata is never inserted as HTML or JS.
       innerModelViewerHtml: widget.arEnabled
-          ? '<button slot="ar-button" type="button" class="product-ar-button">以 AR 檢視（實際尺寸）</button>'
+          ? '<button slot="ar-button" type="button" class="product-ar-button">${ui(context, '以 AR 檢視（實際尺寸）')}</button>'
           : null,
       relatedCss: '.product-ar-button { position: absolute; bottom: 16px; left: 16px; padding: 12px; border-radius: 8px; background: white; color: black; }',
       // Native WebViews expose this channel. Web uses the scoped DOM listener
@@ -136,6 +138,13 @@ document.getElementById('$viewerId').addEventListener('progress', function () {
   }
 }
 
+String modelSizeLabel(BuildContext context, PublicModel model) =>
+    model.sizeBytes == null
+    ? ui(context, '大小待確認')
+    : ui(context, '約 {p0} MB', [
+        (model.sizeBytes! / (1024 * 1024)).toStringAsFixed(1),
+      ]);
+
 class ProductModelSection extends ConsumerWidget {
   final String productId;
   final String title;
@@ -153,7 +162,9 @@ class ProductModelSection extends ConsumerWidget {
     children: [
       OutlinedButton.icon(
         icon: const Icon(Icons.view_in_ar),
-        label: Text('3D 檢視（${model.sizeLabel}）'),
+        label: UiText(
+          ui(context, '3D 檢視（{p0}）', [modelSizeLabel(context, model)]),
+        ),
         onPressed: () => Navigator.of(context).push<void>(
           MaterialPageRoute(
             fullscreenDialog: true,
@@ -181,11 +192,24 @@ class ModelNotices extends StatelessWidget {
     children: [
       for (final notice in model.notices) Text(notice),
       if (model.sourceType.isNotEmpty)
-        Text(
-          '來源：${const {'OFFICIAL': '廠商提供', 'LICENSED': '取得授權', 'SELF_MADE': '店家自製', 'AI_GENERATED': 'AI 生成'}[model.sourceType] ?? model.sourceType}',
+        UiText(
+          ui(context, '來源：{p0}', [
+            ui(
+              context,
+              const {
+                    'OFFICIAL': '廠商提供',
+                    'LICENSED': '取得授權',
+                    'SELF_MADE': '店家自製',
+                    'AI_GENERATED': 'AI 生成',
+                  }[model.sourceType] ??
+                  model.sourceType,
+            ),
+          ]),
         ),
-      if (model.attribution.isNotEmpty) Text('來源標示：${model.attribution}'),
-      if (model.licenseName.isNotEmpty) Text('授權：${model.licenseName}'),
+      if (model.attribution.isNotEmpty)
+        UiText(ui(context, '來源標示：{p0}', [model.attribution])),
+      if (model.licenseName.isNotEmpty)
+        UiText(ui(context, '授權：{p0}', [model.licenseName])),
       // url_launcher is only transitive. Keep license URLs copyable plain text.
       if (model.safeLicenseUri != null)
         SelectableText(model.safeLicenseUri.toString()),
@@ -298,7 +322,7 @@ class _ProductModelScreenState extends State<ProductModelScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('3D 檢視')),
+    appBar: AppBar(title: const UiText('3D 檢視')),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -310,22 +334,22 @@ class _ProductModelScreenState extends State<ProductModelScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('此裝置無法顯示 3D 模型'),
-                        TextButton(onPressed: retry, child: const Text('重試')),
+                        const UiText('此裝置無法顯示 3D 模型'),
+                        TextButton(onPressed: retry, child: const UiText('重試')),
                       ],
                     ),
                   )
                 : viewer ?? const Center(child: CircularProgressIndicator()),
           ),
-          Text(widget.model.sizeLabel),
+          Text(modelSizeLabel(context, widget.model)),
           if (widget.model.arEnabled) ...[
-            const Text('以 AR 檢視（實際尺寸）'),
-            const Text('AR 依裝置支援而定，尺寸僅供參考'),
+            const UiText('以 AR 檢視（實際尺寸）'),
+            const UiText('AR 依裝置支援而定，尺寸僅供參考'),
           ],
           ModelNotices(model: widget.model),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('返回商品'),
+            child: const UiText('返回商品'),
           ),
         ],
       ),

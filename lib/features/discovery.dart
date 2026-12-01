@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,6 +10,7 @@ import '../core/api.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'translation_notice.dart';
 
 const recommendationReasons = {
   'SAME_WORK': '同作品',
@@ -19,8 +22,10 @@ const recommendationReasons = {
 
 class DiscoveryProduct {
   final String productId, title, reason;
+  final Json content;
   DiscoveryProduct(Json j)
-    : productId = j['productId'] as String,
+    : content = j,
+      productId = j['productId'] as String,
       title = j['title'] as String,
       reason = j['reason'] as String? ?? '';
   String get reasonLabel => recommendationReasons[reason] ?? '推薦商品';
@@ -81,7 +86,13 @@ Widget discoveryProductTile(BuildContext context, DiscoveryProduct product) =>
     ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(product.title),
-      subtitle: Text(product.reasonLabel),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          UiText(product.reasonLabel),
+          TranslationNotice(data: product.content, fields: const ['title']),
+        ],
+      ),
       trailing: const Icon(Icons.chevron_right),
       onTap: () =>
           context.push('/products/${Uri.encodeComponent(product.productId)}'),
@@ -104,7 +115,7 @@ class ProductRecommendations extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (products.isEmpty) const Text('目前沒有推薦商品'),
+            if (products.isEmpty) const UiText('目前沒有推薦商品'),
             for (final product in products)
               discoveryProductTile(context, product),
           ],
@@ -122,11 +133,11 @@ class ReviewDiscoveryAccountLinks extends StatelessWidget {
     children: [
       OutlinedButton(
         onPressed: () => context.push('/account/reviews'),
-        child: const Text('我的評價'),
+        child: const UiText('我的評價'),
       ),
       OutlinedButton(
         onPressed: () => context.push('/account/browsing'),
-        child: const Text('最近瀏覽與個人化'),
+        child: const UiText('最近瀏覽與個人化'),
       ),
     ],
   );
@@ -202,10 +213,12 @@ String calendarMonth(DateTime date) =>
 
 class ReleaseEvent {
   final String id, type, productId, title;
+  final Json content;
   final String? start, end, month;
   final bool allDay, monthOnly, estimated;
   ReleaseEvent(Json j)
-    : id = j['id'] as String,
+    : content = j,
+      id = j['id'] as String,
       type = j['type'] as String,
       productId = j['productId'] as String,
       title = j['title'] as String,
@@ -314,7 +327,16 @@ class _ReleaseCalendarScreenState extends ConsumerState<ReleaseCalendarScreen> {
                     for (final event in group.value)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(event.title),
+                        title: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TranslationNotice(
+                              data: event.content,
+                              fields: const ['title'],
+                            ),
+                            Text(event.title),
+                          ],
+                        ),
                         subtitle: Text(
                           '${event.typeLabel} · ${event.dateText}${event.estimated ? '（預估）' : ''}',
                         ),

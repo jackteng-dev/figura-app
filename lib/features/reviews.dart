@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -118,14 +120,22 @@ class _ProductReviewsState extends ConsumerState<ProductReviews> {
     final product = widget.product;
     final summary = RatingSummary(object(product['ratingSummary'] ?? {}));
     if (!canReviewProduct(product)) {
-      return infoCard('商品評價', [const Text('概念展示商品不開放評價')]);
+      return infoCard('商品評價', [const UiText('概念展示商品不開放評價')]);
     }
     return infoCard('商品評價', [
-      Text(summary.label),
+      UiText(
+        summary.total == 0
+            ? '尚無評價'
+            : ui(context, '{p0} / 5（{p1} 則評價）', [
+                summary.average.toStringAsFixed(1),
+                summary.total,
+              ]),
+      ),
       if (summary.total > 0)
-        for (var i = 5; i >= 1; i--) Text('$i 星：${summary.stars[i]} 則'),
+        for (var i = 5; i >= 1; i--)
+          UiText(ui(context, '{p0} 星：{p1} 則', [i, summary.stars[i]])),
       if (unavailable)
-        const Text(reviewsUnavailable)
+        const UiText(reviewsUnavailable)
       else ...[
         if (ref.watch(apiProvider).signedIn)
           OutlinedButton(
@@ -136,12 +146,12 @@ class _ProductReviewsState extends ConsumerState<ProductReviews> {
                 .then((_) {
                   if (mounted) widget.onChanged?.call();
                 }),
-            child: const Text('撰寫／編輯我的評價'),
+            child: const UiText('撰寫／編輯我的評價'),
           )
         else
           TextButton(
             onPressed: () => context.push('/login'),
-            child: const Text('登入後評價、投票或檢舉'),
+            child: const UiText('登入後評價、投票或檢舉'),
           ),
         RequestView(
           key: ValueKey(
@@ -167,7 +177,7 @@ class _ProductReviewsState extends ConsumerState<ProductReviews> {
                 // The public empty projection has no enabled flag; it cannot
                 // distinguish a closed gate from an empty approved list.
                 if (reviews.isEmpty && page == 1)
-                  const Text(reviewsUnavailable),
+                  const UiText(reviewsUnavailable),
                 for (final review in reviews)
                   PublicReviewCard(
                     review: review,
@@ -179,19 +189,19 @@ class _ProductReviewsState extends ConsumerState<ProductReviews> {
                       if (mounted) setState(() => unavailable = true);
                     },
                   ),
-                if (reviews.isEmpty && page > 1) const Text('沒有更多評價'),
+                if (reviews.isEmpty && page > 1) const UiText('沒有更多評價'),
                 Row(
                   children: [
                     TextButton(
                       onPressed: page > 1 ? () => setState(() => page--) : null,
-                      child: const Text('上一頁評價'),
+                      child: const UiText('上一頁評價'),
                     ),
-                    Text('第 $page 頁'),
+                    UiText(ui(context, '第 {p0} 頁', [page])),
                     TextButton(
                       onPressed: reviews.length == 20
                           ? () => setState(() => page++)
                           : null,
-                      child: const Text('下一頁評價'),
+                      child: const UiText('下一頁評價'),
                     ),
                   ],
                 ),
@@ -232,8 +242,8 @@ class PublicReviewCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => infoCard(review.title, [
-    Text('${review.rating} 星 · ${review.displayName}'),
-    if (review.purchased) const Text('已購買'),
+    UiText(ui(context, '{p0} 星 · {p1}', [review.rating, review.displayName])),
+    if (review.purchased) const UiText('已購買'),
     if (review.demoLabel != null) Text(review.demoLabel!),
     Text(review.body),
     Wrap(
@@ -248,16 +258,16 @@ class PublicReviewCard extends ConsumerWidget {
               width: 90,
               height: 90,
               fit: BoxFit.contain,
-              semanticLabel: '評價圖片 ${image['position'] + 1}',
-              errorBuilder: (_, _, _) => const Text('圖片暫時無法讀取'),
+              semanticLabel: ui(context, '評價圖片 {p0}', [image['position'] + 1]),
+              errorBuilder: (_, _, _) => const UiText('圖片暫時無法讀取'),
             ),
       ],
     ),
     if (review.replyBody != null) ...[
-      const Text('商家回覆', style: TextStyle(fontWeight: FontWeight.bold)),
+      const UiText('商家回覆', style: TextStyle(fontWeight: FontWeight.bold)),
       Text(review.replyBody!),
     ],
-    Text('有幫助：${review.helpfulCount}'),
+    UiText(ui(context, '有幫助：{p0}', [review.helpfulCount])),
     if (ref.watch(apiProvider).signedIn)
       Wrap(
         spacing: 8,
@@ -277,7 +287,7 @@ class PublicReviewCard extends ConsumerWidget {
           WriteButton(label: '檢舉', action: () => report(context, ref)),
         ],
       ),
-  ]);
+  ], translateTitle: false);
 }
 
 class ReviewReportDialog extends StatefulWidget {
@@ -297,17 +307,17 @@ class _ReviewReportDialogState extends State<ReviewReportDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('檢舉評價'),
+    title: const UiText('檢舉評價'),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           DropdownButtonFormField<String>(
             initialValue: reason,
-            decoration: const InputDecoration(labelText: '檢舉原因'),
+            decoration: InputDecoration(labelText: ui(context, '檢舉原因')),
             items: reportReasons.entries
                 .map(
-                  (e) => DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  (e) => DropdownMenuItem(value: e.key, child: UiText(e.value)),
                 )
                 .toList(),
             onChanged: (value) => setState(() => reason = value!),
@@ -316,7 +326,7 @@ class _ReviewReportDialogState extends State<ReviewReportDialog> {
             controller: note,
             maxLength: 500,
             maxLines: 3,
-            decoration: const InputDecoration(labelText: '補充說明（選填）'),
+            decoration: InputDecoration(labelText: ui(context, '補充說明（選填）')),
           ),
         ],
       ),
@@ -324,14 +334,14 @@ class _ReviewReportDialogState extends State<ReviewReportDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: const UiText('取消'),
       ),
       TextButton(
         onPressed: () => Navigator.pop(context, {
           'reason': reason,
           'note': note.text.trim(),
         }),
-        child: const Text('送出檢舉'),
+        child: const UiText('送出檢舉'),
       ),
     ],
   );
@@ -348,14 +358,14 @@ class MyReviewsScreen extends ConsumerWidget {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('我的評價', style: TextStyle(fontSize: 28)),
-          if (reviews.isEmpty) const Text('目前沒有評價'),
-          const Text('需有已出貨且未全額退款的本人訂單才能評價；請從商品詳情撰寫評價。'),
+          const UiText('我的評價', style: TextStyle(fontSize: 28)),
+          if (reviews.isEmpty) const UiText('目前沒有評價'),
+          const UiText('需有已出貨且未全額退款的本人訂單才能評價；請從商品詳情撰寫評價。'),
           for (final r in reviews)
             infoCard(r.title.isEmpty ? '商品評價' : r.title, [
-              Text(r.stateLabel),
+              UiText(r.stateLabel),
               if (r.status != 'DELETED') ...[
-                Text('${r.rating} 星'),
+                UiText('${r.rating} 星'),
                 Text(r.body),
                 OutlinedButton(
                   onPressed: () => context
@@ -363,14 +373,14 @@ class MyReviewsScreen extends ConsumerWidget {
                         '/account/reviews/products/${Uri.encodeComponent(r.productId)}',
                       )
                       .then((_) => reload()),
-                  child: const Text('編輯／刪除評價'),
+                  child: const UiText('編輯／刪除評價'),
                 ),
               ],
               TextButton(
                 onPressed: () => context.push(
                   '/products/${Uri.encodeComponent(r.productId)}',
                 ),
-                child: const Text('查看商品'),
+                child: const UiText('查看商品'),
               ),
             ]),
         ],
