@@ -6,6 +6,7 @@ import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
 import 'catalog_gallery.dart';
+import 'catalog_model.dart';
 import 'catalog_search.dart';
 import 'catalog_specs.dart';
 import 'discovery.dart';
@@ -147,6 +148,8 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           ProductGallery(key: ValueKey(j['id']), product: j),
+          if (PublicModel.fromJson(j['model']) case final model?)
+            ProductModelSection(productId: id, title: j['title'], model: model),
           const SizedBox(height: 24),
           Text(
             j['title'],
