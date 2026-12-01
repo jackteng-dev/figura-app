@@ -16,6 +16,7 @@ dependencies:
   flutter_secure_storage: 11.2.0
   uuid: 4.6.0
   model_viewer_plus: 1.10.0
+  intl: 0.20.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
