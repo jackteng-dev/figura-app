@@ -31,6 +31,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final public =
           path == '/login' ||
           path == '/account' ||
+          path == '/account/support-ai' ||
           path == '/promotions' ||
           path == '/calendar' ||
           path == '/account/site-pages' ||
@@ -83,6 +84,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/account',
             builder: (_, _) => const AccountScreen(),
             routes: [
+              GoRoute(
+                path: 'support-ai',
+                builder: (_, _) => const PolicyAssistantScreen(),
+              ),
               GoRoute(
                 path: 'invoice-profile',
                 builder: (_, _) => const InvoiceProfileScreen(),

@@ -1,5 +1,25 @@
 # Shop_app 交接
 
+## 2026-12-01：P7 App review 修正（分支 `feat/v3-ai`，未提交）
+
+- 修正 review #1 P1：政策助理先 GET `auth/csrf`，確認回應 token 與 `XSRF-TOKEN` cookie 相符，只在 ShopApi 記憶體保存；POST `mobile/support/ai/ask` 附 `X-XSRF-TOKEN` 與該 cookie，會員另附目前 Bearer，訪客不帶 Bearer。僅明確 `403 CSRF_INVALID` 才清除驗證、重新取得並以原 question/body 重送一次；一般 403、401、429、5xx 或逾時不自動重送，也不更新 Bearer、不進 Writes 或持久化。
+- 修正 review #3 P2：semantic 判斷納入 `!disabled`；收到 DISABLED 立即改用一般 `_ProductResults`，重新讀取當前關鍵字與使用者原排序，恢復排序選單及分頁。移除語意元件內固定 NEWEST 的退回重讀路徑，當次未排序的語意退回商品由一般搜尋結果取代。
+- `test/ai_test.dart` 新增 7 項回歸測試，並更新既有 fixtures／預期：訪客及會員的 CSRF 配對、僅記憶體保存／不外帶其他 cookie、明確拒絕只重送一次且保留 body、逾時不重送、缺少或不匹配 cookie 不送問題、DISABLED 後排序／下拉重讀／第二頁。一般 403 亦納入既有錯誤測試。
+- 驗證：`dart format lib test test_support` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **217 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功；`git diff --check` 通過。未連真後端、未跑真機。未新增套件、未改 pubspec.yaml／pubspec.lock。
+- 開始時 HEAD `68a26b2`、分支正確且工作樹乾淨；已讀現有 `origin/main:docs/HANDOFF.md`、核對 status／log／diff。fetch 因 `.git/FETCH_HEAD` 寫入權限失敗，未更新分支；已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑。依使用者指示不 commit／push／開 PR，後端只讀未修改。
+
+## 2026-12-01：Commerce V3 Phase 7（P7 App）本機 AI（分支 `feat/v3-ai`，未提交）
+
+- 唯讀核對 figura-api `feat/v3-ai` 工作樹的契約 §8、`AiController` 與 `AiPublicService`；後端有尚未提交的 P7 實作，本輪未切換或修改後端。只修改 figura-app，未新增套件、未改 pubspec.yaml／pubspec.lock、未操作資料庫或員工 API。
+- 商品搜尋新增預設關閉的「智慧搜尋（實驗）」；有已送出關鍵字且無篩選時，公開 GET `mobile/catalog/semantic-search?q=&limit=20`，共用原商品 tiles／詳情導向。智慧搜尋依後端順序顯示至多 20 筆、不偽造分頁；一般搜尋與原排序／分頁保留，關閉開關即還原。套用篩選仍走 `catalog/products` 與既有 facets，畫面明示一般搜尋。
+- `mode=KEYWORD` 顯示「目前以關鍵字搜尋顯示結果」；`fallbackReason=DISABLED` 用非 auto-dispose provider 在本次 App session 隱藏開關（不持久化）。保留當次退回商品；後續送出搜尋走一般分頁，當頁下拉重讀也不再呼叫語意端點。延遲回應不取代已切換的搜尋畫面。
+- 客服中心與會員根頁（含訪客）提供「政策助理（實驗）」入口，新增公開 `/account/support-ai`。問題 trim 後依 Unicode code point 驗證 2–500 字，POST `mobile/support/ai/ask` 僅送 `{question}`，訪客／會員皆走不帶 Bearer 的公開請求。問答不經 Writes、不持久化、不自動重送、不查訂單；只保留目前畫面的單筆結果，離頁重建後清空。此端點接收逾時設為 40 秒，以容納後端預設 25 秒 chat 與 embedding；其他 API 保留原本逾時。
+- 回答、引用標題／revision／excerpt 與 API disclaimer 均以純文字顯示；點引用 slug 開既有公開 `SitePageScreen`，不使用回應中的網站 URL。`answered=false` 顯示「找不到相關政策內容」與前往客服中心（訪客先登入）的入口；429 顯示「請稍後再試」。等待回應時停用重複送出，離頁後忽略回應，不留下問題／答案歷史。
+- **以圖搜圖待作者決定**：App 尚無圖片挑選套件；依本輪限制不新增套件、不實作圖片搜尋。後續需作者決定 image picker 套件與原生權限／平台整合後另行實作。員工上架草稿與營運 AI 問答不引入 App。
+- 新增 `test/ai_test.dart` 15 項 widget／unit 測試，涵蓋各 KEYWORD 退回、DISABLED 跨頁 session、opt-in／關閉還原、篩選走一般搜尋、延遲回應隔離、訪客純文字回答與引用政策導向、未回答、429、2–500 字邊界、單筆 body、不保存／不重送、重複送出與離頁、客服入口及 ShopError status／uncertain。
+- 驗證（repo-local `work/flutter/bin`，Windows 使用 `.bat`）：`dart format lib test` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **210 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功（含 Wasm dry run）。`git diff --check` 通過。未驗證真後端／本機模型品質、Android／iOS 真機、正式簽章或商店上架。
+- 開始時工作樹乾淨、HEAD `459fe58`、已在 `feat/v3-ai`；已讀現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff。fetch 因沙箱禁止寫入 `.git/FETCH_HEAD` 失敗，無法核對最新遠端，未更新分支。本 repo 無 CD 受保護路徑；依使用者指示不 commit／push／開 PR。
+
 ## 2026-12-01：Commerce V3 Phase 6 通知中心與綁定帳號（分支 `feat/v3-notify`，未提交）
 
 - 唯讀核對 figura-api 同名分支的契約 §7、NotificationCenter／Oidc controllers、DTO 與服務。只修改 figura-app，未操作資料庫；未新增套件，pubspec.yaml／pubspec.lock 未改。
