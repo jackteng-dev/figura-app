@@ -32,6 +32,7 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
   final _search = TextEditingController();
   String _q = '', _sort = 'NEWEST';
   Map<String, String> _filters = {};
+  bool _semantic = false;
 
   @override
   void dispose() {
@@ -43,6 +44,7 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
     FocusScope.of(context).unfocus();
     setState(() {
       _q = _search.text.trim();
+      if (ref.read(semanticSearchDisabledProvider)) _semantic = false;
       if (_q.isEmpty && _sort == 'RELEVANCE') _sort = 'NEWEST';
     });
   }
@@ -57,12 +59,19 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
         child: _FilterSheet(q: _q, filters: _filters),
       ),
     );
-    if (result != null && mounted) setState(() => _filters = result);
+    if (result != null && mounted) {
+      setState(() {
+        _filters = result;
+        if (ref.read(semanticSearchDisabledProvider)) _semantic = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final parameters = {if (_q.isNotEmpty) 'q': _q, ..._filters, 'sort': _sort};
+    final disabled = ref.watch(semanticSearchDisabledProvider);
+    final semantic = _semantic && _q.isNotEmpty && _filters.isEmpty;
     return Column(
       children: [
         Padding(
@@ -85,6 +94,13 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
             onSubmitted: (_) => _submit(),
           ),
         ),
+        if (!disabled)
+          SwitchListTile(
+            title: const Text('智慧搜尋（實驗）'),
+            value: _semantic,
+            onChanged: (value) => setState(() => _semantic = value),
+          ),
+        if (_semantic && _filters.isNotEmpty) const Text('已套用篩選，使用一般搜尋'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
@@ -103,9 +119,11 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
                           child: Text(entry.value),
                         ),
                   ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => _sort = value);
-                  },
+                  onChanged: semantic
+                      ? null
+                      : (value) {
+                          if (value != null) setState(() => _sort = value);
+                        },
                 ),
               ),
               const SizedBox(width: 16),
@@ -118,14 +136,113 @@ class _ProductSearchState extends ConsumerState<ProductSearch> {
           ),
         ),
         Expanded(
-          child: _ProductResults(
-            key: ValueKey(_path('products', parameters)),
-            parameters: parameters,
-          ),
+          child: semantic
+              ? _SemanticResults(key: ValueKey('semantic:$_q'), query: _q)
+              : _ProductResults(
+                  key: ValueKey(_path('products', parameters)),
+                  parameters: parameters,
+                ),
         ),
       ],
     );
   }
+}
+
+class _SemanticResults extends ConsumerStatefulWidget {
+  final String query;
+  const _SemanticResults({super.key, required this.query});
+  @override
+  ConsumerState<_SemanticResults> createState() => _SemanticResultsState();
+}
+
+class _SemanticResultsState extends ConsumerState<_SemanticResults> {
+  Future<dynamic> _load() async {
+    final api = ref.read(apiProvider);
+    // A refresh after DISABLED uses ordinary search for the current query too.
+    if (ref.read(semanticSearchDisabledProvider)) {
+      return {
+        ...object(
+          await api.publicGet(
+            _path('products', {
+              'q': widget.query,
+              'sort': 'NEWEST',
+              'page': '1',
+              'pageSize': '20',
+            }),
+          ),
+        ),
+        'mode': 'KEYWORD',
+      };
+    }
+    final result = object(await api.semanticSearch(widget.query));
+    if (mounted && result['fallbackReason'] == 'DISABLED') {
+      ref.read(semanticSearchDisabledProvider.notifier).state = true;
+    }
+    return result;
+  }
+
+  @override
+  Widget build(BuildContext context) => RequestView(
+    load: _load,
+    render: (data, reload) {
+      final result = object(data);
+      final items = objects(result['items']);
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          if (result['mode'] == 'KEYWORD')
+            Text('目前以關鍵字搜尋顯示結果', style: Theme.of(context).textTheme.bodySmall),
+          Text('顯示 ${items.length} 筆'),
+          for (final product in items) _ProductTile(product: product),
+          if (items.isEmpty) const Text('目前沒有上架商品'),
+        ],
+      );
+    },
+  );
+}
+
+class _ProductTile extends StatelessWidget {
+  final Json product;
+  const _ProductTile({required this.product});
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => context.push('/products/${product['id']}'),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            ProductImage(product: product, size: 80),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${product['title']}',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (product['brand'] != null) Text('${product['brand']}'),
+                  Text(
+                    product['minPriceTwd'] == null
+                        ? '價格未提供'
+                        : '${twd(product['minPriceTwd'])} 起',
+                  ),
+                  ProductAvailability(product: product),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _ProductResults extends ConsumerStatefulWidget {
@@ -252,45 +369,7 @@ class _ProductResultsState extends ConsumerState<_ProductResults> {
                       ),
                     );
                   }
-                  final product = items[index];
-                  return Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => context.push('/products/${product['id']}'),
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Row(
-                          children: [
-                            ProductImage(product: product, size: 80),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${product['title']}',
-                                    style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  if (product['brand'] != null)
-                                    Text('${product['brand']}'),
-                                  Text(
-                                    product['minPriceTwd'] == null
-                                        ? '價格未提供'
-                                        : '${twd(product['minPriceTwd'])} 起',
-                                  ),
-                                  ProductAvailability(product: product),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.chevron_right),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
+                  return _ProductTile(product: items[index]);
                 },
               ),
             ),

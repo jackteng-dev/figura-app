@@ -46,6 +46,10 @@ class _SupportTicketsState extends ConsumerState<SupportTicketsScreen> {
     ),
     actions: [
       OutlinedButton(
+        onPressed: () => context.push('/account/support-ai'),
+        child: const Text('政策助理（實驗）'),
+      ),
+      OutlinedButton(
         onPressed: () async {
           await context.push('/account/support-tickets/new');
           if (mounted) setState(() => revision++);
@@ -68,6 +72,127 @@ class _SupportTicketsState extends ConsumerState<SupportTicketsScreen> {
       ),
     ),
   );
+}
+
+class PolicyAssistantScreen extends ConsumerStatefulWidget {
+  const PolicyAssistantScreen({super.key});
+  @override
+  ConsumerState<PolicyAssistantScreen> createState() => _PolicyAssistantState();
+}
+
+class _PolicyAssistantState extends ConsumerState<PolicyAssistantScreen> {
+  final _form = GlobalKey<FormState>();
+  final _question = TextEditingController();
+  bool _busy = false;
+  Json? _result;
+  String? _error;
+
+  @override
+  void dispose() {
+    _question.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    final question = _question.text.trim();
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _result = null;
+      _error = null;
+    });
+    try {
+      final result = object(await ref.read(apiProvider).askPolicy(question));
+      if (mounted) setState(() => _result = result);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e is ShopError ? e.message : '無法取得回答，請稍後重試');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final result = _result;
+    return Form(
+      key: _form,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text('政策助理（實驗）', style: TextStyle(fontSize: 24)),
+          const Text('僅依已發布的政策回答，不查詢訂單。此頁不保存問答紀錄。'),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _question,
+            enabled: !_busy,
+            decoration: const InputDecoration(
+              labelText: '政策問題',
+              border: OutlineInputBorder(),
+            ),
+            minLines: 2,
+            maxLines: 5,
+            maxLength: 500,
+            autocorrect: false,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
+            validator: (value) {
+              final length = (value ?? '').trim().runes.length;
+              return length < 2 || length > 500 ? '請輸入 2–500 字的問題' : null;
+            },
+            onChanged: (_) => setState(() {
+              _result = null;
+              _error = null;
+            }),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: _busy ? null : _ask,
+            child: const Text('詢問政策助理'),
+          ),
+          if (_busy) const Center(child: CircularProgressIndicator()),
+          if (_error != null) Text(_error!),
+          if (result != null) ...[
+            if (result['answered'] == true) ...[
+              infoCard('回答', [
+                SelectableText(result['answer'] as String? ?? ''),
+              ]),
+              for (final citation in objects(result['citations']))
+                Card(
+                  child: ListTile(
+                    title: Text(citation['title'] as String? ?? '政策'),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('版本：${citation['revision']}'),
+                        Text(citation['excerpt'] as String? ?? ''),
+                      ],
+                    ),
+                    onTap:
+                        citation['slug'] is String &&
+                            (citation['slug'] as String).isNotEmpty
+                        ? () => context.push(
+                            '/account/site-pages/${Uri.encodeComponent(citation['slug'] as String)}',
+                          )
+                        : null,
+                  ),
+                ),
+            ] else ...[
+              const Text('找不到相關政策內容'),
+              const Text('請前往客服中心取得協助；訪客需先登入才能建立客服單。'),
+              OutlinedButton(
+                onPressed: () => context.push('/account/support-tickets'),
+                child: const Text('前往客服中心'),
+              ),
+            ],
+            Text(result['disclaimer'] as String? ?? 'AI 依政策頁整理，內容以政策頁原文為準'),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class NewSupportTicketScreen extends ConsumerStatefulWidget {

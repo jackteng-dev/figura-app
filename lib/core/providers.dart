@@ -6,6 +6,8 @@ import 'api.dart';
 final apiProvider = ChangeNotifierProvider<ShopApi>(
   (ref) => throw UnimplementedError('Inject ShopApi at startup'),
 );
+// Session-only capability latch; survives catalog screen disposal and login.
+final semanticSearchDisabledProvider = StateProvider<bool>((ref) => false);
 final writesProvider = ChangeNotifierProvider<Writes>(
   (ref) => Writes(ref.read(apiProvider)),
 );

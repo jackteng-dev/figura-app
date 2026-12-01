@@ -74,6 +74,7 @@ class ShopApi extends ChangeNotifier {
     String path, {
     Json? body,
     String? token,
+    Duration? receiveTimeout,
   }) async {
     try {
       final response = await dio.request<dynamic>(
@@ -81,6 +82,7 @@ class ShopApi extends ChangeNotifier {
         data: body,
         options: Options(
           method: method,
+          receiveTimeout: receiveTimeout,
           headers: {if (token != null) 'Authorization': 'Bearer $token'},
         ),
       );
@@ -115,6 +117,32 @@ class ShopApi extends ChangeNotifier {
 
   Future<dynamic> publicGet(String path) => _raw('GET', 'catalog/$path');
   Future<dynamic> publicPageGet(String path) => _raw('GET', path);
+
+  // Public mobile AI endpoints also allow guests. Do not refresh/replay a
+  // question or put it in the persistent business-write queue.
+  Future<dynamic> semanticSearch(String query) => _raw(
+    'GET',
+    Uri(
+      path: 'mobile/catalog/semantic-search',
+      queryParameters: {'q': query, 'limit': '20'},
+    ).toString(),
+  );
+
+  Future<dynamic> askPolicy(String question) async {
+    try {
+      return await _raw(
+        'POST',
+        'mobile/support/ai/ask',
+        body: {'question': question},
+        // The local model's default chat budget is 25s, plus embedding time.
+        receiveTimeout: const Duration(seconds: 40),
+      );
+    } on ShopError catch (e) {
+      if (e.status == 429) throw ShopError('請稍後再試', status: 429);
+      rethrow;
+    }
+  }
+
   Future<dynamic> request(String method, String path, {Json? body}) async {
     if (!signedIn) throw ShopError('請先登入', status: 401);
     final token = accessToken;

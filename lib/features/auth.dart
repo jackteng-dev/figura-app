@@ -157,9 +157,18 @@ class AccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
     children: [
-      OutlinedButton(
-        onPressed: () => context.push('/account/site-pages'),
-        child: const Text('政策與說明'),
+      Wrap(
+        spacing: 8,
+        children: [
+          OutlinedButton(
+            onPressed: () => context.push('/account/site-pages'),
+            child: const Text('政策與說明'),
+          ),
+          OutlinedButton(
+            onPressed: () => context.push('/account/support-ai'),
+            child: const Text('政策助理（實驗）'),
+          ),
+        ],
       ),
       if (!ref.watch(apiProvider).signedIn)
         const Expanded(child: LoginScreen())
