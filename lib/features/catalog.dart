@@ -127,6 +127,10 @@ class ProductImage extends ConsumerWidget {
               url,
               width: size,
               height: size,
+              // P12: decode at display size (source images can be 4096px), which keeps long lists light.
+              cacheWidth: size.isFinite && size > 0
+                  ? (size * MediaQuery.devicePixelRatioOf(context)).round()
+                  : null,
               fit: BoxFit.contain,
               semanticLabel: '${product['title']}',
               errorBuilder: (_, _, _) => placeholder,
