@@ -579,8 +579,16 @@ void main() {
       ),
     );
     await mount(tester, adapter, const AccountScreen());
+    // P13 grouped the member page; scroll in small steps to the lower sections.
+    await tester.scrollUntilVisible(find.text('我的收藏'), 40, continuous: true);
     expect(find.text('我的收藏'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('通知設定'), 40, continuous: true);
     expect(find.text('通知設定'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('通知（8 則未讀）'),
+      40,
+      continuous: true,
+    );
     expect(find.text('通知（8 則未讀）'), findsOneWidget);
     await tester.tap(find.text('通知（8 則未讀）'));
     await tester.pumpAndSettle();
