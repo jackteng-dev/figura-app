@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,11 +40,11 @@ class InvoiceAccountLinks extends StatelessWidget {
     children: [
       OutlinedButton(
         onPressed: () => context.push('/account/invoice-profile'),
-        child: const Text('發票設定'),
+        child: const UiText('發票設定'),
       ),
       OutlinedButton(
         onPressed: () => context.push('/account/invoices'),
-        child: const Text('我的發票'),
+        child: const UiText('我的發票'),
       ),
     ],
   );

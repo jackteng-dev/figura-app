@@ -148,7 +148,45 @@ class ShopApi extends ChangeNotifier {
     }
   }
 
-  Future<dynamic> publicGet(String path) => _raw('GET', 'catalog/$path');
+  String contentLocale = 'zh-Hant';
+  String _localizedPath(String path) {
+    if (!['en', 'ja'].contains(contentLocale)) return path;
+    final uri = Uri.parse(path);
+    // Preserve repeated filters/coupon query values.
+    return uri
+        .replace(
+          queryParameters: {...uri.queryParametersAll, 'locale': contentLocale},
+        )
+        .toString();
+  }
+
+  Future<dynamic> publicGet(String path) =>
+      _raw('GET', _localizedPath('catalog/$path'));
+
+  Future<dynamic>? _exchangeRates;
+  Future<dynamic> exchangeRates() => _exchangeRates ??= _loadExchangeRates();
+  Future<dynamic> _loadExchangeRates() async {
+    // Preserve the JSON decimal token before jsonDecode can turn it into double.
+    final response = await dio.get<dynamic>(
+      'mobile/catalog/exchange-rates',
+      options: Options(responseType: ResponseType.plain),
+    );
+    final raw = response.data;
+    final decoded = raw is String
+        ? jsonDecode(
+            raw.replaceAllMapped(
+              RegExp(
+                r'("twdPerUnit"\s*:\s*)(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?=\s*[,}])',
+              ),
+              (m) => '${m[1]}"${m[2]}"',
+            ),
+          )
+        : raw;
+    final envelope = object(decoded);
+    if (envelope['code'] != 0) throw ShopError('無法讀取資料');
+    return envelope['data'];
+  }
+
   Future<dynamic> publicPageGet(String path) => _raw('GET', path);
 
   // Public mobile AI endpoints also allow guests. Questions never enter the
@@ -211,7 +249,10 @@ class ShopApi extends ChangeNotifier {
     try {
       return await _raw(
         method,
-        'mobile/customer/$path',
+        method == 'GET' &&
+                (path.startsWith('catalog/products/') || path == 'browsing')
+            ? _localizedPath('mobile/customer/$path')
+            : 'mobile/customer/$path',
         body: body,
         token: token,
       );
@@ -224,7 +265,10 @@ class ShopApi extends ChangeNotifier {
       }
       return _raw(
         method,
-        'mobile/customer/$path',
+        method == 'GET' &&
+                (path.startsWith('catalog/products/') || path == 'browsing')
+            ? _localizedPath('mobile/customer/$path')
+            : 'mobile/customer/$path',
         body: body,
         token: accessToken,
       );

@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -158,7 +160,7 @@ class _PolicyAssistantState extends ConsumerState<PolicyAssistantScreen> {
             if (result['answered'] == true) ...[
               infoCard('回答', [
                 SelectableText(result['answer'] as String? ?? ''),
-              ]),
+              ], translateTitle: true),
               for (final citation in objects(result['citations']))
                 Card(
                   child: ListTile(
@@ -455,7 +457,7 @@ class ShipmentTrackingScreen extends ConsumerWidget {
           ),
           Text('物流商：${data['carrier'] ?? '尚未提供'}'),
           Text('貨件號：${data['trackingNumber'] ?? '尚未提供'}'),
-        ]),
+        ], translateTitle: true),
         if (objects(data['events']).isEmpty) const Text('目前沒有物流事件'),
         for (final event in objects(data['events']))
           IntrinsicHeight(
@@ -527,12 +529,14 @@ class SitePageScreen extends ConsumerWidget {
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (['en', 'ja'].contains(Localizations.localeOf(context).languageCode))
+          const UiText('本頁僅提供繁體中文版本，以中文為準'),
         infoCard(data['title'], [
           if (data['published'] != true)
             const Text('條款審核中')
           else
             SelectableText(data['body'] as String? ?? ''),
-        ]),
+        ], translateTitle: false),
       ],
     ),
   );

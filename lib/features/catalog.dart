@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,8 @@ import 'discovery.dart';
 import 'engagement.dart';
 import 'promotions.dart';
 import 'reviews.dart';
+import 'display_settings.dart';
+import 'translation_notice.dart';
 
 class CatalogScreen extends ConsumerWidget {
   final bool preorder;
@@ -22,13 +26,13 @@ class CatalogScreen extends ConsumerWidget {
     children: [
       ListTile(
         leading: const Icon(Icons.local_offer_outlined),
-        title: const Text('優惠活動'),
+        title: const UiText('優惠活動'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/promotions'),
       ),
       ListTile(
         leading: const Icon(Icons.calendar_month),
-        title: const Text('發售日曆'),
+        title: const UiText('發售日曆'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/calendar'),
       ),
@@ -68,10 +72,24 @@ class CatalogScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 8),
                                 Text('${preorder ? j['name'] : j['brand']}'),
+                                TranslationNotice(
+                                  data: j,
+                                  fields: const ['productTitle', 'name'],
+                                ),
                                 const SizedBox(height: 8),
-                                Text(preorder ? twd(j['priceTwd']) : '查看款式與價格'),
+                                UiText(
+                                  preorder ? twd(j['priceTwd']) : '查看款式與價格',
+                                ),
+                                if (preorder) ...[
+                                  ReferenceAmount(j['priceTwd'] as num?),
+                                  const ReferenceNotice(),
+                                ],
                                 if (preorder)
-                                  Text('截單 ${dateLabel(j['deadlineAt'])}'),
+                                  Text(
+                                    ui(context, '截單 {p0}', [
+                                      dateLabel(j['deadlineAt']),
+                                    ]),
+                                  ),
                               ],
                             ),
                           ),
@@ -151,6 +169,17 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           if (PublicModel.fromJson(j['model']) case final model?)
             ProductModelSection(productId: id, title: j['title'], model: model),
           const SizedBox(height: 24),
+          TranslationNotice(
+            data: j,
+            fields: const [
+              'title',
+              'brand',
+              'category',
+              'work',
+              'description',
+              'specNote',
+            ],
+          ),
           Text(
             j['title'],
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
@@ -162,11 +191,12 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           ProductEngagement(id: id),
           const SizedBox(height: 16),
           Text(j['description'] ?? ''),
+          const ReferenceNotice(),
           const SizedBox(height: 24),
           ...objects(j['skus']).map(
             (sku) => infoCard(sku['label'], [
-              moneyRow('價格', sku['priceTwd']),
-              Text(sku['available'] == true ? '可購買' : '暫時售完'),
+              moneyRow('價格', sku['priceTwd'], reference: true),
+              UiText(sku['available'] == true ? '可購買' : '暫時售完'),
               const SizedBox(height: 12),
               ref.watch(apiProvider).signedIn
                   ? WriteButton(
@@ -194,9 +224,9 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                     )
                   : FilledButton(
                       onPressed: () => context.go('/login'),
-                      child: const Text('登入後購買'),
+                      child: const UiText('登入後購買'),
                     ),
-            ]),
+            ], translateTitle: false),
           ),
           ProductSpecs(product: j),
           ProductReviews(
@@ -223,20 +253,31 @@ class BatchScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(20),
         children: [
           infoCard(j['name'], [
+            TranslationNotice(
+              data: j,
+              fields: const ['name', 'productTitle', 'description'],
+            ),
             Text(j['productTitle'], style: const TextStyle(fontSize: 24)),
             Text(j['skuLabel']),
             const SizedBox(height: 16),
             Text(j['description'] ?? ''),
-            moneyRow('單價', j['priceTwd'], emphasis: true),
-            Text('剩餘預購名額 ${j['availableQuota']}'),
-            Text(
+            moneyRow('單價', j['priceTwd'], emphasis: true, reference: true),
+            const ReferenceNotice(),
+            Text(ui(context, '剩餘預購名額 {p0}', [j['availableQuota']])),
+            UiText(
               j['paymentMode'] == 'DEPOSIT'
-                  ? '付款方式：訂金 ${twd(j['depositTwd'])}／件，到貨通知後 ${j['balanceDays']} 天內付尾款'
+                  ? ui(context, '付款方式：訂金 {p0}／件，到貨通知後 {p1} 天內付尾款', [
+                      twd(j['depositTwd']),
+                      j['balanceDays'],
+                    ])
                   : '付款方式：下單付清全額',
             ),
-            Text('截單 ${dateLabel(j['deadlineAt'])}'),
+            Text(ui(context, '截單 {p0}', [dateLabel(j['deadlineAt'])])),
             Text(
-              '預估到貨 ${dateLabel(j['arrivalFrom'])} ～ ${dateLabel(j['arrivalTo'])}',
+              ui(context, '預估到貨 {p0} ～ {p1}', [
+                dateLabel(j['arrivalFrom']),
+                dateLabel(j['arrivalTo']),
+              ]),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -275,13 +316,13 @@ class BatchScreen extends ConsumerWidget {
                               : '/login',
                         )
                       : null,
-                  child: const Text('直接預購下單'),
+                  child: const UiText('直接預購下單'),
                 ),
               ],
             ),
-          ]),
-          const Text(cartCouponNotice),
-          const Text('預購名額獨立於現貨庫存。到貨日期為預估時間。'),
+          ], translateTitle: false),
+          const UiText(cartCouponNotice),
+          const UiText('預購名額獨立於現貨庫存。到貨日期為預估時間。'),
         ],
       );
     },

@@ -211,7 +211,7 @@ class OrderScreen extends ConsumerWidget {
                   Text('尾款期限 ${dateLabel(j['balanceDueAt'])}'),
                 if (j['balancePaidAt'] != null)
                   Text('尾款付款 ${dateLabel(j['balancePaidAt'])}'),
-              ]),
+              ], translateTitle: true),
             infoCard(
               '商品快照',
               preorder
@@ -235,6 +235,7 @@ class OrderScreen extends ConsumerWidget {
                           ),
                         )
                         .toList(),
+              translateTitle: true,
             ),
             // Phase 5：出貨單（測試物流）
             if (j['shipment'] != null) shipmentCard(object(j['shipment']), id),
@@ -243,7 +244,7 @@ class OrderScreen extends ConsumerWidget {
               Text(
                 '${shipping['postalCode']} ${shipping['city']}${shipping['district']}${shipping['street']}',
               ),
-            ]),
+            ], translateTitle: true),
             infoCard('履約進度', [
               if (preorder) Text(statusLabel(j['arrivalStatus'])),
               Text(
@@ -263,16 +264,16 @@ class OrderScreen extends ConsumerWidget {
               if (fulfillment['deliveredAt'] != null)
                 Text('送達 ${dateLabel(fulfillment['deliveredAt'])}'),
               if (j['paymentReviewRequired'] == true) const Text('付款通知待人工核對'),
-            ]),
+            ], translateTitle: true),
             if (j['refund'] != null)
               infoCard('退款進度', [
                 Text('模擬全額退款 ${twd(j['refund']['amountTwd'])}'),
                 Text(dateLabel(j['refund']['refundedAt'])),
-              ]),
+              ], translateTitle: true),
             if (j['returnProgress'] != null)
               infoCard('退貨進度', [
                 Text(statusLabel(j['returnProgress']['status'])),
-              ]),
+              ], translateTitle: true),
             if (order.pending)
               WriteButton(
                 label: '取消訂單',
@@ -376,7 +377,7 @@ class OrderScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-            ]),
+            ], translateTitle: true),
           ],
         );
       },
@@ -416,5 +417,5 @@ Widget shipmentCard(Json s, String orderId) {
     if (others.isNotEmpty) Text('與另外 ${others.length} 張訂單一起寄送，全部可出貨後才寄出'),
     if (s['trackingNumber'] != null)
       Text('測試貨件號 ${s['trackingNumber']}（沒有實際寄送）'),
-  ]);
+  ], translateTitle: true);
 }

@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 
 import '../core/models.dart';
@@ -62,17 +64,20 @@ class ProductAvailability extends StatelessWidget {
         Wrap(
           spacing: 8,
           children: [
-            if (label != null) Chip(label: Text(label)),
-            if (isConcept(product)) const Chip(label: Text('AI 虛構展示商品')),
+            if (label != null) Chip(label: UiText(label)),
+            if (isConcept(product)) const Chip(label: UiText('AI 虛構展示商品')),
           ],
         ),
         if (product['availability'] == 'PREORDER' && preorder != null) ...[
           if (_value(preorder['deadlineAt']) != null)
-            Text('預購截止 ${dateLabel(preorder['deadlineAt'])}'),
+            Text(ui(context, '預購截止 {p0}', [dateLabel(preorder['deadlineAt'])])),
           if (_value(preorder['arrivalFrom']) != null ||
               _value(preorder['arrivalTo']) != null)
             Text(
-              '預計到貨 ${dateLabel(preorder['arrivalFrom'])} ～ ${dateLabel(preorder['arrivalTo'])}',
+              ui(context, '預計到貨 {p0} ～ {p1}', [
+                dateLabel(preorder['arrivalFrom']),
+                dateLabel(preorder['arrivalTo']),
+              ]),
             ),
         ],
       ],
@@ -98,7 +103,7 @@ class ProductSpecs extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
+              child: UiText(
                 label,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
@@ -117,7 +122,7 @@ class ProductSpecs extends StatelessWidget {
     add('品牌', product['brand']);
     add('製造商', specs['manufacturer']);
     if (_value(specs['scale']) case final String value) {
-      add('比例', scaleLabel(value));
+      add('比例', value == 'NON_SCALE' ? ui(context, '無比例') : value);
     }
     add('全高（mm）', specs['heightMm']);
     add('尺寸', specs['dimensions']);
@@ -126,20 +131,20 @@ class ProductSpecs extends StatelessWidget {
     );
     add(
       isConcept(product) ? '設定材質（概念）' : '材質',
-      materials.map((v) => materialLabels[v] ?? '未知').join('、'),
+      materials.map((v) => ui(context, materialLabels[v] ?? '未知')).join('、'),
     );
     if (_value(specs['productType']) case final String value) {
-      add('商品類型', productTypeLabels[value] ?? '未知');
+      add('商品類型', ui(context, productTypeLabels[value] ?? '未知'));
     }
     if (_value(specs['edition']) case final String value) {
-      add('版本', editionLabels[value] ?? '未知');
+      add('版本', ui(context, editionLabels[value] ?? '未知'));
     }
     if (specs['limited'] is bool) {
-      add('限定', specs['limited'] == true ? '是' : '否');
+      add('限定', ui(context, specs['limited'] == true ? '是' : '否'));
     }
     final accessories = _values(specs['accessories']);
     for (var i = 0; i < accessories.length; i++) {
-      add('配件 ${i + 1}', accessories[i]);
+      add(ui(context, '配件 {p0}', [i + 1]), accessories[i]);
     }
     if (_value(specs['releaseDate']) case final String value) {
       add('預計發售日', dateLabel(value));
@@ -157,6 +162,6 @@ class ProductSpecs extends StatelessWidget {
         ),
         children: rows,
       ),
-    ]);
+    ], translateTitle: true);
   }
 }

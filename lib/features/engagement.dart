@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,18 +22,18 @@ Future<void> _loginPrompt(BuildContext context, String text) =>
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(text),
+        title: UiText(text),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
+            child: const UiText('取消'),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               context.push('/login');
             },
-            child: const Text('前往登入'),
+            child: const UiText('前往登入'),
           ),
         ],
       ),
@@ -49,14 +51,14 @@ class ProductEngagement extends ConsumerWidget {
         spacing: 8,
         children: [
           IconButton(
-            tooltip: '加入收藏',
+            tooltip: ui(context, '加入收藏'),
             onPressed: () => _loginPrompt(context, '登入後才能收藏'),
             icon: const Icon(Icons.favorite_border),
           ),
           TextButton.icon(
             onPressed: () => _loginPrompt(context, '登入後才能設定商品提醒'),
             icon: const Icon(Icons.notifications_none),
-            label: const Text('到貨／開賣提醒'),
+            label: const UiText('到貨／開賣提醒'),
           ),
         ],
       );
@@ -104,14 +106,22 @@ class ProductEngagement extends ConsumerWidget {
                         ? Icons.notifications_none
                         : Icons.notifications_active,
                   ),
-                  label: const Text('到貨／開賣提醒'),
+                  label: const UiText('到貨／開賣提醒'),
                 ),
               ],
             ),
             Text(
               kinds.isEmpty
-                  ? '尚未訂閱商品提醒'
-                  : '已訂閱：${kinds.map((k) => alertLabels[k] ?? k).join('、')}',
+                  ? ui(context, '尚未訂閱商品提醒')
+                  : ui(context, '已訂閱：{p0}', [
+                      kinds
+                          .map(
+                            (k) => alertLabels.containsKey(k)
+                                ? ui(context, alertLabels[k]!)
+                                : k,
+                          )
+                          .join('、'),
+                    ]),
             ),
           ],
         );
@@ -139,7 +149,7 @@ class _ActionIconState extends ConsumerState<_ActionIcon> {
   Widget build(BuildContext context) {
     final writes = ref.watch(writesProvider);
     return IconButton(
-      tooltip: widget.label,
+      tooltip: ui(context, widget.label),
       icon: Icon(widget.icon),
       onPressed: busy || writes.busy || writes.pending != null
           ? null
@@ -174,10 +184,10 @@ class _AlertSheetState extends ConsumerState<_AlertSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('到貨／開賣提醒', style: TextStyle(fontSize: 20)),
+          const UiText('到貨／開賣提醒', style: TextStyle(fontSize: 20)),
           for (final entry in alertLabels.entries)
             CheckboxListTile(
-              title: Text(entry.value),
+              title: UiText(entry.value),
               value: selected.contains(entry.key),
               onChanged: (value) => setState(() {
                 if (value == true) {
@@ -292,7 +302,7 @@ class _EngagementListState extends State<EngagementList> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
+        UiText(
           widget.title,
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
@@ -301,12 +311,16 @@ class _EngagementListState extends State<EngagementList> {
         for (final item in items) widget.item(item, reload),
         if (loading) const Center(child: CircularProgressIndicator()),
         if (error != null) ...[
-          Text(error is ShopError ? (error as ShopError).message : '無法讀取資料'),
-          TextButton(onPressed: load, child: const Text('重新讀取')),
+          Text(
+            error is ShopError
+                ? (error as ShopError).message
+                : ui(context, '無法讀取資料'),
+          ),
+          TextButton(onPressed: load, child: const UiText('重新讀取')),
         ],
-        if (!loading && error == null && items.isEmpty) Text(widget.empty),
+        if (!loading && error == null && items.isEmpty) UiText(widget.empty),
         if (!loading && error == null && items.length < total)
-          TextButton(onPressed: load, child: const Text('載入更多')),
+          TextButton(onPressed: load, child: const UiText('載入更多')),
       ],
     ),
   );
@@ -489,7 +503,7 @@ class NotificationPreferencesScreen extends ConsumerWidget {
                       }
                     },
             ),
-        ]),
+        ], translateTitle: true),
       ],
     ),
   );
@@ -511,7 +525,7 @@ class NotificationsEntry extends ConsumerWidget {
         label: Text('${data['unread']}'),
         child: const Icon(Icons.notifications_outlined),
       ),
-      label: Text('通知（${data['unread']} 則未讀）'),
+      label: Text(ui(context, '通知（{p0} 則未讀）', [data['unread']])),
     ),
   );
 }

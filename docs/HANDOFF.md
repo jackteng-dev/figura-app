@@ -1,5 +1,25 @@
 # Shop_app 交接
 
+## 2026-12-02：P10 App review #2／#3 修正（分支 `feat/v3-i18n`，未提交）
+
+- #2：逐一核對 `infoCard`／`ui()`／`UiText` 呼叫，`translateTitle` 預設改為 `false`，固定 UI 標題明確選用翻譯；收件人、商品／評價／客服等 API 標題、地址、伺服器錯誤與待核對摘要保留原文。插值結果使用 `Text`，未知規格／來源／提醒／配送代碼不進字典；`ui()` 缺少 placeholder 參數時回傳完整原始模板。
+- #3：設定還原失敗時清除 `_restoring`，保留原始錯誤與 stack；下次明確重試重新讀取語系及幣別，進行中及成功的 Future 仍共用快取。
+- `test/i18n_test.dart` 新增 6 項回歸測試：收件人「數量 {p0}」及命中字典的商品／評價標題原文、翻譯選用及缺參數 fallback、API 錯誤、未知代碼原文、任一設定讀取首次失敗後重試成功／成功快取，以及啟動畫面「重新連線」。`work/flutter/bin/dart format lib test`、`flutter analyze --no-pub` 通過；`flutter test --no-pub --timeout 60s` **262 通過、2 項既有 opt-in live 略過**；`git diff --check` 通過。
+- 開始時工作樹乾淨、HEAD `95d26c1`；已讀 review 及本機現有 `origin/main:docs/HANDOFF.md`，僅修改 figura-app。依本輪指示全程不連網、不 fetch、不 pub get、不 commit／push／開 PR；未新增相依，未操作資料庫或真機。
+
+## 2026-12-02：Commerce V3 Phase 10（P10 App）多語系與外幣參考價（分支 `feat/v3-i18n`，未提交）
+
+- 延續使用額度中斷前的工作樹，先檢查 status／diff／log，保留既有正確變更；HEAD `2271a1a` 已由作者加入直接相依 `intl: 0.20.3`。唯讀核對 figura-api `feat/v3-i18n` 工作樹的契約 §10、`COMMERCE_V3_I18N.md`、`I18nController` 及 `CatalogPayloads`。遵照本輪要求全程不連網、不 fetch、不 pub get、不 commit／push／開 PR；僅修改 figura-app，未操作資料庫，未改 API、帳密或 token 儲存方式。已讀本機現有 `origin/main:docs/HANDOFF.md`，遠端追蹤資訊未更新；本 repo 無 CD 受保護路徑。
+- **語系與設定**：`pubspec.yaml` 只新增 Flutter `generate: true`，未改相依或 lockfile。`l10n.yaml` 以 `lib/l10n/app_zh.arb` 為繁中 template，en／ja 具有相同鍵與 placeholder；`app_zh_Hant.arb` 宣告 script locale，由產生的 `AppLocalizationsZhHant` 繼承繁中 template。App 僅開放 zh-Hant／en／ja，delegates 包含 Material／Cupertino／Widgets；未知 UI 字串保留繁中。`ui.dart` 銜接既有共用標籤與 gen-l10n accessors，插值保留資料原文。會員根頁（訪客亦可）提供系統預設／繁體中文／English／日本語；沿用 `PrivateStore`／原生安全儲存保存 `display_language`，立即重建介面及讀取內容，重啟可還原。系統語言 ja→ja、en→en、其他→zh-Hant，系統語言變更也會更新。
+- **已翻譯 UI**：底部導覽與共用頁首、登入／註冊與驗證、會員選單入口、商品列表／搜尋／facet／排序、商品與預購詳情／規格／圖庫／3D／AR、商品頁評價與提醒操作、購物車、地址管理、結帳標籤／按鈕／配送／折抵／選券條件、共用載入／錯誤／空白狀態／操作按鈕。保留商品原文、主檔名稱、評價／商家回覆、訂單快照及 API notices，不因它們恰好等於 UI 字串而誤翻；原繁中配送名稱沿用 API。
+- **內容語系**：既有公開 catalog GET 自動加 `locale=en|ja`，zh-Hant 不加；保留重複 query filters。本人商品詳情與最近瀏覽 GET 同樣帶 locale，交易寫入不加語系。`ContentTranslation` 防禦解析缺失／錯誤型別的 contentLocale／translatedFields，依實際顯示且非空的欄位決定缺譯提示；商品列表／詳情、主檔 facet、推薦／最近瀏覽卡片、日曆事件均涵蓋。預購批次內容若未提供譯文 metadata 也會提示。en／ja 顯示各自語言的「此內容尚未提供…版本，以下為繁體中文」；政策頁加上本頁僅提供繁中的在地化提醒。沒有自動或 AI 內容翻譯。
+- **參考價**：公開 GET `mobile/catalog/exchange-rates` 不帶 Bearer，每個 App session 只讀一次，含空回應／失敗也不自動重試；失敗或無有效匯率即隱藏 selector／外幣顯示。選項只有 TWD 及 API 實際回傳且有效的 USD／JPY，`reference_currency` 沿用安全儲存；已保存但本次不可用的幣別退回 TWD 顯示。HTTP 對 twdPerUnit 保留 JSON decimal token 字串，拒絕已轉成 double 的投影。純函式 `referencePrice` 以 BigInt 十進位縮放與除法做 HALF_UP，USD 2 位／JPY 0 位，含千分位；只有顯示層使用。商品／預購列表、詳情、購物車與結帳金額旁保留 TWD 並可加參考價；API notice 保留原文，只以選用匯率的 effectiveAt 取代 `{生效時間}`。下單、購物車、折抵／報價及 pending 原 UUID/body 均仍使用原 TWD 契約，未新增外幣寫入欄位。
+- **日文字型**：唯讀解析 bundled `assets/fonts/NotoSansTC.ttf` cmap（format 4／12 等）；平假名 U+3041–U+3096、片假名 U+30A1–U+30FA 及 U+30FC 共 **177／177** 有 glyph。仍以 NotoSansTC 為主字型，補 Noto Sans JP／Hiragino Sans／Yu Gothic／Meiryo／sans-serif 平台 fallback，沒有下載字型或增加套件；實際平台字形仍須真機覆驗。
+- **測試與驗證**：新增 `test/i18n_test.dart` **14 項**：精確 HALF_UP 邊界／進位／負值／大整數、語系解析、ARB 鍵與 placeholder 一致、匯率 JSON 原精度及 session 單次 GET、locale query 與重複 filters／TWD body、設定切換與重啟保存、系統語言變更、缺譯／壞 metadata／空選填欄位、原文／3D notices 保留、空／失敗匯率隱藏、僅顯示可用幣別，以及 390px 英日語商品→詳情→購物車→結帳送出。`test/flutter_test_config.dart` 固定既有 fixtures 的平台預設為 zh-Hant；語系案例另行覆寫；既有 support／widget fixtures 隔離新公開匯率讀取。repo-local SDK：`flutter gen-l10n`、`dart format lib test` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **256 通過、2 項既有 opt-in live 略過**。
+- **建置**：`flutter build web --release --no-pub` 成功，含 Wasm dry run，產物在 ignored `build/web`；`git diff --check` 通過。這是 Web 編譯驗證，未執行瀏覽器或真機視覺驗收。
+- **檔案**：新增 `l10n.yaml`、`lib/l10n/` ARBs／產生的 delegates／UI adapter、`core/locale_settings.dart`／`reference_currency.dart`、`features/display_settings.dart`／`translation_notice.dart`、i18n tests／test config。接線與 UI 變更在 `app.dart`、`core/api.dart`／`providers.dart`、auth／catalog／catalog_search／catalog_specs／catalog_gallery／catalog_model／shopping／common，另有 discovery／engagement／reviews 與 finance／promotions／support 的入口／共用流程變更。
+- **仍保留中文／未完成**：訂單中心與詳情、付款／退款／退貨、會員權益與明細、發票設定／發票列表、優惠活動／優惠券中心的其餘畫面、通知列表／偏好、推播裝置與綁定帳號、出貨／倉庫／追蹤、客服單、政策清單與正文、政策 AI 助理、最近瀏覽／個人化設定、發售日曆控制與日期描述、我的評價／評價編輯，以及 pending 核對對話框中的各資源摘要，尚未完整英日化（共用按鈕／入口可能已翻譯）。角色／製造商／配件／款式、預購批次名稱與其他 API 未提供譯文的內容維持原文；訂單等交易快照按契約保持原文與 TWD。未連接真後端或匯率服務，未驗證實際人工譯文、原生安全儲存設定跨重啟、Android／iOS build／真機／AR／正式簽章或上架；Web build 只驗證測試 harness 的編譯，不代表正式 Web 登入。
+
 ## 2026-12-01：P8 App review #2／#3 修正（分支 `feat/v3-3d`，未提交）
 
 - 開始時工作樹乾淨，HEAD `82c4129` 已包含 P8 viewer；已檢查 status／log／diff，並唯讀查看本機現有 `origin/main:docs/HANDOFF.md`。遵照本輪限制未連網、未 fetch、未執行 pub get，也不 commit／push／開 PR；只修改 figura-app，pubspec.yaml／pubspec.lock 未變更。
