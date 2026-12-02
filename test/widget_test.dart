@@ -49,7 +49,10 @@ void main() {
     (tester) async {
       var calls = 0;
       final api = apiFor(
-        Adapter((_) async {
+        Adapter((r) async {
+          if (r.path == 'mobile/catalog/exchange-rates') {
+            return response(200, {'base': 'TWD', 'rates': []});
+          }
           calls++;
           return calls == 1
               ? response(503, null)

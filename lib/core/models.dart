@@ -1,4 +1,54 @@
 typedef Json = Map<String, dynamic>;
+
+/// Optional public projection. Ignore malformed/unknown fields independently so
+/// an older server or a partial model never prevents reading the product.
+class PublicModel {
+  final String id, url, sourceType, attribution, licenseName, licenseUrl;
+  final int? sizeBytes;
+  final bool aiGenerated, arEnabled;
+  final List<String> notices;
+
+  PublicModel._(Map<dynamic, dynamic> json)
+    : id = _text(json['id']),
+      url = _text(json['url']),
+      sourceType = _text(json['sourceType']),
+      attribution = _text(json['attribution']),
+      licenseName = _text(json['licenseName']),
+      licenseUrl = _text(json['licenseUrl']),
+      sizeBytes = json['sizeBytes'] is int && json['sizeBytes'] >= 0
+          ? json['sizeBytes'] as int
+          : null,
+      aiGenerated = json['aiGenerated'] == true,
+      arEnabled = json['arEnabled'] == true,
+      notices = List.unmodifiable(
+        json['notices'] is List
+            ? (json['notices'] as List).whereType<String>()
+            : <String>[],
+      );
+
+  static String _text(dynamic value) => value is String ? value : '';
+  static PublicModel? fromJson(dynamic value) =>
+      value is Map ? PublicModel._(value) : null;
+
+  /// Only display absolute HTTP(S) license URLs, never scripts, credentials or
+  /// relative/protocol-relative URLs. No HTML is rendered from metadata.
+  Uri? get safeLicenseUri {
+    final uri = Uri.tryParse(licenseUrl);
+    if (uri == null ||
+        !{'http', 'https'}.contains(uri.scheme) ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        RegExp(r'[\s\x00-\x1f\x7f]').hasMatch(licenseUrl)) {
+      return null;
+    }
+    return uri;
+  }
+
+  String get sizeLabel => sizeBytes == null
+      ? '大小待確認'
+      : '約 ${(sizeBytes! / (1024 * 1024)).toStringAsFixed(1)} MB';
+}
+
 Json object(dynamic v) => Map<String, dynamic>.from(v as Map);
 List<Json> objects(dynamic v) => (v as List).map(object).toList();
 String twd(num? value) => 'NT\$ ${value ?? 0}';

@@ -178,6 +178,9 @@ void main() {
   ) async {
     final adapter = Adapter((o) async {
       if (o.path.endsWith('auth/login')) return response(200, tokens('a', 'r'));
+      if (o.path.endsWith('/notifications/unread-count')) {
+        return response(200, {'unread': 0});
+      }
       if (o.path == 'mobile/customer/me') {
         return response(200, {
           'id': 'owner',

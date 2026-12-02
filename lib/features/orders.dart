@@ -6,6 +6,8 @@ import 'package:uuid/uuid.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'loyalty.dart';
+import 'promotions.dart';
 
 /// 統一訂單中心（後端 /order-center）：現貨與預購同一個列表，伺服器端篩選、排序與全域分頁。
 /// 詳情、付款、取消等操作沿用原本的現貨／預購詳情畫面。
@@ -168,6 +170,8 @@ class OrderScreen extends ConsumerWidget {
               ),
               moneyRow('商品小計', j['subtotalTwd']),
               moneyRow('運費', j['shippingTwd']),
+              if ((j['discountTwd'] as num? ?? 0) > 0)
+                moneyRow('優惠折抵', -(j['discountTwd'] as num)),
               moneyRow('訂單合計', order.total, emphasis: true),
               Text('建立 ${dateLabel(j['createdAt'])}'),
               if (order.pending) Text('付款期限 ${dateLabel(j['expiresAt'])}'),
@@ -176,6 +180,14 @@ class OrderScreen extends ConsumerWidget {
                   '${j['paymentMode'] == 'DEPOSIT' ? '訂金付款' : '付款'} ${dateLabel(j['paidAt'])}',
                 ),
             ]),
+            if ((j['discountTwd'] as num? ?? 0) > 0)
+              OrderDiscounts(
+                kind: preorder ? 'PREORDER' : 'STOCK',
+                id: id,
+                order: j,
+              ),
+            if ((j['discountTwd'] as num? ?? 0) > 0)
+              OrderTenders(kind: preorder ? 'PREORDER' : 'STOCK', id: id),
             // Phase 4：訂金制預購（訂金確保名額，到貨通知後付尾款）
             if (preorder && j['paymentMode'] == 'DEPOSIT')
               infoCard('訂金與尾款', [
@@ -199,7 +211,7 @@ class OrderScreen extends ConsumerWidget {
                   Text('尾款期限 ${dateLabel(j['balanceDueAt'])}'),
                 if (j['balancePaidAt'] != null)
                   Text('尾款付款 ${dateLabel(j['balancePaidAt'])}'),
-              ]),
+              ], translateTitle: true),
             infoCard(
               '商品快照',
               preorder
@@ -223,6 +235,7 @@ class OrderScreen extends ConsumerWidget {
                           ),
                         )
                         .toList(),
+              translateTitle: true,
             ),
             // Phase 5：出貨單（測試物流）
             if (j['shipment'] != null) shipmentCard(object(j['shipment']), id),
@@ -231,7 +244,7 @@ class OrderScreen extends ConsumerWidget {
               Text(
                 '${shipping['postalCode']} ${shipping['city']}${shipping['district']}${shipping['street']}',
               ),
-            ]),
+            ], translateTitle: true),
             infoCard('履約進度', [
               if (preorder) Text(statusLabel(j['arrivalStatus'])),
               Text(
@@ -251,16 +264,16 @@ class OrderScreen extends ConsumerWidget {
               if (fulfillment['deliveredAt'] != null)
                 Text('送達 ${dateLabel(fulfillment['deliveredAt'])}'),
               if (j['paymentReviewRequired'] == true) const Text('付款通知待人工核對'),
-            ]),
+            ], translateTitle: true),
             if (j['refund'] != null)
               infoCard('退款進度', [
                 Text('模擬全額退款 ${twd(j['refund']['amountTwd'])}'),
                 Text(dateLabel(j['refund']['refundedAt'])),
-              ]),
+              ], translateTitle: true),
             if (j['returnProgress'] != null)
               infoCard('退貨進度', [
                 Text(statusLabel(j['returnProgress']['status'])),
-              ]),
+              ], translateTitle: true),
             if (order.pending)
               WriteButton(
                 label: '取消訂單',
@@ -364,7 +377,7 @@ class OrderScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-            ]),
+            ], translateTitle: true),
           ],
         );
       },
@@ -404,5 +417,5 @@ Widget shipmentCard(Json s, String orderId) {
     if (others.isNotEmpty) Text('與另外 ${others.length} 張訂單一起寄送，全部可出貨後才寄出'),
     if (s['trackingNumber'] != null)
       Text('測試貨件號 ${s['trackingNumber']}（沒有實際寄送）'),
-  ]);
+  ], translateTitle: true);
 }

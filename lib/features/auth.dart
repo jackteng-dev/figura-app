@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,7 +10,10 @@ import '../core/api.dart';
 import '../core/identity.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'discovery.dart';
+import 'finance.dart';
 import 'engagement.dart';
+import 'display_settings.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -22,10 +27,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final identifier = TextEditingController(),
       phone = TextEditingController(),
       email = TextEditingController(),
-      password = TextEditingController();
+      password = TextEditingController(),
+      mfaCode = TextEditingController();
   bool registering = false, busy = false;
+
+  /// P11：帳號已啟用雙因素驗證時，密碼正確後回傳的一次性 challenge。
+  String? challenge;
   @override
   void dispose() {
+    mfaCode.dispose();
     identifier.dispose();
     phone.dispose();
     email.dispose();
@@ -54,14 +64,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       } else {
         loginId = normalizeLoginId(identifier.text)!;
       }
+      String? next;
       try {
-        await api.login(loginId, password.text);
+        next = await api.login(loginId, password.text);
       } on ShopError catch (e) {
         // 不透露帳號是否存在
         if (e.status == 401) throw ShopError('手機／Email 或密碼不正確', status: 401);
+        // 登入失敗次數過多：顯示伺服器說明（何時可以再試）
+        if (e.status == 429) {
+          throw ShopError(e.detail ?? '嘗試次數過多，請稍後再試', status: 429);
+        }
         rethrow;
       }
       password.clear();
+      if (next != null) {
+        if (mounted) setState(() => challenge = next);
+        return;
+      }
       await ref.read(writesProvider).restore();
       if (mounted) context.go('/products');
     } catch (e) {
@@ -72,81 +91,133 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<void> verify() async {
+    final code = normalizeMfaCode(mfaCode.text);
+    if (code == null) {
+      message(context, ShopError('請輸入驗證碼或備用碼'));
+      return;
+    }
+    setState(() => busy = true);
+    try {
+      await ref.read(apiProvider).loginMfa(challenge!, code);
+      mfaCode.clear();
+      await ref.read(writesProvider).restore();
+      if (mounted) context.go('/products');
+    } on ShopError catch (e) {
+      // 過期或已用過的 challenge：回到密碼步驟重新開始
+      if (e.status == 401 && mounted) {
+        setState(() => challenge = null);
+        message(context, ShopError('驗證碼不正確或已過期，請重新登入', status: 401));
+      } else if (mounted) {
+        message(
+          context,
+          e.status == 429 ? ShopError(e.detail ?? '嘗試次數過多，請稍後再試') : e,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(24),
-    children: [
-      const SizedBox(height: 24),
-      const Text(
-        '收藏，從這裡開始。',
-        style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-      ),
-      const SizedBox(height: 12),
-      Text(registering ? '建立 Figura 會員' : '登入後管理收藏與訂單'),
-      const SizedBox(height: 32),
-      Form(
-        key: form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => challenge != null
+      ? ListView(
+          padding: const EdgeInsets.all(24),
           children: [
-            if (!registering)
-              field(
-                identifier,
-                '手機或 Email',
-                keyboard: TextInputType.emailAddress,
-                validator: (v) => normalizeLoginId(v) == null
-                    ? '請輸入 09 開頭的手機號碼或有效的 Email'
-                    : null,
-              ),
-            if (registering) ...[
-              field(
-                phone,
-                '手機號碼',
-                keyboard: TextInputType.phone,
-                validator: (v) =>
-                    normalizePhone(v) == null ? '請輸入 09 開頭的 10 碼手機' : null,
-              ),
-              field(
-                email,
-                'Email',
-                keyboard: TextInputType.emailAddress,
-                validator: (v) =>
-                    normalizeEmail(v) == null ? 'Email 格式不正確' : null,
-              ),
-            ],
-            field(
-              password,
-              '密碼',
-              secret: true,
-              validator: (v) => v == null || v.isEmpty
-                  ? '請填寫密碼'
-                  : utf8.encode(v).length > 72
-                  ? '密碼不可超過 72 bytes'
-                  : registering && v.length < 12
-                  ? '密碼至少 12 字元'
-                  : null,
+            const SizedBox(height: 24),
+            const UiText(
+              '雙因素驗證',
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
             ),
+            const SizedBox(height: 12),
+            const UiText('此帳號已啟用雙因素驗證，請輸入驗證 App 的 6 位數驗證碼，或一組備用碼。'),
+            const SizedBox(height: 24),
+            field(mfaCode, '驗證碼', keyboard: TextInputType.visiblePassword),
             FilledButton(
-              onPressed: busy ? null : submit,
-              child: Text(
-                busy
-                    ? '處理中…'
-                    : registering
-                    ? '註冊並登入'
-                    : '登入',
-              ),
+              onPressed: busy ? null : verify,
+              child: UiText(busy ? '驗證中…' : '驗證並登入'),
             ),
             TextButton(
-              onPressed: busy
-                  ? null
-                  : () => setState(() => registering = !registering),
-              child: Text(registering ? '已有帳號，登入' : '建立新帳號'),
+              onPressed: busy ? null : () => setState(() => challenge = null),
+              child: const UiText('返回'),
             ),
           ],
-        ),
-      ),
-    ],
-  );
+        )
+      : ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const SizedBox(height: 24),
+            const UiText(
+              '收藏，從這裡開始。',
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            UiText(registering ? '建立 Figura 會員' : '登入後管理收藏與訂單'),
+            const SizedBox(height: 32),
+            Form(
+              key: form,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!registering)
+                    field(
+                      identifier,
+                      '手機或 Email',
+                      keyboard: TextInputType.emailAddress,
+                      validator: (v) => normalizeLoginId(v) == null
+                          ? '請輸入 09 開頭的手機號碼或有效的 Email'
+                          : null,
+                    ),
+                  if (registering) ...[
+                    field(
+                      phone,
+                      '手機號碼',
+                      keyboard: TextInputType.phone,
+                      validator: (v) => normalizePhone(v) == null
+                          ? '請輸入 09 開頭的 10 碼手機'
+                          : null,
+                    ),
+                    field(
+                      email,
+                      'Email',
+                      keyboard: TextInputType.emailAddress,
+                      validator: (v) =>
+                          normalizeEmail(v) == null ? 'Email 格式不正確' : null,
+                    ),
+                  ],
+                  field(
+                    password,
+                    '密碼',
+                    secret: true,
+                    validator: (v) => v == null || v.isEmpty
+                        ? '請填寫密碼'
+                        : utf8.encode(v).length > 72
+                        ? '密碼不可超過 72 bytes'
+                        : registering && v.length < 12
+                        ? '密碼至少 12 字元'
+                        : null,
+                  ),
+                  FilledButton(
+                    onPressed: busy ? null : submit,
+                    child: UiText(
+                      busy
+                          ? '處理中…'
+                          : registering
+                          ? '註冊並登入'
+                          : '登入',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: busy
+                        ? null
+                        : () => setState(() => registering = !registering),
+                    child: UiText(registering ? '已有帳號，登入' : '建立新帳號'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
 }
 
 class AccountScreen extends ConsumerWidget {
@@ -155,9 +226,19 @@ class AccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
     children: [
-      OutlinedButton(
-        onPressed: () => context.push('/account/site-pages'),
-        child: const Text('政策與說明'),
+      const DisplaySettings(),
+      Wrap(
+        spacing: 8,
+        children: [
+          OutlinedButton(
+            onPressed: () => context.push('/account/site-pages'),
+            child: const UiText('政策與說明'),
+          ),
+          OutlinedButton(
+            onPressed: () => context.push('/account/support-ai'),
+            child: const UiText('政策助理（實驗）'),
+          ),
+        ],
       ),
       if (!ref.watch(apiProvider).signedIn)
         const Expanded(child: LoginScreen())
@@ -174,34 +255,69 @@ class AccountScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           infoCard('會員資料', [
-            Text('Email：${mail ?? '未設定'}'),
+            Text(ui(context, 'Email：{p0}', [mail ?? ui(context, '未設定')])),
             if (mail != null)
               // Email 驗證信目前為測試環境模擬、不會真的寄出：只顯示狀態，不要求去收信
-              Text(data['emailVerified'] == true ? 'Email 已驗證' : 'Email 尚未驗證'),
-            Text('手機：${mobile ?? '未設定'}'),
-          ]),
-          const SizedBox(height: 20),
+              UiText(
+                data['emailVerified'] == true ? 'Email 已驗證' : 'Email 尚未驗證',
+              ),
+            Text(ui(context, '手機：{p0}', [mobile ?? ui(context, '未設定')])),
+          ], translateTitle: true),
+          // P13: grouped by task, same entries and labels as before.
+          const SizedBox(height: 16),
+          const AccountSectionTitle('訂單與購物'),
           OutlinedButton(
-            onPressed: () => context.push('/account/favorites'),
-            child: const Text('我的收藏'),
+            onPressed: () => context.push('/account/shipments'),
+            child: const UiText('我的出貨'),
           ),
           OutlinedButton(
+            onPressed: () => context.push('/addresses'),
+            child: const UiText('收件地址'),
+          ),
+          const SizedBox(height: 16),
+          const AccountSectionTitle('會員權益'),
+          OutlinedButton(
+            onPressed: () => context.push('/account/loyalty'),
+            child: const UiText('會員權益中心'),
+          ),
+          const InvoiceAccountLinks(),
+          const ReviewDiscoveryAccountLinks(),
+          OutlinedButton(
+            onPressed: () => context.push('/account/coupons'),
+            child: const UiText('優惠券中心'),
+          ),
+          OutlinedButton(
+            onPressed: () => context.push('/account/favorites'),
+            child: const UiText('我的收藏'),
+          ),
+          const SizedBox(height: 16),
+          const AccountSectionTitle('通知與服務'),
+          OutlinedButton(
             onPressed: () => context.push('/account/notification-preferences'),
-            child: const Text('通知設定'),
+            child: const UiText('通知設定'),
           ),
           const NotificationsEntry(),
           OutlinedButton(
+            onPressed: () => context.push('/account/push-devices'),
+            child: const UiText('推播裝置'),
+          ),
+          OutlinedButton(
             onPressed: () => context.push('/account/support-tickets'),
-            child: const Text('客服中心'),
+            child: const UiText('客服中心'),
+          ),
+          const SizedBox(height: 16),
+          const AccountSectionTitle('帳號與隱私'),
+          OutlinedButton(
+            onPressed: () => context.push('/account/identities'),
+            child: const UiText('已綁定帳號'),
           ),
           OutlinedButton(
-            onPressed: () => context.push('/account/shipments'),
-            child: const Text('我的出貨'),
+            onPressed: () => context.push('/account/security'),
+            child: const UiText('帳號安全'),
           ),
-          const SizedBox(height: 20),
           OutlinedButton(
-            onPressed: () => context.push('/addresses'),
-            child: const Text('收件地址'),
+            onPressed: () => context.push('/account/privacy'),
+            child: const UiText('隱私與個人資料'),
           ),
           const SizedBox(height: 20),
           OutlinedButton(
@@ -216,12 +332,33 @@ class AccountScreen extends ConsumerWidget {
                     await ref.read(writesProvider).restore();
                     if (context.mounted) context.go('/login');
                   },
-            child: const Text('登出此裝置'),
+            child: const UiText('登出此裝置'),
           ),
           const SizedBox(height: 24),
-          const Text('目前付款與配送為模擬流程，尚未接入正式服務。'),
+          const UiText('目前付款與配送為模擬流程，尚未接入正式服務。'),
         ],
       );
     },
+  );
+}
+
+/// P13: small section heading for the member page groups.
+class AccountSectionTitle extends StatelessWidget {
+  final String label;
+  const AccountSectionTitle(this.label, {super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    // Marked as a heading so screen-reader heading navigation can jump between groups.
+    child: Semantics(
+      header: true,
+      child: UiText(
+        label,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    ),
   );
 }

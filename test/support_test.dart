@@ -5,6 +5,7 @@ import 'package:figura/app.dart';
 import 'package:figura/core/api.dart';
 import 'package:figura/core/models.dart';
 import 'package:figura/core/providers.dart';
+import 'package:figura/core/reference_currency.dart';
 import 'package:figura/core/storage.dart';
 import 'package:figura/features/support.dart';
 import 'package:flutter/material.dart';
@@ -80,6 +81,10 @@ Future<Session> mount(
     overrides: [
       apiProvider.overrideWith((_) => api),
       writesProvider.overrideWith((_) => writes),
+      // These fixtures isolate business commands; P10 tests exercise real FX.
+      referenceRatesProvider.overrideWith(
+        (_) async => const ReferenceRates.empty(),
+      ),
     ],
   );
   final router = container.read(routerProvider);
@@ -96,9 +101,16 @@ Future<Session> mount(
 }
 
 Future<void> tap(WidgetTester tester, String text) async {
-  final finder = find.text(text).last;
-  await tester.ensureVisible(finder);
-  await tester.tap(finder);
+  final finder = find.text(text);
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      150,
+      scrollable: find.byType(Scrollable).last,
+    );
+  }
+  await tester.ensureVisible(finder.last);
+  await tester.tap(finder.last);
   await tester.pumpAndSettle();
 }
 
@@ -470,7 +482,7 @@ void main() {
           'phone': '0912345678',
         });
       }
-      if (r.path.contains('notifications?')) {
+      if (r.path.endsWith('/notifications/unread-count')) {
         return response(200, {'unread': 0});
       }
       return response(
@@ -482,6 +494,7 @@ void main() {
       );
     });
     await mount(tester, adapter, '/account');
+    await tester.scrollUntilVisible(find.text('客服中心'), 150);
     await tap(tester, '客服中心');
     for (final status in supportStatuses.values) {
       await tester.scrollUntilVisible(find.textContaining(status), 100);

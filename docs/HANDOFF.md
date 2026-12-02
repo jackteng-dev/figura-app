@@ -1,5 +1,145 @@
 # Shop_app 交接
 
+## 2026-12-02：V3 整合驗收（`feat/v3-integration`，基於 `feat/v3-ux`）
+
+- **App CI**：在整合分支手動觸發 Android sandbox APK（非 main 只驗證與保存 artifact，不發布）。第一次失敗：P8 的 `model_viewer_network_security.xml` 缺 `includeSubdomains`，release lint 擋下；已明確設 `false`（只允許精確 localhost／127.0.0.1 明文）。重跑 **Verify＋Build APK＋artifact 全部成功**。
+- **瀏覽器 harness**：以 debug web harness 接本機 API 跑既有 `smoke_browser.cjs`（390px）：登入、商品、加入購物車、結帳、現貨模擬付款通過；預購段落停在分頁切換（舊腳本選擇器過時），未完成。
+- App 沒有直接購買入口，本輪無 App 端計價變更。
+- **未完成**：Android／iOS 真機與模擬器（本機無 Android SDK）、AR、推播。
+
+## 2026-12-02：Phase 11 App 帳號安全與個資（`feat/v3-security`，基於 `feat/v3-i18n`）
+
+- **完成**：
+  - 登入：帳號啟用雙因素驗證時改顯示驗證碼／備用碼輸入（`ShopApi.login` 回傳 challenge、新增 `loginMfa`）；登入失敗鎖定 429 顯示伺服器說明。
+  - `/account/security`：MFA 啟用（顯示金鑰並可複製，App 內不產生 QR code、不加套件）、停用、重新產生備用碼（只在畫面記憶體，可複製）；登入中的裝置與撤銷；最近安全紀錄。
+  - `/account/privacy`：行銷同意、個資匯出（下載請至網站）、刪除申請與取消；API 404 時顯示「未開放」。
+  - 含密碼或驗證碼的請求不走可重送寫入佇列（不寫入 secure storage）；未知結果以同一 requestId 重試。
+  - 59 個新字串加入繁中／英文／日文 ARB。
+  - App 尚無第三方登入（P6 OIDC 未在 App 實作），所以只處理密碼登入的 MFA。
+- **實作者**：Claude（Codex 額度用完）。
+- **測試**：format、analyze 無問題；`flutter test` 265 通過、2 略過（新增 account_security_test 3 項；notification_center_test 因會員頁變長改為小步捲動）。
+- **未驗證**：未接真後端、未在 Android／iOS 真機與 authenticator App 驗證。
+
+## 2026-12-02：P10 App review #2／#3 修正（分支 `feat/v3-i18n`，未提交）
+
+- #2：逐一核對 `infoCard`／`ui()`／`UiText` 呼叫，`translateTitle` 預設改為 `false`，固定 UI 標題明確選用翻譯；收件人、商品／評價／客服等 API 標題、地址、伺服器錯誤與待核對摘要保留原文。插值結果使用 `Text`，未知規格／來源／提醒／配送代碼不進字典；`ui()` 缺少 placeholder 參數時回傳完整原始模板。
+- #3：設定還原失敗時清除 `_restoring`，保留原始錯誤與 stack；下次明確重試重新讀取語系及幣別，進行中及成功的 Future 仍共用快取。
+- `test/i18n_test.dart` 新增 6 項回歸測試：收件人「數量 {p0}」及命中字典的商品／評價標題原文、翻譯選用及缺參數 fallback、API 錯誤、未知代碼原文、任一設定讀取首次失敗後重試成功／成功快取，以及啟動畫面「重新連線」。`work/flutter/bin/dart format lib test`、`flutter analyze --no-pub` 通過；`flutter test --no-pub --timeout 60s` **262 通過、2 項既有 opt-in live 略過**；`git diff --check` 通過。
+- 開始時工作樹乾淨、HEAD `95d26c1`；已讀 review 及本機現有 `origin/main:docs/HANDOFF.md`，僅修改 figura-app。依本輪指示全程不連網、不 fetch、不 pub get、不 commit／push／開 PR；未新增相依，未操作資料庫或真機。
+
+## 2026-12-02：Commerce V3 Phase 10（P10 App）多語系與外幣參考價（分支 `feat/v3-i18n`，未提交）
+
+- 延續使用額度中斷前的工作樹，先檢查 status／diff／log，保留既有正確變更；HEAD `2271a1a` 已由作者加入直接相依 `intl: 0.20.3`。唯讀核對 figura-api `feat/v3-i18n` 工作樹的契約 §10、`COMMERCE_V3_I18N.md`、`I18nController` 及 `CatalogPayloads`。遵照本輪要求全程不連網、不 fetch、不 pub get、不 commit／push／開 PR；僅修改 figura-app，未操作資料庫，未改 API、帳密或 token 儲存方式。已讀本機現有 `origin/main:docs/HANDOFF.md`，遠端追蹤資訊未更新；本 repo 無 CD 受保護路徑。
+- **語系與設定**：`pubspec.yaml` 只新增 Flutter `generate: true`，未改相依或 lockfile。`l10n.yaml` 以 `lib/l10n/app_zh.arb` 為繁中 template，en／ja 具有相同鍵與 placeholder；`app_zh_Hant.arb` 宣告 script locale，由產生的 `AppLocalizationsZhHant` 繼承繁中 template。App 僅開放 zh-Hant／en／ja，delegates 包含 Material／Cupertino／Widgets；未知 UI 字串保留繁中。`ui.dart` 銜接既有共用標籤與 gen-l10n accessors，插值保留資料原文。會員根頁（訪客亦可）提供系統預設／繁體中文／English／日本語；沿用 `PrivateStore`／原生安全儲存保存 `display_language`，立即重建介面及讀取內容，重啟可還原。系統語言 ja→ja、en→en、其他→zh-Hant，系統語言變更也會更新。
+- **已翻譯 UI**：底部導覽與共用頁首、登入／註冊與驗證、會員選單入口、商品列表／搜尋／facet／排序、商品與預購詳情／規格／圖庫／3D／AR、商品頁評價與提醒操作、購物車、地址管理、結帳標籤／按鈕／配送／折抵／選券條件、共用載入／錯誤／空白狀態／操作按鈕。保留商品原文、主檔名稱、評價／商家回覆、訂單快照及 API notices，不因它們恰好等於 UI 字串而誤翻；原繁中配送名稱沿用 API。
+- **內容語系**：既有公開 catalog GET 自動加 `locale=en|ja`，zh-Hant 不加；保留重複 query filters。本人商品詳情與最近瀏覽 GET 同樣帶 locale，交易寫入不加語系。`ContentTranslation` 防禦解析缺失／錯誤型別的 contentLocale／translatedFields，依實際顯示且非空的欄位決定缺譯提示；商品列表／詳情、主檔 facet、推薦／最近瀏覽卡片、日曆事件均涵蓋。預購批次內容若未提供譯文 metadata 也會提示。en／ja 顯示各自語言的「此內容尚未提供…版本，以下為繁體中文」；政策頁加上本頁僅提供繁中的在地化提醒。沒有自動或 AI 內容翻譯。
+- **參考價**：公開 GET `mobile/catalog/exchange-rates` 不帶 Bearer，每個 App session 只讀一次，含空回應／失敗也不自動重試；失敗或無有效匯率即隱藏 selector／外幣顯示。選項只有 TWD 及 API 實際回傳且有效的 USD／JPY，`reference_currency` 沿用安全儲存；已保存但本次不可用的幣別退回 TWD 顯示。HTTP 對 twdPerUnit 保留 JSON decimal token 字串，拒絕已轉成 double 的投影。純函式 `referencePrice` 以 BigInt 十進位縮放與除法做 HALF_UP，USD 2 位／JPY 0 位，含千分位；只有顯示層使用。商品／預購列表、詳情、購物車與結帳金額旁保留 TWD 並可加參考價；API notice 保留原文，只以選用匯率的 effectiveAt 取代 `{生效時間}`。下單、購物車、折抵／報價及 pending 原 UUID/body 均仍使用原 TWD 契約，未新增外幣寫入欄位。
+- **日文字型**：唯讀解析 bundled `assets/fonts/NotoSansTC.ttf` cmap（format 4／12 等）；平假名 U+3041–U+3096、片假名 U+30A1–U+30FA 及 U+30FC 共 **177／177** 有 glyph。仍以 NotoSansTC 為主字型，補 Noto Sans JP／Hiragino Sans／Yu Gothic／Meiryo／sans-serif 平台 fallback，沒有下載字型或增加套件；實際平台字形仍須真機覆驗。
+- **測試與驗證**：新增 `test/i18n_test.dart` **14 項**：精確 HALF_UP 邊界／進位／負值／大整數、語系解析、ARB 鍵與 placeholder 一致、匯率 JSON 原精度及 session 單次 GET、locale query 與重複 filters／TWD body、設定切換與重啟保存、系統語言變更、缺譯／壞 metadata／空選填欄位、原文／3D notices 保留、空／失敗匯率隱藏、僅顯示可用幣別，以及 390px 英日語商品→詳情→購物車→結帳送出。`test/flutter_test_config.dart` 固定既有 fixtures 的平台預設為 zh-Hant；語系案例另行覆寫；既有 support／widget fixtures 隔離新公開匯率讀取。repo-local SDK：`flutter gen-l10n`、`dart format lib test` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **256 通過、2 項既有 opt-in live 略過**。
+- **建置**：`flutter build web --release --no-pub` 成功，含 Wasm dry run，產物在 ignored `build/web`；`git diff --check` 通過。這是 Web 編譯驗證，未執行瀏覽器或真機視覺驗收。
+- **檔案**：新增 `l10n.yaml`、`lib/l10n/` ARBs／產生的 delegates／UI adapter、`core/locale_settings.dart`／`reference_currency.dart`、`features/display_settings.dart`／`translation_notice.dart`、i18n tests／test config。接線與 UI 變更在 `app.dart`、`core/api.dart`／`providers.dart`、auth／catalog／catalog_search／catalog_specs／catalog_gallery／catalog_model／shopping／common，另有 discovery／engagement／reviews 與 finance／promotions／support 的入口／共用流程變更。
+- **仍保留中文／未完成**：訂單中心與詳情、付款／退款／退貨、會員權益與明細、發票設定／發票列表、優惠活動／優惠券中心的其餘畫面、通知列表／偏好、推播裝置與綁定帳號、出貨／倉庫／追蹤、客服單、政策清單與正文、政策 AI 助理、最近瀏覽／個人化設定、發售日曆控制與日期描述、我的評價／評價編輯，以及 pending 核對對話框中的各資源摘要，尚未完整英日化（共用按鈕／入口可能已翻譯）。角色／製造商／配件／款式、預購批次名稱與其他 API 未提供譯文的內容維持原文；訂單等交易快照按契約保持原文與 TWD。未連接真後端或匯率服務，未驗證實際人工譯文、原生安全儲存設定跨重啟、Android／iOS build／真機／AR／正式簽章或上架；Web build 只驗證測試 harness 的編譯，不代表正式 Web 登入。
+
+## 2026-12-01：P8 App review #2／#3 修正（分支 `feat/v3-3d`，未提交）
+
+- 開始時工作樹乾淨，HEAD `82c4129` 已包含 P8 viewer；已檢查 status／log／diff，並唯讀查看本機現有 `origin/main:docs/HANDOFF.md`。遵照本輪限制未連網、未 fetch、未執行 pub get，也不 commit／push／開 PR；只修改 figura-app，pubspec.yaml／pubspec.lock 未變更。
+- **Review #1 已由 API 修正**：依作者提供的結果，公開 GLB 端點現在回傳 `Access-Control-Allow-Origin: *`，不允許 credentials；App 無需為此修改。此輪未連線重新驗證 API，原生 loopback／Web origin 的實際模型與 AR 仍需裝置覆驗。
+- **Review #2 Web 初始化**：加入可用 fake 測試的 `ModelViewerBootstrap`；首次開啟 3D 才檢查 WebGL2、建立 module script，使用共用載入 Future 包住腳本 load 與 `customElements.whenDefined('model-viewer')` 的 JS Promise，整個初始化上限 10 秒。成功後才呼叫 viewer builder；腳本錯誤、definition 拒絕、逾時、WebGL2 不可用／檢查拋錯均走 `onError`，顯示「此裝置無法顯示 3D 模型」。失敗清除共用初始化結果並移除 script／script listeners，允許明確重試；成功結果供後續開啟共用。
+- **Review #2 原生與失敗 UI**：WebView 的 `load`／`progress` 經 JavascriptChannel 回報，Web 以限定 viewer ID 的 DOM capture listener 接收；保留既有 `error`。viewer 建立後若 20 秒沒有 load／progress 訊號就失敗；progress 重設這段無活動期限，load 取消計時，避免下載進度中被固定總時間誤判。失敗顯示「重試」，並保留 notices／授權／返回商品；重試重建 viewer，以 attempt 隔離舊 callback，離頁取消計時並移除 DOM listeners。注入 builder 保留，新增 `onLoad`／`onProgress`，初始化函式也可注入。
+- **Review #3 延遲載入**：移除 `web/index.html` 的 eager module script；程式以 `document.baseURI` 解析套件 asset 相對路徑，支援 Flutter `--base-href`。仍使用內附 viewer JS，沒有新增 CDN 或相依套件；Draco／KTX2 decoder 的既有限制見原 P8 交接。
+- 新增 `test/model_viewer_initialization_test.dart` **14 項** fake 測試：延遲且共用初始化、等待 definition 後才建 viewer、根目錄／子路徑 URL、script／definition／WebGL2 失敗、script／definition 10 秒逾時與成功重試、失敗不快取、原生 20 秒無訊號、progress 延展與停滯、load 取消計時、load 後 error、舊 attempt／離頁 callback 隔離。既有 product model tests 更新 fake 的載入訊號，均不建立真 WebView。
+- 驗證（repo-local SDK，Windows 使用 `.bat`）：`work/flutter/bin/dart format lib test` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **242 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功（含 Wasm dry run），產物 index 無 eager viewer script，bundle viewer asset 仍在；`git diff --check` 通過。未驗證瀏覽器真 GLB／互動、Android／iOS build 或真機 AR。
+
+## 2026-12-01：Commerce V3 Phase 8（P8 App）接入實際 3D／AR viewer（分支 `feat/v3-3d`，未提交）
+
+- 延續前輪未提交的 P8 工作。作者已在沙箱外成功加入固定版本 **`model_viewer_plus: 1.10.0`，Apache-2.0**（本機 pub cache 的 README／LICENSE／實作已核對；[版本](https://pub.dev/packages/model_viewer_plus/versions/1.10.0)、[授權](https://pub.dev/packages/model_viewer_plus/license)）。保留作者產生的 pubspec.yaml／pubspec.lock；本輪未執行 pub get／pub add、未連網。`webview_flutter 4.14.1` 與 `url_launcher` 為傳遞相依，App 沒有直接 import；授權網址維持可複製純文字。
+- 前輪已唯讀核對 figura-api `feat/v3-3d` 契約 §9、`ModelPayloads.PublicModel`、`ProductModelController`／`ProductModelService`。`ShopApi.modelUrl` 由可信 API base、編碼的 product/model ID 重建絕對 `mobile/catalog/products/{productId}/model/{id}`，不沿用回應來源、前綴或 query，不附 Bearer；詳情沿用公開 `catalog/products/{id}`。本輪未修改後端或操作資料庫。
+- `PublicModel.fromJson` 對缺失／null／錯誤型別／未知欄位獨立退回安全預設。商品圖片維持預設；有 model 才在圖庫下方提供「3D 檢視（約 X MB）」入口（1024² bytes、1 位小數）。只有點選、開啟全螢幕時才建立實際 `ModelViewer`／WebView 並載入 GLB；保留可注入 builder，另傳商品 title 作為 `alt`。設定 `cameraControls: true`、`autoRotate: false`、`disableZoom: true`、`touchAction: TouchAction.panY`，避免 viewer 滾輪縮放攔截頁面捲動；Windows／macOS／Linux 原生桌面平台顯示不支援提示。
+- `ar` 跟隨 `model.arEnabled`，模式順序為 `scene-viewer`、`webxr`、`quick-look`。只有啟用 AR 才插入 model-viewer 的中文 AR slot 按鈕「以 AR 檢視（實際尺寸）」並顯示同名 caption 與「AR 依裝置支援而定，尺寸僅供參考」。按鈕實際可用性由裝置／瀏覽器判定；目前只有 GLB，未提供獨立 USDZ，Quick Look 依 model-viewer 能力轉換。套件 README 特別提醒 iOS 16+ AR 可能不可用，不能視為已驗證相容。
+- 詳情與全螢幕保留 API notices 原文（含 AI notice）、來源／attribution／licenseName；licenseUrl 僅接受有 host、無帳密／空白／控制字元的絕對 HTTP(S)。API metadata 不插入 HTML／JS。原生以 `JavascriptChannel` 轉送 model-viewer `error`，Web 以限定 viewer ID 的 DOM capture listener 回報並於離頁移除（套件 Web 使用 innerHTML，不執行 relatedJs）；builder 同步失敗或錯誤 callback 都顯示「此裝置無法顯示 3D 模型」，保留 notices、授權與返回商品，離頁後 callback 安全略過。`debugLogging: false` 關閉套件生成 HTML 的除錯輸出。
+- **Android**：依兩套件 README 明定 `minSdk = 24`；主 manifest 已有 INTERNET 權限，新增 Android 11+ Scene Viewer VIEW／HTTPS `arvr.google.com` 的 `<queries>` intent。主 network security config 的 base 禁止 cleartext，只允許 localhost／127.0.0.1，供套件內建 loopback HTML／JS server 使用，未開全域 cleartext。debug 資源以同名 overlay 保留原有額外 `10.0.2.2` 開發例外，release 不包含該例外。
+- **iOS**：現有最低 iOS 15 足以滿足 WebView 13+；Info.plist 只新增 ATS `NSAllowsLocalNetworking` 供 loopback server，不開 `NSAllowsArbitraryLoads`／`NSAllowsArbitraryLoadsInWebContent`。依近期 Flutter 不加入過時的 `io.flutter.embedded_views_preview`；沒有新增相機權限或原生 ARKit 整合。正式遠端 API 仍要求 HTTPS。
+- **Web 與外部資源**：1.10.0 的 Web 實作移除模板中的 module script，README 要求宿主頁載入；本 App 的 web/index.html 使用套件內附 `./assets/packages/model_viewer_plus/assets/model-viewer.min.js` 及 viewport meta，沒有使用 unpkg／googleapis 的主 JS CDN。原生也從 bundle 提供該 JS。**仍非完整離線 viewer**：內附 JS 對 Draco／KTX2 壓縮模型可能按需讀取 `https://www.gstatic.com/draco/versioned/decoders/1.5.6/`、`https://www.gstatic.com/basis-universal/versioned/2021-04-15-ba1c3e4/`；本輪未搬移解碼器。公開 GLB 仍需可由裝置存取的 HTTPS 與適當 CORS（原生 WebView origin 是隨機 port 的 loopback，Web 是網站 origin）；Scene Viewer／Quick Look 另受外部服務與系統支援限制。
+- `test/product_model_test.dart` 11 項涵蓋投影解析、大小與 URL 重組、無 model 隱藏入口、圖庫位置、延遲建立與只建立一次、絕對 mobile src／title／AR 傳入 fake、原文 notices／授權、AR caption 開關、同步失敗與錯誤 callback／返回／離頁 callback、授權 URL 安全。所有 widget tests 均覆寫 builder 為 fake，不建立 WebView。
+- 驗證：`work/flutter/bin/dart format lib test` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **228 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功（含 Wasm dry run，產物包含與 cache 相同的本機 viewer JS）。Android XML／iOS plist 靜態解析及 `git diff --check` 通過。未驗證真 GLB／真後端、瀏覽器互動、Android／iOS build 或真機 AR，也未做正式簽章／商店上架。
+- HEAD `37020a6`、分支 `feat/v3-3d`，已讀本機現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff；依本輪無網路限制未 fetch，未更新遠端追蹤資料或移動分支。本 repo 無 CD 受保護路徑；依使用者指示不 commit／push／開 PR，只修改 figura-app。
+
+## 2026-12-01：P7 App review 修正（分支 `feat/v3-ai`，未提交）
+
+- 修正 review #1 P1：政策助理先 GET `auth/csrf`，確認回應 token 與 `XSRF-TOKEN` cookie 相符，只在 ShopApi 記憶體保存；POST `mobile/support/ai/ask` 附 `X-XSRF-TOKEN` 與該 cookie，會員另附目前 Bearer，訪客不帶 Bearer。僅明確 `403 CSRF_INVALID` 才清除驗證、重新取得並以原 question/body 重送一次；一般 403、401、429、5xx 或逾時不自動重送，也不更新 Bearer、不進 Writes 或持久化。
+- 修正 review #3 P2：semantic 判斷納入 `!disabled`；收到 DISABLED 立即改用一般 `_ProductResults`，重新讀取當前關鍵字與使用者原排序，恢復排序選單及分頁。移除語意元件內固定 NEWEST 的退回重讀路徑，當次未排序的語意退回商品由一般搜尋結果取代。
+- `test/ai_test.dart` 新增 7 項回歸測試，並更新既有 fixtures／預期：訪客及會員的 CSRF 配對、僅記憶體保存／不外帶其他 cookie、明確拒絕只重送一次且保留 body、逾時不重送、缺少或不匹配 cookie 不送問題、DISABLED 後排序／下拉重讀／第二頁。一般 403 亦納入既有錯誤測試。
+- 驗證：`dart format lib test test_support` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **217 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功；`git diff --check` 通過。未連真後端、未跑真機。未新增套件、未改 pubspec.yaml／pubspec.lock。
+- 開始時 HEAD `68a26b2`、分支正確且工作樹乾淨；已讀現有 `origin/main:docs/HANDOFF.md`、核對 status／log／diff。fetch 因 `.git/FETCH_HEAD` 寫入權限失敗，未更新分支；已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑。依使用者指示不 commit／push／開 PR，後端只讀未修改。
+
+## 2026-12-01：Commerce V3 Phase 7（P7 App）本機 AI（分支 `feat/v3-ai`，未提交）
+
+- 唯讀核對 figura-api `feat/v3-ai` 工作樹的契約 §8、`AiController` 與 `AiPublicService`；後端有尚未提交的 P7 實作，本輪未切換或修改後端。只修改 figura-app，未新增套件、未改 pubspec.yaml／pubspec.lock、未操作資料庫或員工 API。
+- 商品搜尋新增預設關閉的「智慧搜尋（實驗）」；有已送出關鍵字且無篩選時，公開 GET `mobile/catalog/semantic-search?q=&limit=20`，共用原商品 tiles／詳情導向。智慧搜尋依後端順序顯示至多 20 筆、不偽造分頁；一般搜尋與原排序／分頁保留，關閉開關即還原。套用篩選仍走 `catalog/products` 與既有 facets，畫面明示一般搜尋。
+- `mode=KEYWORD` 顯示「目前以關鍵字搜尋顯示結果」；`fallbackReason=DISABLED` 用非 auto-dispose provider 在本次 App session 隱藏開關（不持久化）。保留當次退回商品；後續送出搜尋走一般分頁，當頁下拉重讀也不再呼叫語意端點。延遲回應不取代已切換的搜尋畫面。
+- 客服中心與會員根頁（含訪客）提供「政策助理（實驗）」入口，新增公開 `/account/support-ai`。問題 trim 後依 Unicode code point 驗證 2–500 字，POST `mobile/support/ai/ask` 僅送 `{question}`，訪客／會員皆走不帶 Bearer 的公開請求。問答不經 Writes、不持久化、不自動重送、不查訂單；只保留目前畫面的單筆結果，離頁重建後清空。此端點接收逾時設為 40 秒，以容納後端預設 25 秒 chat 與 embedding；其他 API 保留原本逾時。
+- 回答、引用標題／revision／excerpt 與 API disclaimer 均以純文字顯示；點引用 slug 開既有公開 `SitePageScreen`，不使用回應中的網站 URL。`answered=false` 顯示「找不到相關政策內容」與前往客服中心（訪客先登入）的入口；429 顯示「請稍後再試」。等待回應時停用重複送出，離頁後忽略回應，不留下問題／答案歷史。
+- **以圖搜圖待作者決定**：App 尚無圖片挑選套件；依本輪限制不新增套件、不實作圖片搜尋。後續需作者決定 image picker 套件與原生權限／平台整合後另行實作。員工上架草稿與營運 AI 問答不引入 App。
+- 新增 `test/ai_test.dart` 15 項 widget／unit 測試，涵蓋各 KEYWORD 退回、DISABLED 跨頁 session、opt-in／關閉還原、篩選走一般搜尋、延遲回應隔離、訪客純文字回答與引用政策導向、未回答、429、2–500 字邊界、單筆 body、不保存／不重送、重複送出與離頁、客服入口及 ShopError status／uncertain。
+- 驗證（repo-local `work/flutter/bin`，Windows 使用 `.bat`）：`dart format lib test` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **210 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功（含 Wasm dry run）。`git diff --check` 通過。未驗證真後端／本機模型品質、Android／iOS 真機、正式簽章或商店上架。
+- 開始時工作樹乾淨、HEAD `459fe58`、已在 `feat/v3-ai`；已讀現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff。fetch 因沙箱禁止寫入 `.git/FETCH_HEAD` 失敗，無法核對最新遠端，未更新分支。本 repo 無 CD 受保護路徑；依使用者指示不 commit／push／開 PR。
+
+## 2026-12-01：Commerce V3 Phase 6 通知中心與綁定帳號（分支 `feat/v3-notify`，未提交）
+
+- 唯讀核對 figura-api 同名分支的契約 §7、NotificationCenter／Oidc controllers、DTO 與服務。只修改 figura-app，未操作資料庫；未新增套件，pubspec.yaml／pubspec.lock 未改。
+- 會員通知入口使用 `notifications/unread-count` 並顯示徽章；全部已讀改為 `notifications/read-all`，送 UUID requestId 與已載入通知最新的原始 createdAt 作為 before（保留微秒、空列表停用）。沿用 Writes 的安全 pending／owner 隔離；未知結果只由 PendingBanner 明確用原 UUID/body 核對重送，409 重新載入，ACK 後 GET 失敗只重讀。
+- 通知偏好改為五種類別 × INBOX／EMAIL／PUSH；ORDER／PREORDER INBOX 固定開啟，PROMOTION 缺省全部關閉。PUT 僅送 channels 與 expectedVersion；409 重讀、須手動再操作，不自動覆寫；未知結果只讀完整管道設定與版本供核對。
+- 新增登入保護的 `/account/push-devices` 與 `/account/identities`，會員頁提供入口。推播裝置只顯示遮罩末六碼、可移除，沒有註冊 token／FCM SDK；明示此 App build 尚未啟用推播，後端目前僅 mock。
+- 綁定帳號顯示 provider／linked_at；確認對話框輸入密碼，先 POST `auth/reauth` 才 DELETE `identities/{provider}`，409 顯示「至少保留一種登入方式」並重讀。密碼僅存在表單／請求，立即清除，不經 Writes 或持久儲存；再驗證期間顧客變更會阻止解除。裝置移除／解除綁定的未知結果保存安全 DELETE body，只重讀清單核對；ACK 後不重送。
+- **App OIDC 尚未實作**：目前無 package:crypto（PKCE S256）、url_launcher 或 deep-link handler，因此沒有第三方登入／綁定按鈕。後續需作者決定 crypto + url_launcher + app links 整合，以受控、含 package lock 的變更處理套件／原生回呼設定，再驗證 PKCE、state 與平台回呼；不可把目前的帳號清單／解除功能視為 OIDC 登入完成。
+- 新增 `test/notification_center_test.dart` 純邏輯與 widget 測試，並更新既有通知偏好／會員入口 fixtures。涵蓋 cutoff／原 UUID 重建核對、409、ACK 後 GET 失敗、管道鎖定／預設、機密遮罩、再驗證與確認／取消／失敗、顧客隔離、未知解除核對及訪客路由保護。
+- 驗證：`work/flutter/bin/dart format lib test` 通過；`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` **194 通過，2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功。未驗證真後端、真實推播／OIDC、Android／iOS 真機或商店上架。
+- 開始時工作樹乾淨、HEAD `615b0aa`、分支正確，已讀現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff；fetch 因沙箱禁止寫入 `.git/FETCH_HEAD` 失敗，無法核對最新遠端，未更新分支。依使用者指示不 commit／push／開 PR。
+
+## 2026-12-01：Commerce V3 Phase 5 顧客評價、推薦、瀏覽與日曆（分支 `feat/v3-reviews`，未提交）
+
+- 從上次中斷留下的未追蹤 `lib/features/reviews.dart` 繼續。唯讀使用 `git show feat/v3-reviews:...` 核對 figura-api 的 Review／Discovery／Catalog controllers、ReviewPayloads、Review／Calendar／Recommendation services、契約 §6 與 V40 權限；後端工作目錄目前為 `feat/v3-notify`，未切換或修改。只改 figura-app，未操作資料庫，未引入員工 API，pubspec.yaml／pubspec.lock 未改。
+- `reviews.dart`：商品評分摘要與各星數、20 筆一頁的公開評價、遮罩姓名、已購買、server demoLabel、商家回覆與最多三張公開圖片（以可信 API base URL 重組、不附 Bearer）。沒有評價只顯示「尚無評價」。公開列表沒有 enabled 欄位，無法分辨 gate 關閉與尚無公開評價，空列表採中性「評價功能尚未開放」；寫入 404 也顯示此狀態。
+- 登入後可投有幫助／撤回、檢舉、從商品進入撰寫／編輯／刪除本人評價；會員入口 `/account/reviews` 列本人狀態，編輯路由重新核對公開商品與本人評價。AI_CONCEPT 不提供評價表單，直接進入編輯路由也擋下；DELETED 墓碑不可重新建立。文字表單依 DTO 驗證 1–5 星、標題 60 字、內文 10–2000 字，編輯保留已有圖片。repo 沒有圖片挑選功能，本次不新增套件，圖片上傳列入 PROGRESS 待辦。
+- 評價寫入僅送 requestId／expectedVersion 與 DTO 允許欄位，沿用 `Writes` 安全 pending／owner 隔離；未知結果只由 PendingBanner 明確使用原 UUID/body 核對重送，不自動重送。409 重讀最新資料並保留手動操作；ACK 後讀取失敗僅重讀。
+- `discovery.dart`：商品詳情推薦帶 server reason，全部走公開 catalog。商品 GET 成功後才另啟動 Bearer personalization GET，enabled=true 且同一登入顧客、無 pending／busy 才 POST browsing/{id}；訪客、停用、顧客變更或失敗均靜默略過，不排程重試。會員 `/account/browsing` 顯示最近瀏覽、全部清除及個人化開關，關閉即由後端清除紀錄；PUT 僅送 `{enabled}`，未知結果只重讀設定／紀錄核對，不重送。
+- 現貨／預購目錄新增公開 `/calendar` 入口；依月讀公開 calendar，保留 monthOnly「日期未定」、台北截止時間與到貨「預估」。區間結束日依 API exclusive end 減一天，跨月區間歸入目前查看月份並保留完整日期。App 不提供 ICS 下載。
+- 新增 `test/reviews_test.dart`／`test/discovery_test.dart` 共 27 項測試，涵蓋投影解析、Unicode 遮罩、零評價、demo／商家隱私／圖片 URL、票／檢舉 DTO、AI、建立／編輯／刪除、404／409、未知結果重建原 body、ACK 後 GET 失敗、瀏覽時序／停用／失敗／登入隔離、個人化核對、推薦導向、日曆精度與入口。既有商品／圖庫／收藏測試補齊新增公開端點 fake 回應。
+- 驗證：repo-local `dart format lib test test_support`、`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` **171 通過，2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功。未驗證真後端、Android／iOS 真機、正式簽章或商店上架。
+- 已讀現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff；HEAD `177f9aa`，疊在 P9。fetch 因 `.git/FETCH_HEAD` 權限被拒，無法核對最新遠端，未更新分支。已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑；依使用者指示不 commit／push／開 PR。
+
+## 2026-11-30：Commerce V3 Phase 9 顧客發票（分支 `feat/v3-finance`，未提交）
+
+- 唯讀核對 figura-api `COMMERCE_V3_API_CONTRACT.md` §3.2、`FinancePayloads.Profile`、`FinanceController`、`InvoiceService` 與 `InvoiceRules`。只修改 figura-app；未新增相依、未操作資料庫、員工功能仍僅 Web。
+- `lib/features/finance.dart` 新增登入保護的 `/account/invoice-profile` 與 `/account/invoices`，會員主頁、會員權益中心提供兩個入口，購物車／直接預購結帳提供發票設定入口。只呼叫 Bearer `mobile/customer/invoice-profile` GET／PUT 與 `mobile/customer/invoices` GET。
+- 設定表單支援 PERSONAL／COMPANY／DONATION、NONE／MOBILE／CITIZEN／MEMBER。提示及檢查與 server 一致：手機條碼字元與長度、自然人憑證格式、本人會員載具、統編擴充檢查碼（可被 5 整除及第 7 碼為 7 特例）、公司抬頭必填／120 字、捐贈碼 3–7 位數字。切換類型清除不相容資料，公司／捐贈不混用載具。PUT 帶讀取版本 `expectedVersion`（新設定為 0），不帶 requestId 或 owner；409 重讀最新設定，須核對後手動儲存。
+- 設定寫入沿用 `Writes` 安全儲存與顧客隔離，不可重送。未知結果保留原 body 並鎖定輸入／新寫入；`PendingBanner` 只重讀本人發票設定，顯示完整設定與版本供核對後解除。ACK 後 GET 失敗只有重讀。發票列表顯示每張「模擬」徽章、「非政府核發電子發票」說明、號碼、現貨／預購訂單、開立／作廢時間、狀態、含稅金額、稅額、累計及逐筆模擬折讓；資料與金額均取自 API。
+- 新增 `test/finance_test.dart` 17 項 widget 測試，涵蓋驗證提示、統編檢查碼、型別切換、完整 PUT body／expectedVersion／Bearer、409 重讀與新版本手動送出、未知結果重建核對不重送、ACK 後 GET 失敗、列表／折讓／模擬標記／作廢／空白與失敗重讀、會員／權益／結帳入口與訪客保護。既有 `unified_cart_test.dart` 改為先捲動到建立訂單按鈕，以容納新增發票區塊。
+- 驗證：指定 `dart format lib test test_support` 通過；`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` **144 通過、2 項既有 opt-in live 略過**。Web release build 結果待核對。未驗證真後端、真機、原生正式簽章或商店上架。
+- 開始時工作樹乾淨、HEAD `34e46be`、分支正確；已讀本機與現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff。fetch 因沙箱禁止寫入 `.git/FETCH_HEAD` 失敗，無法核對最新遠端，未更新分支。已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑。依使用者指示不 commit／push／開 PR。
+
+## 2026-11-30：Commerce V3 Phase 2 顧客會員權益（分支 `feat/v3-loyalty`，未提交）
+
+- 依 figura-api `docs/commerce-v3/COMMERCE_V3_API_CONTRACT.md` §2、`LoyaltyService` Summary／TierView／Entry／Tender、`LoyaltyController` 與 `CheckoutPayloads` 實作。僅修改 figura-app、繁體中文 UI、未新增相依套件；員工功能留在 Web，未操作資料庫。
+- 購物車結帳新增點數／購物金輸入、餘額、全部使用與更新報價。GET query 帶 `pointsToUse`／`creditToUse`；輸入變更後先更新報價才能下單。POST 使用報價的 `pointsTwd`／`creditTwd`，不使用輸入的未裁減數值。各子單與金額確認顯示點數／購物金折抵；訂金制僅折尾款。未知結果維持原 requestId／body，重建後鎖定輸入、顯示原操作折抵；409 只重讀報價，不自動下單。
+- 會員頁新增登入保護的 `/account/loyalty`「會員權益中心」：等級、近 365 天消費、下一級差額與進度、效期／回饋／權益；點數、30 天內到期提醒與最近到期日、購物金。帳戶明細依 POINTS／CREDIT 分頁查詢，每頁 20 筆，API 回傳純陣列，滿頁才提供下一頁；切換帳戶重設頁碼，顯示異動類型、餘額、剩餘點數、到期日及備註。
+- 生日只能設定一次，依 `birthdayEditable` 與既有生日停用輸入／按鈕；推薦碼可產生／顯示／複製，依 `referralAvailable` 開放填碼並正規化。這些 API 沒有 requestId，沿用 `Writes.run` 的不可重送 pending 與原生安全儲存／owner 隔離；未知結果只由 PendingBanner 重讀 loyalty 核對後解除，絕不自動重送。ACK 後讀取失敗只重讀。功能關閉時顯示說明並停用推薦碼產生／套用。
+- 有折抵的現貨／預購訂單另讀本人 `order-tenders/{STOCK|PREORDER}/{id}`，顯示點數／購物金及歸還狀態；明細失敗獨立重讀，不影響訂單金額與其他內容。
+- 新增 `test/loyalty_test.dart` 13 項 widget 測試：報價 query 與裁減後下單、原 requestId／body 重建核對、全部使用／輸入驗證／409、會員入口／等級／餘額／到期／明細分頁、生日一次性及未知結果、推薦碼產生複製／套用／驗證／衝突／未知結果／ACK 後 GET 失敗、功能關閉與訪客保護、現貨／預購折抵明細失敗重讀。既有促銷 fixture 補上 order-tenders 空陣列。
+- 驗證（repo 內 `work/flutter`）：`dart format lib test test_support` 通過；`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` 127 通過、2 項既有 opt-in live 略過；`flutter build web --release --no-pub` 成功。未驗證真後端、真機、原生正式簽章或商店上架。
+- 開始時工作樹乾淨、HEAD `949b856`、分支正確；已讀本機與現有 `origin/main:docs/HANDOFF.md` 並核對 status／log／diff。fetch 因沙箱禁止寫入 `.git/FETCH_HEAD` 失敗，無法確認最新遠端，未更新分支。已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑。依使用者指示不 commit／push／開 PR。
+
+## 2026-11-30：Commerce V3 Phase 1 顧客優惠（分支 `feat/v3-promotions`，未提交）
+
+- 依 figura-api `docs/commerce-v3/COMMERCE_V3_API_CONTRACT.md` §1、`PromotionPayloads`／`CheckoutPayloads` 與 `OrderDiscount` 回應實作，僅修改 figura-app。全部 UI 為繁體中文；未新增 pub 相依，未實作員工功能，未操作資料庫。
+- 購物車結帳支援各最多 3 個優惠碼與會員券。優惠碼驗證格式、去除前後空白並轉大寫、防重複；會員券選擇器每次從 Bearer `mobile/customer/coupons` 重讀，只提供 `usable` 券。增刪選擇使用重複的 `couponCodes`／`couponIds` query 重新報價，下單帶相同陣列。已套用活動、商品／運費折抵、未套用原因、各子單折抵、合計與訂金／尾款金額均取自伺服器；不在 App 試算優惠。下單 409 只重讀含原選擇的報價，不自動重送。
+- 會員頁新增 `/account/coupons` 優惠券中心：可使用／已使用／已過期／領券中心。保留中與撤銷券另顯示明確狀態；領券後更新會員券與活動資料。領券 POST 使用 UUID `requestId`、`Writes.run(replayable: true)` 與既有原生安全儲存／owner 隔離。結果未知由 `PendingBanner` 明確以原 body 核對；核對 409 顯示後端原因並重讀。ACK 後 GET 失敗只重讀。
+- 現貨／預購目錄新增公開「優惠活動」入口，`/promotions` 使用不帶 Bearer 的 `catalog/promotions`。會員優惠券路由仍需登入。直接預購詳情與結帳顯示「優惠僅適用於購物車結帳」；目前 App 沒有獨立現貨直接購買畫面，後續直接下單優惠支援列入 `docs/PROGRESS.md`。
+- 現貨／預購訂單詳情在 `discountTwd > 0` 時顯示優惠折抵，另讀本人 `order-discounts/{STOCK|PREORDER}/{id}` 顯示活動、碼、商品／運費分攤及回沖狀態。商品名稱／款式對照訂單快照；明細讀取失敗保留訂單金額並可獨立重讀。
+- 新增 `test/promotions_test.dart` **16 項 widget 測試**：優惠碼／券重複 query 與下單 body、伺服器金額與各組折扣、格式／重複／數量限制、拒絕原因、選券取消、領券與結帳未知結果重建後原 UUID/body 核對、初次與核對 409、ACK 後讀取失敗、券狀態分頁、會員／公開入口及 Bearer 隔離、現貨／預購分攤與明細重讀、直接預購提示。
+- 驗證（repo 內 `work/flutter`）：`dart format lib test test_support` 通過；`flutter analyze --no-pub` **No issues found**；`flutter test --no-pub --timeout 60s` **114 通過、2 項既有 opt-in live 略過**。`flutter build web --release --no-pub` 成功。未執行真後端、真機、正式簽章或商店上架驗證。
+- 開始時工作樹乾淨、HEAD `8029a7d`、分支正確；已讀本機與本機遠端追蹤版 `origin/main:docs/HANDOFF.md` 並核對 status/log/diff。`git fetch origin` 因 `.git/FETCH_HEAD` 寫入被拒失敗，因此無法確認遠端最新狀態，未更新分支。已核對 `git diff --stat origin/main`，本 repo 無 CD 受保護路徑。依使用者指示不 commit／push／開 PR，由 reviewer 提交。
+
 ## 2026-11-30：商品詳情圖庫與文字對齊（分支 `feat/product-gallery`，PR 未合併）
 
 - 實作由本機 Codex 完成（workspace-write），Claude 審查 diff、修正 Codex 唯讀複核的問題並代為 commit／push／開 PR。

@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,64 +8,102 @@ import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
 import 'catalog_gallery.dart';
+import 'catalog_model.dart';
 import 'catalog_search.dart';
 import 'catalog_specs.dart';
+import 'discovery.dart';
 import 'engagement.dart';
+import 'promotions.dart';
+import 'reviews.dart';
+import 'display_settings.dart';
+import 'translation_notice.dart';
 
 class CatalogScreen extends ConsumerWidget {
   final bool preorder;
   const CatalogScreen({super.key, this.preorder = false});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => preorder
-      ? PagedView(
-          load: (page) async => object(
-            await ref
-                .read(apiProvider)
-                .publicGet(
-                  '${preorder ? 'preorders' : 'products'}?page=$page&pageSize=12',
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    children: [
+      ListTile(
+        leading: const Icon(Icons.local_offer_outlined),
+        title: const UiText('優惠活動'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/promotions'),
+      ),
+      ListTile(
+        leading: const Icon(Icons.calendar_month),
+        title: const UiText('發售日曆'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/calendar'),
+      ),
+      Expanded(
+        child: preorder
+            ? PagedView(
+                load: (page) async => object(
+                  await ref
+                      .read(apiProvider)
+                      .publicGet(
+                        '${preorder ? 'preorders' : 'products'}?page=$page&pageSize=12',
+                      ),
                 ),
-          ),
-          empty: preorder ? '目前沒有開放的預購批次' : '目前沒有上架商品',
-          item: (j) => Card(
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => context.push(
-                '/${preorder ? 'batches' : 'products'}/${j['id']}',
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Row(
-                  children: [
-                    if (!preorder) ProductImage(product: j, size: 96),
-                    if (!preorder) const SizedBox(width: 18),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                empty: preorder ? '目前沒有開放的預購批次' : '目前沒有上架商品',
+                item: (j) => Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => context.push(
+                      '/${preorder ? 'batches' : 'products'}/${j['id']}',
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
                         children: [
-                          Text(
-                            '${preorder ? j['productTitle'] : j['title']}',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                          if (!preorder) ProductImage(product: j, size: 96),
+                          if (!preorder) const SizedBox(width: 18),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${preorder ? j['productTitle'] : j['title']}',
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text('${preorder ? j['name'] : j['brand']}'),
+                                TranslationNotice(
+                                  data: j,
+                                  fields: const ['productTitle', 'name'],
+                                ),
+                                const SizedBox(height: 8),
+                                UiText(
+                                  preorder ? twd(j['priceTwd']) : '查看款式與價格',
+                                ),
+                                if (preorder) ...[
+                                  ReferenceAmount(j['priceTwd'] as num?),
+                                  const ReferenceNotice(),
+                                ],
+                                if (preorder)
+                                  Text(
+                                    ui(context, '截單 {p0}', [
+                                      dateLabel(j['deadlineAt']),
+                                    ]),
+                                  ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text('${preorder ? j['name'] : j['brand']}'),
-                          const SizedBox(height: 8),
-                          Text(preorder ? twd(j['priceTwd']) : '查看款式與價格'),
-                          if (preorder)
-                            Text('截單 ${dateLabel(j['deadlineAt'])}'),
+                          const Icon(Icons.chevron_right),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ),
-        )
-      : const ProductSearch();
+              )
+            : const ProductSearch(),
+      ),
+    ],
+  );
 }
 
 class ProductImage extends ConsumerWidget {
@@ -87,6 +127,10 @@ class ProductImage extends ConsumerWidget {
               url,
               width: size,
               height: size,
+              // P12: decode at display size (source images can be 4096px), which keeps long lists light.
+              cacheWidth: size.isFinite && size > 0
+                  ? (size * MediaQuery.devicePixelRatioOf(context)).round()
+                  : null,
               fit: BoxFit.contain,
               semanticLabel: '${product['title']}',
               errorBuilder: (_, _, _) => placeholder,
@@ -95,19 +139,51 @@ class ProductImage extends ConsumerWidget {
   }
 }
 
-class ProductScreen extends ConsumerWidget {
+class ProductScreen extends ConsumerStatefulWidget {
   final String id;
   const ProductScreen({super.key, required this.id});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => RequestView(
-    load: () => ref.read(apiProvider).publicGet('products/$id'),
+  ConsumerState<ProductScreen> createState() => _ProductScreenState();
+}
+
+class _ProductScreenState extends ConsumerState<ProductScreen> {
+  // Browsing is recorded once per visit (first signed-in load), not on reloads.
+  String? recordedFor;
+  String get id => widget.id;
+  @override
+  Widget build(BuildContext context) => RequestView(
+    key: ValueKey(id),
+    load: () {
+      final api = ref.read(apiProvider);
+      final record = recordedFor != id && api.signedIn;
+      if (record) recordedFor = id;
+      return loadProductDetail(
+        api,
+        ref.read(writesProvider),
+        id,
+        record: record,
+      );
+    },
     render: (data, reload) {
       final j = object(data);
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
           ProductGallery(key: ValueKey(j['id']), product: j),
+          if (PublicModel.fromJson(j['model']) case final model?)
+            ProductModelSection(productId: id, title: j['title'], model: model),
           const SizedBox(height: 24),
+          TranslationNotice(
+            data: j,
+            fields: const [
+              'title',
+              'brand',
+              'category',
+              'work',
+              'description',
+              'specNote',
+            ],
+          ),
           Text(
             j['title'],
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
@@ -119,11 +195,12 @@ class ProductScreen extends ConsumerWidget {
           ProductEngagement(id: id),
           const SizedBox(height: 16),
           Text(j['description'] ?? ''),
+          const ReferenceNotice(),
           const SizedBox(height: 24),
           ...objects(j['skus']).map(
             (sku) => infoCard(sku['label'], [
-              moneyRow('價格', sku['priceTwd']),
-              Text(sku['available'] == true ? '可購買' : '暫時售完'),
+              moneyRow('價格', sku['priceTwd'], reference: true),
+              UiText(sku['available'] == true ? '可購買' : '暫時售完'),
               const SizedBox(height: 12),
               ref.watch(apiProvider).signedIn
                   ? WriteButton(
@@ -151,11 +228,17 @@ class ProductScreen extends ConsumerWidget {
                     )
                   : FilledButton(
                       onPressed: () => context.go('/login'),
-                      child: const Text('登入後購買'),
+                      child: const UiText('登入後購買'),
                     ),
-            ]),
+            ], translateTitle: false),
           ),
           ProductSpecs(product: j),
+          ProductReviews(
+            key: ValueKey('reviews/$id'),
+            product: j,
+            onChanged: reload,
+          ),
+          ProductRecommendations(productId: id),
         ],
       );
     },
@@ -174,20 +257,31 @@ class BatchScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(20),
         children: [
           infoCard(j['name'], [
+            TranslationNotice(
+              data: j,
+              fields: const ['name', 'productTitle', 'description'],
+            ),
             Text(j['productTitle'], style: const TextStyle(fontSize: 24)),
             Text(j['skuLabel']),
             const SizedBox(height: 16),
             Text(j['description'] ?? ''),
-            moneyRow('單價', j['priceTwd'], emphasis: true),
-            Text('剩餘預購名額 ${j['availableQuota']}'),
-            Text(
+            moneyRow('單價', j['priceTwd'], emphasis: true, reference: true),
+            const ReferenceNotice(),
+            Text(ui(context, '剩餘預購名額 {p0}', [j['availableQuota']])),
+            UiText(
               j['paymentMode'] == 'DEPOSIT'
-                  ? '付款方式：訂金 ${twd(j['depositTwd'])}／件，到貨通知後 ${j['balanceDays']} 天內付尾款'
+                  ? ui(context, '付款方式：訂金 {p0}／件，到貨通知後 {p1} 天內付尾款', [
+                      twd(j['depositTwd']),
+                      j['balanceDays'],
+                    ])
                   : '付款方式：下單付清全額',
             ),
-            Text('截單 ${dateLabel(j['deadlineAt'])}'),
+            Text(ui(context, '截單 {p0}', [dateLabel(j['deadlineAt'])])),
             Text(
-              '預估到貨 ${dateLabel(j['arrivalFrom'])} ～ ${dateLabel(j['arrivalTo'])}',
+              ui(context, '預估到貨 {p0} ～ {p1}', [
+                dateLabel(j['arrivalFrom']),
+                dateLabel(j['arrivalTo']),
+              ]),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -226,12 +320,13 @@ class BatchScreen extends ConsumerWidget {
                               : '/login',
                         )
                       : null,
-                  child: const Text('直接預購下單'),
+                  child: const UiText('直接預購下單'),
                 ),
               ],
             ),
-          ]),
-          const Text('預購名額獨立於現貨庫存。到貨日期為預估時間。'),
+          ], translateTitle: false),
+          const UiText(cartCouponNotice),
+          const UiText('預購名額獨立於現貨庫存。到貨日期為預估時間。'),
         ],
       );
     },

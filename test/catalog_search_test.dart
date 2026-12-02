@@ -73,7 +73,15 @@ Future<void> mount(WidgetTester tester, Adapter adapter, Widget screen) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  final api = apiFor(adapter, MemoryStore());
+  final api = apiFor(
+    Adapter((r) async {
+      if (r.path.contains('/reviews?') || r.path.endsWith('/recommendations')) {
+        return response(200, []);
+      }
+      return adapter.fetch(r, null, null);
+    }),
+    MemoryStore(),
+  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [apiProvider.overrideWith((_) => api)],

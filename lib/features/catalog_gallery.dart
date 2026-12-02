@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -70,7 +72,7 @@ class _ProductGalleryState extends ConsumerState<ProductGallery> {
         children: [
           if (images.isEmpty) ...[
             Center(child: ProductImage(product: widget.product)),
-            if (snapshot.hasError) const Text('更多商品圖片暫時無法載入，目前仍可查看主圖。'),
+            if (snapshot.hasError) const UiText('更多商品圖片暫時無法載入，目前仍可查看主圖。'),
           ] else
             _GalleryViewer(
               key: ValueKey(widget.product['id']),
@@ -83,7 +85,7 @@ class _ProductGalleryState extends ConsumerState<ProductGallery> {
           if (ai)
             const Padding(
               padding: EdgeInsets.only(top: 12),
-              child: Text(_aiNotice),
+              child: UiText(_aiNotice),
             ),
         ],
       );
@@ -176,7 +178,9 @@ class _GalleryViewerState extends State<_GalleryViewer> {
               )
             : Semantics(
                 button: true,
-                label: '放大檢視${_purpose(widget.images[index])}',
+                label: ui(context, '放大檢視{p0}', [
+                  _purpose(widget.images[index]),
+                ]),
                 child: InkWell(onTap: _enlarge, child: image),
               );
       },
@@ -184,8 +188,8 @@ class _GalleryViewerState extends State<_GalleryViewer> {
     final caption = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
-        '${_purpose(widget.images[_index])}'
-        '${widget.images.length > 1 ? '　第 ${_index + 1}／${widget.images.length} 張' : ''}',
+        '${ui(context, _purpose(widget.images[_index]))}'
+        '${widget.images.length > 1 ? '　${ui(context, '第 {p0}／{p1} 張', [_index + 1, widget.images.length])}' : ''}',
       ),
     );
     if (widget.fullscreen) {
@@ -193,12 +197,12 @@ class _GalleryViewerState extends State<_GalleryViewer> {
         child: Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: false,
-            title: const Text('商品圖片'),
+            title: const UiText('商品圖片'),
             actions: [
               TextButton.icon(
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close),
-                label: const Text('關閉'),
+                label: const UiText('關閉'),
               ),
             ],
           ),
@@ -232,7 +236,10 @@ class _GalleryViewerState extends State<_GalleryViewer> {
               itemCount: widget.images.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) => Semantics(
-                label: '${_purpose(widget.images[index])}，第 ${index + 1} 張',
+                label: ui(context, '{p0}，第 {p1} 張', [
+                  _purpose(widget.images[index]),
+                  index + 1,
+                ]),
                 button: true,
                 selected: index == _index,
                 excludeSemantics: true,

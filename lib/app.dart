@@ -1,16 +1,27 @@
+import 'l10n/ui.dart';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/api.dart';
 import 'core/models.dart';
 import 'core/providers.dart';
+import 'core/locale_settings.dart';
+import 'core/reference_currency.dart';
+import 'l10n/app_localizations.dart';
+import 'features/account_security.dart';
 import 'features/auth.dart';
 import 'features/catalog.dart';
 import 'features/common.dart';
+import 'features/connected_accounts.dart';
+import 'features/discovery.dart';
 import 'features/engagement.dart';
+import 'features/finance.dart';
+import 'features/loyalty.dart';
 import 'features/orders.dart';
+import 'features/promotions.dart';
+import 'features/reviews.dart';
 import 'features/shipments.dart';
 import 'features/shopping.dart';
 import 'features/support.dart';
@@ -25,6 +36,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       final public =
           path == '/login' ||
           path == '/account' ||
+          path == '/account/support-ai' ||
+          path == '/promotions' ||
+          path == '/calendar' ||
           path == '/account/site-pages' ||
           path.startsWith('/account/site-pages/') ||
           path.startsWith('/products') ||
@@ -58,6 +72,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+          GoRoute(
+            path: '/calendar',
+            builder: (_, _) => const ReleaseCalendarScreen(),
+          ),
+          GoRoute(
+            path: '/promotions',
+            builder: (_, _) => const PromotionsScreen(),
+          ),
           GoRoute(path: '/cart', builder: (_, _) => const CartScreen()),
           GoRoute(
             path: '/addresses',
@@ -67,6 +89,41 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/account',
             builder: (_, _) => const AccountScreen(),
             routes: [
+              GoRoute(
+                path: 'support-ai',
+                builder: (_, _) => const PolicyAssistantScreen(),
+              ),
+              GoRoute(
+                path: 'invoice-profile',
+                builder: (_, _) => const InvoiceProfileScreen(),
+              ),
+              GoRoute(
+                path: 'reviews',
+                builder: (_, _) => const MyReviewsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'products/:id',
+                    builder: (_, s) =>
+                        ReviewEditorScreen(productId: s.pathParameters['id']!),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'browsing',
+                builder: (_, _) => const BrowsingScreen(),
+              ),
+              GoRoute(
+                path: 'invoices',
+                builder: (_, _) => const InvoicesScreen(),
+              ),
+              GoRoute(
+                path: 'loyalty',
+                builder: (_, _) => const MemberCenterScreen(),
+              ),
+              GoRoute(
+                path: 'coupons',
+                builder: (_, _) => const CouponCenterScreen(),
+              ),
               GoRoute(
                 path: 'site-pages',
                 builder: (_, _) => const SitePagesScreen(),
@@ -116,6 +173,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'notifications',
                 builder: (_, _) => const NotificationsScreen(),
               ),
+              GoRoute(
+                path: 'push-devices',
+                builder: (_, _) => const PushDevicesScreen(),
+              ),
+              GoRoute(
+                path: 'security',
+                builder: (_, _) => const AccountSecurityScreen(),
+              ),
+              GoRoute(
+                path: 'privacy',
+                builder: (_, _) => const AccountPrivacyScreen(),
+              ),
+              GoRoute(
+                path: 'identities',
+                builder: (_, _) => const LinkedAccountsScreen(),
+              ),
             ],
           ),
           GoRoute(
@@ -146,14 +219,52 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-class ShopApp extends ConsumerWidget {
+class ShopApp extends ConsumerStatefulWidget {
   const ShopApp({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShopApp> createState() => _ShopAppState();
+}
+
+class _ShopAppState extends ConsumerState<ShopApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
     final startup = ref.watch(startupProvider);
+    final settings = ref.watch(localeSettingsProvider);
+    final locale = resolveAppLocale(
+      settings.language,
+      View.of(context).platformDispatcher.locale,
+    );
+    ref.read(apiProvider).contentLocale = locale.languageCode == 'zh'
+        ? 'zh-Hant'
+        : locale.languageCode;
+    if (!startup.isLoading && !startup.hasError) {
+      ref.watch(referenceRatesProvider);
+    }
     final theme = ThemeData(
       useMaterial3: true,
       fontFamily: "NotoSansTC",
+      fontFamilyFallback: const [
+        'Noto Sans JP',
+        'Hiragino Sans',
+        'Yu Gothic',
+        'Meiryo',
+        'sans-serif',
+      ],
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff284c42)),
       scaffoldBackgroundColor: const Color(0xfff5f4ef),
       cardTheme: const CardThemeData(color: Colors.white, elevation: 0),
@@ -164,6 +275,13 @@ class ShopApp extends ConsumerWidget {
     );
     if (startup.isLoading || startup.hasError) {
       return MaterialApp(
+        locale: locale,
+        supportedLocales: const [
+          traditionalChinese,
+          Locale('en'),
+          Locale('ja'),
+        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         theme: theme,
         home: Scaffold(
           body: Center(
@@ -172,11 +290,11 @@ class ShopApp extends ConsumerWidget {
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('無法確認登入狀態'),
+                      const UiText('無法確認登入狀態'),
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: () => ref.invalidate(startupProvider),
-                        child: const Text('重新連線'),
+                        child: const UiText('重新連線'),
                       ),
                       TextButton(
                         onPressed: () async {
@@ -187,7 +305,7 @@ class ShopApp extends ConsumerWidget {
                           }
                           ref.invalidate(startupProvider);
                         },
-                        child: const Text('清除本機登入並繼續'),
+                        child: const UiText('清除本機登入並繼續'),
                       ),
                     ],
                   ),
@@ -198,9 +316,9 @@ class ShopApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Figura',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('zh', 'TW'),
-      supportedLocales: const [Locale('zh', 'TW'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      locale: locale,
+      supportedLocales: const [traditionalChinese, Locale('en'), Locale('ja')],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: theme,
       routerConfig: ref.watch(routerProvider),
     );
@@ -227,7 +345,7 @@ class ShopShell extends ConsumerWidget {
         : 0;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: const UiText(
           'Figura',
           style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1),
         ),
@@ -238,7 +356,7 @@ class ShopShell extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
-              child: Text(
+              child: UiText(
                 // 不顯示系統自動產生的帳號名稱／暱稱
                 api.signedIn ? '會員中心' : '收藏品商店',
               ),
@@ -255,7 +373,9 @@ class ShopShell extends ConsumerWidget {
                 if (writes.pending != null) const PendingBanner(),
                 Expanded(
                   child: KeyedSubtree(
-                    key: ValueKey(writes.revision),
+                    key: ValueKey(
+                      '${writes.revision}/${Localizations.localeOf(context)}',
+                    ),
                     child: child,
                   ),
                 ),
@@ -269,15 +389,27 @@ class ShopShell extends ConsumerWidget {
         onDestinationSelected: (i) => context.go(
           ['/products', '/batches', '/cart', '/orders', '/account'][i],
         ),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.toys_outlined), label: '現貨'),
-          NavigationDestination(icon: Icon(Icons.schedule), label: '預購'),
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.shopping_bag_outlined),
-            label: '購物車',
+            icon: const Icon(Icons.toys_outlined),
+            label: ui(context, '現貨'),
           ),
-          NavigationDestination(icon: Icon(Icons.receipt_long), label: '訂單'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: '會員'),
+          NavigationDestination(
+            icon: const Icon(Icons.schedule),
+            label: ui(context, '預購'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.shopping_bag_outlined),
+            label: ui(context, '購物車'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.receipt_long),
+            label: ui(context, '訂單'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            label: ui(context, '會員'),
+          ),
         ],
       ),
     );
@@ -296,7 +428,7 @@ class PendingBanner extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(writes.busy ? '正在確認操作…' : '上一筆操作尚未確認。新寫入已暫停，請先核對。'),
+            UiText(writes.busy ? '正在確認操作…' : '上一筆操作尚未確認。新寫入已暫停，請先核對。'),
             if (!writes.busy)
               Wrap(
                 spacing: 12,
@@ -350,12 +482,21 @@ class PendingBanner extends ConsumerWidget {
                                       e is ShopError &&
                                       e.status == 409
                                   ? '出貨單已變更'
+                                  : p.path.startsWith('reviews/') &&
+                                        e is ShopError &&
+                                        e.status == 404
+                                  ? reviewsUnavailable
+                                  : (p.path.startsWith('promotions/') ||
+                                            p.path.startsWith('reviews/')) &&
+                                        e is ShopError &&
+                                        e.status == 409
+                                  ? e.detail ?? e.message
                                   : e,
                             );
                           }
                         }
                       },
-                      child: const Text('以原編號核對／重試'),
+                      child: const UiText('以原編號核對／重試'),
                     ),
                   if (!p.replayable)
                     TextButton(
@@ -365,12 +506,24 @@ class PendingBanner extends ConsumerWidget {
                               ? 'cart'
                               : p.path == 'notification-preferences'
                               ? 'notification-preferences'
+                              : p.path == 'invoice-profile'
+                              ? 'invoice-profile'
+                              : p.path == 'personalization'
+                              ? 'personalization'
+                              : p.path == 'browsing'
+                              ? 'browsing'
+                              : p.path == 'birthday' || p.path == 'referral'
+                              ? 'loyalty'
                               : p.path.startsWith('favorites/')
                               ? 'favorites/ids'
                               : p.path.startsWith('product-alerts/')
                               ? 'product-alerts'
                               : p.path == 'notifications/read'
                               ? 'notifications?page=1&pageSize=20&unread=false'
+                              : p.path.startsWith('push-devices/')
+                              ? 'push-devices'
+                              : p.path.startsWith('identities/')
+                              ? 'identities'
                               : p.path.startsWith('addresses')
                               ? 'addresses'
                               : p.path.startsWith('orders/')
@@ -396,7 +549,19 @@ class PendingBanner extends ConsumerWidget {
                                     .map((a) => Address(a).label)
                                     .join('\n')
                               : resource == 'notification-preferences'
-                              ? 'Email 通知：${data['emailEnabled'] == true ? '開' : '關'}\n訂單通知：${data['orderUpdates'] == true ? '開' : '關'}\n商品提醒：${data['productAlerts'] == true ? '開' : '關'}\n版本：${data['version']}'
+                              ? notificationPreferencesSummary(object(data))
+                              : resource == 'push-devices'
+                              ? pushDevicesSummary(data)
+                              : resource == 'identities'
+                              ? identitiesSummary(data)
+                              : resource == 'invoice-profile'
+                              ? '$invoiceNotice\n${invoiceProfileSummary(object(data))}'
+                              : resource == 'personalization'
+                              ? '個人化：${data['enabled'] == true ? '開' : '關'}'
+                              : resource == 'browsing'
+                              ? objects(data).map((p) => p['title']).join('\n')
+                              : resource == 'loyalty'
+                              ? '生日：${dateLabel(data['birthday'])}\n我的推薦碼：${data['referralCode'] ?? '尚未產生'}\n可填寫推薦碼：${data['referralAvailable'] == true ? '是' : '否'}\n${p.path == 'referral' && p.method == 'POST' ? '原填寫推薦碼：${p.body['code']}\n若目前已無法填寫，請勿再送出；結果有疑問請聯絡客服。' : ''}'
                               : resource == 'favorites/ids'
                               ? '目前收藏商品：${(data['productIds'] as List).join('、')}'
                               : resource == 'product-alerts'
@@ -415,20 +580,20 @@ class PendingBanner extends ConsumerWidget {
                           final confirmed = await showDialog<bool>(
                             context: context,
                             builder: (ctx) => AlertDialog(
-                              title: const Text('目前伺服器資料'),
+                              title: const UiText('目前伺服器資料'),
                               content: SingleChildScrollView(
                                 child: Text(
-                                  summary.isEmpty ? '目前沒有資料' : summary,
+                                  summary.isEmpty ? ui(ctx, '目前沒有資料') : summary,
                                 ),
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, false),
-                                  child: const Text('保留待核對'),
+                                  child: const UiText('保留待核對'),
                                 ),
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, true),
-                                  child: const Text('已核對，解除鎖定'),
+                                  child: const UiText('已核對，解除鎖定'),
                                 ),
                               ],
                             ),
@@ -440,7 +605,7 @@ class PendingBanner extends ConsumerWidget {
                           if (context.mounted) message(context, e);
                         }
                       },
-                      child: const Text('重讀目前資料並核對'),
+                      child: const UiText('重讀目前資料並核對'),
                     ),
                 ],
               ),

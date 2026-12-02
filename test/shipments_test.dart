@@ -146,7 +146,7 @@ void main() {
                 'phone': '0912345678',
                 'emailVerified': true,
               }
-            : r.path.contains('notifications?')
+            : r.path.endsWith('/notifications/unread-count')
             ? {'unread': 0}
             : page([]),
       ),

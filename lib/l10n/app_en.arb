@@ -1,0 +1,926 @@
+{
+  "@@locale": "en",
+  "ui001": "Unable to check sign-in status",
+  "ui002": "Reconnect",
+  "ui003": "Sign out on this device and continue",
+  "ui004": "My account",
+  "ui005": "Collectibles shop",
+  "ui006": "In stock",
+  "ui007": "Preorders",
+  "ui008": "Cart",
+  "ui009": "Orders",
+  "ui010": "Account",
+  "ui011": "Checking the operation…",
+  "ui012": "The previous operation is unconfirmed. Check it before making further changes.",
+  "ui013": "Previous operation confirmed",
+  "ui014": "Check / retry with the original ID",
+  "ui015": "Current server data",
+  "ui016": "No data available",
+  "ui017": "Keep pending",
+  "ui018": "Confirmed, unlock",
+  "ui019": "Reload current data to check",
+  "ui020": "Incorrect phone number, email or password",
+  "ui021": "Your collection starts here.",
+  "ui022": "Create a Figura account",
+  "ui023": "Sign in to manage your collection and orders",
+  "ui024": "Phone number or email",
+  "ui025": "Enter a Taiwan mobile number starting with 09 or a valid email",
+  "ui026": "Mobile number",
+  "ui027": "Enter a 10-digit Taiwan mobile number starting with 09",
+  "ui028": "Enter a valid email address",
+  "ui029": "Password",
+  "ui030": "Enter your password",
+  "ui031": "Password must not exceed 72 bytes",
+  "ui032": "Use at least 12 characters",
+  "ui033": "Processing…",
+  "ui034": "Create account and sign in",
+  "ui035": "Sign in",
+  "ui036": "Already have an account? Sign in",
+  "ui037": "Create an account",
+  "ui038": "Policies and information",
+  "ui039": "Policy assistant (experimental)",
+  "ui040": "Account details",
+  "ui041": "Email verified",
+  "ui042": "Email not verified",
+  "ui043": "Phone: {p0}",
+  "@ui043": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui044": "Email: {p0}",
+  "@ui044": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui045": "Not set",
+  "ui046": "Membership benefits",
+  "ui047": "Coupons",
+  "ui048": "Favorites",
+  "ui049": "Notification settings",
+  "ui050": "Push notification devices",
+  "ui051": "Linked accounts",
+  "ui052": "Customer support",
+  "ui053": "My shipments",
+  "ui054": "Delivery addresses",
+  "ui055": "Sign out on this device",
+  "ui056": "Payments and shipping are simulated. Live services are not connected.",
+  "ui057": "Something went wrong. Try again later.",
+  "ui058": "Enter {p0}",
+  "@ui058": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui059": "Unable to load data",
+  "ui060": "Reload",
+  "ui061": "Previous",
+  "ui062": "Page {p0} · {p1} results",
+  "@ui062": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui063": "Next",
+  "ui064": "Special offers",
+  "ui065": "Release calendar",
+  "ui066": "No preorders are open",
+  "ui067": "No products available",
+  "ui068": "View options and prices",
+  "ui069": "Orders close {p0}",
+  "@ui069": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui070": "Price",
+  "ui071": "Available",
+  "ui072": "Currently sold out",
+  "ui073": "Add to cart",
+  "ui074": "Maximum 99 items",
+  "ui075": "Added to cart",
+  "ui076": "Sign in to buy",
+  "ui077": "Unit price",
+  "ui078": "{p0} preorder slots left",
+  "@ui078": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui079": "Deposit: {p0} per item. Pay the balance within {p1} days of the arrival notice.",
+  "@ui079": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui080": "Payment: pay in full when ordering",
+  "ui081": "Estimated arrival: {p0} – {p1}",
+  "@ui081": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui082": "Maximum 100 items per preorder batch",
+  "ui083": "Preorder now",
+  "ui084": "Preorder capacity is separate from in-stock inventory. Arrival dates are estimates.",
+  "ui085": "Newest",
+  "ui086": "Price: low to high",
+  "ui087": "Price: high to low",
+  "ui088": "Release date: earliest first",
+  "ui089": "Release date: latest first",
+  "ui090": "Relevance",
+  "ui091": "Search products",
+  "ui092": "Name, character, series or brand",
+  "ui093": "Search",
+  "ui094": "Smart search (experimental)",
+  "ui095": "Filters applied. Using standard search.",
+  "ui096": "Sort by",
+  "ui097": "Filters",
+  "ui098": "Filters ({p0})",
+  "@ui098": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui099": "Showing keyword search results",
+  "ui100": "Showing {p0} results",
+  "@ui100": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui101": "Price unavailable",
+  "ui102": "From {p0}",
+  "@ui102": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui103": "{p0} results",
+  "@ui103": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui104": "Unable to load more products",
+  "ui105": "Retry loading more",
+  "ui106": "Load more",
+  "ui107": "Availability",
+  "ui108": "Brand",
+  "ui109": "Series",
+  "ui110": "Category",
+  "ui111": "Scale",
+  "ui112": "Material",
+  "ui113": "Type",
+  "ui114": "Edition",
+  "ui115": "Unknown",
+  "ui116": "Enter a valid non-negative integer",
+  "ui117": "Minimum price must not exceed maximum price",
+  "ui118": "Filter products",
+  "ui119": "Cancel",
+  "ui120": "Minimum price (NT$)",
+  "ui121": "Maximum price (NT$)",
+  "ui122": "Limited editions only",
+  "ui123": "{p0} matching products",
+  "@ui123": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui124": "Price range: {p0} – {p1}",
+  "@ui124": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui125": "Clear filters",
+  "ui126": "Apply filters",
+  "ui127": "No matching options",
+  "ui128": "Sold out",
+  "ui129": "Resin",
+  "ui130": "Polystone",
+  "ui131": "Metal",
+  "ui132": "Fabric",
+  "ui133": "Other",
+  "ui134": "Pre-painted figure",
+  "ui135": "Action figure",
+  "ui136": "Model kit",
+  "ui137": "Prize figure",
+  "ui138": "Blind box",
+  "ui139": "Statue",
+  "ui140": "Plush",
+  "ui141": "Standard edition",
+  "ui142": "Limited edition",
+  "ui143": "Bonus edition",
+  "ui144": "Deluxe edition",
+  "ui145": "Non-scale",
+  "ui146": "AI concept display item",
+  "ui147": "Preorders close {p0}",
+  "@ui147": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui148": "Expected arrival: {p0} – {p1}",
+  "@ui148": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui149": "Character",
+  "ui150": "Manufacturer",
+  "ui151": "Height (mm)",
+  "ui152": "Dimensions",
+  "ui153": "Concept materials",
+  "ui154": "Product type",
+  "ui155": "Limited",
+  "ui156": "Yes",
+  "ui157": "No",
+  "ui158": "Accessory {p0}",
+  "@ui158": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui159": "Expected release date",
+  "ui160": "Expected release month",
+  "ui161": "Additional specifications",
+  "ui162": "Specifications",
+  "ui163": "3D viewer ({p0})",
+  "@ui163": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui164": "Source: {p0}",
+  "@ui164": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui165": "Attribution: {p0}",
+  "@ui165": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui166": "License: {p0}",
+  "@ui166": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui167": "Provided by manufacturer",
+  "ui168": "Licensed",
+  "ui169": "Created by the shop",
+  "ui170": "AI generated",
+  "ui171": "3D viewer",
+  "ui172": "This device cannot display the 3D model",
+  "ui173": "Retry",
+  "ui174": "View in AR (actual size)",
+  "ui175": "AR availability depends on your device. Dimensions are for reference only.",
+  "ui176": "Back to product",
+  "ui177": "Main image",
+  "ui178": "Alternate view",
+  "ui179": "Face close-up",
+  "ui180": "Accessory / base close-up",
+  "ui181": "Scene display",
+  "ui182": "Final rear view",
+  "ui183": "AI-generated illustrations, not photographs. These images are not an interactive 3D model.",
+  "ui184": "Product images",
+  "ui185": "Additional images could not be loaded. The main image is still available.",
+  "ui186": "Enlarge {p0}",
+  "@ui186": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui187": "Close",
+  "ui188": "{p0}, image {p1}",
+  "@ui188": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui189": "My cart",
+  "ui190": "Your cart is empty",
+  "ui191": "Quantity: {p0}",
+  "@ui191": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui192": "Product no longer available",
+  "ui193": "Insufficient stock",
+  "ui194": "Please check the product again",
+  "ui195": "Remove one",
+  "ui196": "Add one",
+  "ui197": "Remove",
+  "ui198": "Subtotal",
+  "ui199": "Preorders (a separate order for each batch)",
+  "ui200": "Preorder · {p0}",
+  "@ui200": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui201": "Batch: {p0} · {p1}",
+  "@ui201": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui202": "Quantity: {p0} · {p1} slots left",
+  "@ui202": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui203": "Preorder item no longer available",
+  "ui204": "This batch is closed or not yet open",
+  "ui205": "Preorder deadline has passed",
+  "ui206": "Not enough preorder slots. Reduce the quantity.",
+  "ui207": "In-stock subtotal",
+  "ui208": "Preorder subtotal",
+  "ui209": "Products total",
+  "ui210": "Proceed to checkout",
+  "ui211": "Cart items do not reserve stock or preorder slots. Checkout creates separate in-stock and preorder batch orders and rechecks prices and quantities.",
+  "ui212": "Add address",
+  "ui213": "Add a delivery address",
+  "ui214": "Edit",
+  "ui215": "Delete",
+  "ui216": "Recipient",
+  "ui217": "Phone",
+  "ui218": "Postal code",
+  "ui219": "City / county",
+  "ui220": "District",
+  "ui221": "Street address",
+  "ui222": "Add delivery address",
+  "ui223": "Edit delivery address",
+  "ui224": "Phone number must contain 8–15 digits",
+  "ui225": "Postal code must contain 3, 5 or 6 digits",
+  "ui226": "Text is too long",
+  "ui227": "Back",
+  "ui228": "Save address",
+  "ui229": "Add up to 3 promo codes",
+  "ui230": "Use 3–32 letters, digits, underscores or hyphens",
+  "ui231": "This promo code is already added",
+  "ui232": "Preorder checkout",
+  "ui233": "Checkout",
+  "ui234": "Invoice",
+  "ui235": "If automatic simulated invoicing is enabled, your settings at payment completion apply. Deposit preorders are invoiced after the balance is paid.",
+  "ui236": "Invoice settings",
+  "ui237": "My invoices",
+  "ui238": "Review items",
+  "ui239": "Quantity",
+  "ui240": "{p0} item(s)",
+  "@ui240": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui241": "Deposit: pay {p0} now, then pay the balance within {p1} days of the arrival notice.",
+  "@ui241": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui242": "This checkout creates {p0} orders: one for in-stock items and one per preorder batch. Pay each separately; shipping follows your selected option.",
+  "@ui242": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui243": "In-stock order",
+  "ui244": "Ships after payment once all preorders arrive",
+  "ui245": "Ships after payment",
+  "ui246": "Discount",
+  "ui247": "Points discount",
+  "ui248": "Store credit discount",
+  "ui249": "Order total",
+  "ui250": "Pay {p0} now; pay the balance of {p1} after the arrival notice.",
+  "@ui250": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui251": "Coupons and promo codes",
+  "ui252": "Use up to 3 promo codes and 3 member coupons. Discounts follow the server quote.",
+  "ui253": "Promo code",
+  "ui254": "Add promo code",
+  "ui255": "Select coupons",
+  "ui256": "Applied: {p0}{p1}",
+  "@ui256": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui257": "Product discount",
+  "ui258": "Shipping discount",
+  "ui259": "Not applied: {p0}: {p1}",
+  "@ui259": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui260": "Points and store credit",
+  "ui261": "1 point equals NT$1. Points apply before store credit. The quote determines the usable amount. Deposit preorders apply discounts to the balance only; each order must cost at least NT$1.",
+  "ui262": "Points balance: {p0}",
+  "@ui262": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui263": "Store credit balance: {p0}",
+  "@ui263": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui264": "Points to use",
+  "ui265": "Store credit to use",
+  "ui266": "Use all {p0}",
+  "@ui266": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui267": "points",
+  "ui268": "store credit",
+  "ui269": "Enter an integer from 0 to 99999999",
+  "ui270": "Update discount quote",
+  "ui271": "Discount inputs changed. Update the quote first.",
+  "ui272": "Manage addresses",
+  "ui273": "Delivery method",
+  "ui274": "Shipping: {p0}{p1}",
+  "@ui274": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui275": "; free shipping over {p0}",
+  "@ui275": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui276": "Unavailable",
+  "ui277": "Pickup store (test locations)",
+  "ui278": "Shipping schedule",
+  "ui279": "Ship separately",
+  "ui280": "Ship in-stock items first, then each preorder as it arrives (separate shipping fees)",
+  "ui281": "Ship together",
+  "ui282": "Ship once all items arrive (one shipping fee)",
+  "ui283": "{p0} packages. Shipping is simulated; nothing will actually be sent.",
+  "@ui283": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui284": "Review totals",
+  "ui285": "{p0} orders",
+  "@ui285": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui286": "Items subtotal",
+  "ui287": "Shipping",
+  "ui288": "Due now",
+  "ui289": "Balance due later",
+  "ui290": "The previous checkout is unconfirmed. Check / retry using its original ID. Its original amounts and shipping choices apply.",
+  "ui291": "Original points discount",
+  "ui292": "Original store credit discount",
+  "ui293": "Original amount due",
+  "ui294": "Total",
+  "ui295": "Payments are simulated. Deposit preorders require a deposit now and the balance after the arrival notice. Orders are held for 30 minutes, or until the preorder deadline if earlier. All orders are created together; if any fails, none are created.",
+  "ui296": "Place order",
+  "ui297": "{p0} orders created. Pay each separately.",
+  "@ui297": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui298": "Offers apply only to cart checkout",
+  "ui299": "Language",
+  "ui300": "System default",
+  "ui301": "Reference currency",
+  "ui302": "My reviews",
+  "ui303": "Recently viewed and personalization",
+  "ui304": "Notifications",
+  "ui305": "Same series",
+  "ui306": "Same brand",
+  "ui307": "Same category",
+  "ui308": "Frequently bought together",
+  "ui309": "Recently viewed",
+  "ui310": "Recommended products",
+  "ui311": "No recommendations available",
+  "ui312": "Add to favorites",
+  "ui313": "Remove from favorites",
+  "ui314": "Sign in to save favorites",
+  "ui315": "Sign in to set product alerts",
+  "ui316": "Stock / release alerts",
+  "ui317": "Go to sign in",
+  "ui318": "Restock",
+  "ui319": "Preorders open",
+  "ui320": "Preorders closing soon",
+  "ui321": "Release",
+  "ui322": "Product alerts",
+  "ui323": "Save alerts",
+  "ui324": "Select at least one alert",
+  "ui325": "No reviews yet",
+  "ui326": "{p0} / 5 ({p1} reviews)",
+  "@ui326": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui327": "Product reviews",
+  "ui328": "Reviews are unavailable for concept display items",
+  "ui329": "{p0} stars: {p1}",
+  "@ui329": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui330": "Write / edit my review",
+  "ui331": "Sign in to review, vote or report",
+  "ui332": "No more reviews",
+  "ui333": "Previous reviews",
+  "ui334": "Page {p0}",
+  "@ui334": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui335": "Next reviews",
+  "ui336": "{p0} stars · {p1}",
+  "@ui336": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui337": "Verified purchase",
+  "ui338": "Review image {p0}",
+  "@ui338": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui339": "Image unavailable",
+  "ui340": "Shop reply",
+  "ui341": "Helpful: {p0}",
+  "@ui341": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui342": "Helpful",
+  "ui343": "Undo helpful vote",
+  "ui344": "Report",
+  "ui345": "Reviews are not enabled yet",
+  "ui346": "The server did not accept the operation",
+  "ui347": "Please sign in again",
+  "ui348": "Data has changed. Please check again.",
+  "ui349": "Data not found",
+  "ui350": "Please check your input",
+  "ui351": "This operation is currently unavailable",
+  "ui352": "Connection failed. Try again later.",
+  "ui353": "Please try again later",
+  "ui354": "Please sign in first",
+  "ui355": "Signed out locally. Server revocation is not yet confirmed.",
+  "ui356": "Check the previous operation first",
+  "ui357": "Reload and check this operation first",
+  "ui358": "Use the original account to check",
+  "ui359": "Select coupons (up to 3)",
+  "ui360": "No usable coupons",
+  "ui361": "Select up to 3 coupons",
+  "ui362": "Apply coupons",
+  "missingTranslation": "This content is not yet available in {language}. Traditional Chinese is shown below.",
+  "@missingTranslation": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "english": "English",
+  "japanese": "Japanese",
+  "extra0": "Notifications ({p0} unread)",
+  "@extra0": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "extra1": "No product alerts set",
+  "extra2": "Alerts: {p0}",
+  "@extra2": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "extra3": "Home delivery",
+  "extra4": "Convenience store pickup",
+  "extra5": " (unavailable)",
+  "extra6": "Image {p0} of {p1}",
+  "@extra6": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "extra7": "Coupon",
+  "flow0": "Offers apply only at cart checkout. Add items to your cart to use offers; direct purchases and preorders are excluded.",
+  "flow1": "Report review",
+  "flow2": "Reason for reporting",
+  "flow3": "Additional details (optional)",
+  "flow4": "Submit report",
+  "flow5": "Spam",
+  "flow6": "Abusive content",
+  "flow7": "Inappropriate content",
+  "flow8": "This page is available only in Traditional Chinese. The Chinese text is authoritative.",
+  "modelSizeUnknown": "Size not available",
+  "modelSize": "Approx. {p0} MB",
+  "@modelSize": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "offerScope": "Applies to: {p0}",
+  "@offerScope": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "offerStockPreorder": "In-stock items and preorders",
+  "offerRules": "See offer terms",
+  "offerNewMember": "New members with no paid orders only",
+  "offerAmount": "{p0} off",
+  "@offerAmount": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "offerPercent": "{p0}% off",
+  "@offerPercent": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "offerFreeShipping": "Free shipping",
+  "offerMinimum": "Minimum spend: {p0}",
+  "@offerMinimum": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "offerMaximum": "Maximum discount: {p0}",
+  "@offerMaximum": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "offerExpiry": "Valid until {p0}",
+  "@offerExpiry": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "offerEnd": "Offer ends {p0}",
+  "@offerEnd": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "offerQuoteNotice": "Eligible items, eligibility and final discounts are confirmed at checkout.",
+  "ui363": "Only the first part of the IP is shown; device names are approximate.",
+  "ui364": "Next",
+  "ui365": "Your data is ready. You can download it within 7 days.",
+  "ui366": "Turn off",
+  "ui367": "Turn off two-factor authentication",
+  "ui368": "Backup codes (shown only once)",
+  "ui369": "Save",
+  "ui370": "Waiting period until",
+  "ui371": "Waiting period / under review",
+  "ui372": "Backup codes left",
+  "ui373": "Export my data",
+  "ui374": "Download the export from the \"Privacy and personal data\" page on the website.",
+  "ui375": "Cancel deletion request",
+  "ui376": "Ready to download",
+  "ui377": "Send me promotional emails",
+  "ui378": "Send me promotional push notifications",
+  "ui379": "Turn on two-factor authentication",
+  "ui380": "Too many attempts. Please try again later.",
+  "ui381": "Add an account in your authenticator app (e.g. Google Authenticator, 1Password) and enter the key below.",
+  "ui382": "Password changed",
+  "ui383": "Nothing yet.",
+  "ui384": "Deleted",
+  "ui385": "Cancelled",
+  "ui386": "Deletion request cancelled.",
+  "ui387": "We've received your deletion request. You can cancel it during the 7-day waiting period.",
+  "ui388": "Approved, awaiting execution",
+  "ui389": "Expired",
+  "ui390": "Rejected",
+  "ui391": "Account security",
+  "ui392": "I understand this cannot be undone",
+  "ui393": "I've saved them",
+  "ui394": "If you lose your phone, sign in with a backup code. Each code works once.",
+  "ui395": "Sign-in from a new device",
+  "ui396": "This isn't available yet. To export or delete your data, please contact support.",
+  "ui397": "This account uses two-factor authentication. Enter the 6-digit code from your authenticator app, or a backup code.",
+  "ui398": "Creates a JSON file with your profile, addresses, orders, points, reviews and settings. Once every 24 hours; files are kept for 7 days.",
+  "ui399": "Create export",
+  "ui400": "Request account deletion",
+  "ui401": "After you apply there is a 7-day waiting period in which you can cancel. Once approved and with no open orders, the account is disabled and identifying data is removed; order and payment records are kept for the legally required period and then anonymized.",
+  "ui402": "Too many sign-in attempts; temporarily locked",
+  "ui403": "Sign out",
+  "ui404": "Sign out all other devices",
+  "ui405": "Signed out other devices",
+  "ui406": "Status",
+  "ui407": "This device",
+  "ui408": "Turn on",
+  "ui409": "Marketing preferences updated.",
+  "ui410": "Copy backup codes",
+  "ui411": "Copy key",
+  "ui412": "Order, preorder and account security notices are not affected.",
+  "ui413": "Enter the 6-digit code.",
+  "ui414": "Enter a verification code or a backup code.",
+  "ui415": "Regenerate",
+  "ui416": "Regenerate backup codes",
+  "ui417": "Privacy and personal data",
+  "ui418": "Two-factor authentication",
+  "ui419": "Two-factor authentication is not available yet.",
+  "ui420": "Must be completed first",
+  "ui421": "The code is wrong or has expired. Please sign in again.",
+  "ui422": "Orders & shopping",
+  "ui423": "Member benefits",
+  "ui424": "Notifications & help",
+  "ui425": "Account & privacy"
+}

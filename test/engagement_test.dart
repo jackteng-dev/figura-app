@@ -126,6 +126,13 @@ void main() {
       var favorite = false;
       final adapter = Adapter((r) async {
         if (r.path == 'catalog/products/p1') return response(200, product(1));
+        if (r.path.contains('/reviews?') ||
+            r.path.endsWith('/recommendations')) {
+          return response(200, []);
+        }
+        if (r.path == 'mobile/customer/personalization') {
+          return response(200, {'enabled': false});
+        }
         if (r.path == 'mobile/customer/product-alerts') {
           return response(200, []);
         }
@@ -164,7 +171,8 @@ void main() {
     'guest heart shows login prompt and navigates without private requests',
     (tester) async {
       final adapter = Adapter(
-        (r) async => response(200, r.path.endsWith('/image') ? [] : product(1)),
+        (r) async =>
+            response(200, r.path == 'catalog/products/p1' ? product(1) : []),
       );
       await mount(
         tester,
@@ -179,10 +187,14 @@ void main() {
       await tester.tap(find.text('前往登入'));
       await tester.pumpAndSettle();
       expect(find.text('目的地 /login'), findsOneWidget);
-      expect(adapter.requests.map((r) => r.path), [
-        'catalog/products/p1',
-        'catalog/products/p1/image',
-      ]);
+      expect(
+        adapter.requests.map((r) => r.path),
+        containsAll(['catalog/products/p1', 'catalog/products/p1/image']),
+      );
+      expect(
+        adapter.requests.every((r) => r.path.startsWith('catalog/')),
+        isTrue,
+      );
       expect(
         adapter.requests.every((r) => r.headers['Authorization'] == null),
         isTrue,
@@ -264,35 +276,35 @@ void main() {
       await mount(tester, adapter, const NotificationPreferencesScreen());
       expect(find.text('需先驗證 Email 才能收到 Email 通知'), findsOneWidget);
       expect(find.text('目前為測試環境，Email 不會實際寄出'), findsOneWidget);
-      await tester.tap(find.text('Email 通知'));
+      await tester.tap(find.text('訂單通知／Email'));
       await tester.pumpAndSettle();
       expect(find.text('設定已在其他裝置變更'), findsOneWidget);
       expect(gets, 2);
-      expect(writes(adapter).single.data, {
-        'emailEnabled': true,
-        'orderUpdates': true,
-        'productAlerts': true,
-        'expectedVersion': 0,
-      });
+      final first = object(writes(adapter).single.data);
+      expect(first['expectedVersion'], 0);
+      expect(first.keys.toSet(), {'channels', 'expectedVersion'});
+      expect(objects(first['channels']), hasLength(15));
+      expect(
+        objects(first['channels']).firstWhere(
+          (p) => p['category'] == 'ORDER' && p['channel'] == 'EMAIL',
+        )['enabled'],
+        true,
+      );
       expect(
         tester
-            .widget<SwitchListTile>(
-              find.widgetWithText(SwitchListTile, 'Email 通知'),
-            )
+            .widget<SwitchListTile>(find.byKey(const ValueKey('ORDER/EMAIL')))
             .value,
         true,
       );
-      await tester.tap(find.text('訂單通知'));
+      await tester.tap(find.text('訂單通知／Email'));
       await tester.pumpAndSettle();
-      expect(writes(adapter).last.data, {
-        'emailEnabled': true,
-        'orderUpdates': false,
-        'productAlerts': true,
-        'expectedVersion': 7,
-      });
-      await tester.tap(find.text('商品提醒'));
-      await tester.pumpAndSettle();
-      expect(writes(adapter).last.data['productAlerts'], false);
+      expect(writes(adapter).last.data['expectedVersion'], 7);
+      expect(
+        objects(writes(adapter).last.data['channels']).firstWhere(
+          (p) => p['category'] == 'ORDER' && p['channel'] == 'EMAIL',
+        )['enabled'],
+        false,
+      );
       expect(
         writes(adapter).every(
           (r) =>
@@ -320,7 +332,7 @@ void main() {
         const NotificationPreferencesScreen(),
         store: store,
       );
-      await tester.tap(find.text('Email 通知'));
+      await tester.tap(find.text('訂單通知／Email'));
       await tester.pumpAndSettle();
       expect(writes(adapter), hasLength(1));
       expect(
@@ -330,7 +342,7 @@ void main() {
       expect(
         tester
             .widget<SwitchListTile>(
-              find.widgetWithText(SwitchListTile, 'Email 通知'),
+              find.widgetWithText(SwitchListTile, '訂單通知／Email'),
             )
             .onChanged,
         null,
@@ -416,7 +428,7 @@ void main() {
       final adapter = Adapter((r) async {
         if (r.method == 'POST') {
           read = true;
-          all = r.data['all'] == true;
+          all = r.path.endsWith('/read-all');
           return response(200, {'updated': 1, 'unread': all ? 0 : 1});
         }
         return response(
@@ -444,12 +456,14 @@ void main() {
       );
       await tester.tap(find.text('全部標為已讀'));
       await tester.pumpAndSettle();
-      expect(writes(adapter).last.data, {'all': true});
+      expect(writes(adapter).last.data['before'], notice(1)['createdAt']);
+      expect(writes(adapter).last.data['requestId'], isA<String>());
       expect(
         writes(adapter).every(
           (r) =>
               r.method == 'POST' &&
-              r.path == 'mobile/customer/notifications/read',
+              (r.path == 'mobile/customer/notifications/read' ||
+                  r.path == 'mobile/customer/notifications/read-all'),
         ),
         true,
       );
@@ -565,8 +579,16 @@ void main() {
       ),
     );
     await mount(tester, adapter, const AccountScreen());
+    // P13 grouped the member page; scroll in small steps to the lower sections.
+    await tester.scrollUntilVisible(find.text('我的收藏'), 40, continuous: true);
     expect(find.text('我的收藏'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('通知設定'), 40, continuous: true);
     expect(find.text('通知設定'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('通知（8 則未讀）'),
+      40,
+      continuous: true,
+    );
     expect(find.text('通知（8 則未讀）'), findsOneWidget);
     await tester.tap(find.text('通知（8 則未讀）'));
     await tester.pumpAndSettle();
