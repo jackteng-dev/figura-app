@@ -1,5 +1,12 @@
 # Shop_app 交接
 
+## 2026-12-02：V3 整合驗收（`feat/v3-integration`，基於 `feat/v3-ux`）
+
+- **App CI**：在整合分支手動觸發 Android sandbox APK（非 main 只驗證與保存 artifact，不發布）。第一次失敗：P8 的 `model_viewer_network_security.xml` 缺 `includeSubdomains`，release lint 擋下；已明確設 `false`（只允許精確 localhost／127.0.0.1 明文）。重跑 **Verify＋Build APK＋artifact 全部成功**。
+- **瀏覽器 harness**：以 debug web harness 接本機 API 跑既有 `smoke_browser.cjs`（390px）：登入、商品、加入購物車、結帳、現貨模擬付款通過；預購段落停在分頁切換（舊腳本選擇器過時），未完成。
+- App 沒有直接購買入口，本輪無 App 端計價變更。
+- **未完成**：Android／iOS 真機與模擬器（本機無 Android SDK）、AR、推播。
+
 ## 2026-12-02：Phase 11 App 帳號安全與個資（`feat/v3-security`，基於 `feat/v3-i18n`）
 
 - **完成**：
