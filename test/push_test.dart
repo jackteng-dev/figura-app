@@ -639,4 +639,28 @@ void main() {
     push.dispose();
     await transport.dispose();
   });
+
+  test('removing the old device after a failed rotation still stops re-registration', () async {
+    final (push, store, adapter, transport, _) = await rotationRig((r) async {
+      if (r.method == 'GET') {
+        return response(200, [
+          {'id': 'device-1', 'enabled': true},
+        ]);
+      }
+      if (r.method == 'POST') {
+        return response(409, {'code': 1, 'message': 'rejected'});
+      }
+      return response(200, null);
+    });
+    transport.tokens.add('rotated-token');
+    await settle();
+    expect(await store.read('push_device_owner'), null);
+    expect(await store.read('push_retiring_owner'), 'device-1');
+    // The user's removal of device-1 finishes after the rotation gave up.
+    await push.forgetLocal('device-1');
+    expect(await store.read('push_token_pending_owner'), null);
+    expect(await store.read('push_retiring_owner'), null);
+    push.dispose();
+    await transport.dispose();
+  });
 }

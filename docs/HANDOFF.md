@@ -54,7 +54,8 @@
 - 使用者移除本機裝置時遞增 forget epoch：進行中的輪替在取得裝置清單、retire DELETE 後都會核對並停止；若替代裝置已註冊完成才發現被移除，會一併 DELETE 替代裝置並清除本機紀錄。
 - `registerToken` 改回傳是否實際註冊；推播在輪替中途變成不可用時保留 pending token，下次 `check()` 再註冊，不再當成功刪除。
 - 只有「註冊寫入被明確拒絕」才暫停自動同步；取得清單或 retire DELETE 結果未知不暫停，其他寫入釋放時仍會自動補做。
-- 測試：新增 3 項（皆在舊程式碼上失敗）；`flutter analyze` 0 issue，`flutter test` 297 通過、2 skip。
+- 汰換中的舊裝置標記（retiring marker）保留到替代裝置註冊成功才刪，使用者在輪替失敗或結束後才完成移除舊裝置，仍會被辨識並清除待註冊 token（Codex 複核第 2 輪 P2）。
+- 測試：新增 4 項（皆在舊程式碼上失敗）；`flutter analyze` 0 issue，`flutter test` 298 通過、2 skip。
 - 已知限制：輪替在使用者按「移除」之前就已完成，則新裝置會出現在清單上，需再移除一次。
 
 ## 2026-12-08：App 介面英日文補齊（`feat/v3-i18n-app`）

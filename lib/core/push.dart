@@ -308,8 +308,9 @@ class PushService extends ChangeNotifier {
           );
         }
         if (epoch != _forgetEpoch) return;
+        // The retiring marker stays until the replacement is registered, so a removal of the old device that
+        // completes after this rotation failed or exited is still recognized by forgetLocal().
         await api.store.delete(key);
-        await api.store.delete(retiringKey);
       }
       if (generation != api.sessionGeneration ||
           _loggingOut ||
@@ -331,6 +332,7 @@ class PushService extends ChangeNotifier {
         await _clearLocal();
         return;
       }
+      await api.store.delete(retiringKey);
       if (await api.store.read(pendingKey) == token) {
         await api.store.delete(pendingKey);
       }
