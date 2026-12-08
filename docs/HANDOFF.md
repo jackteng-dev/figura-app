@@ -50,6 +50,13 @@
   - FCM 實際送達、前景與背景通知點擊導向、Android 13 權限對話框。
   - 本機沒有 Android SDK，APK 由 CI 建置。
 
+### FCM 輪替：Codex 最終複核修正（2026-12-08）
+- 使用者移除本機裝置時遞增 forget epoch：進行中的輪替在取得裝置清單、retire DELETE 後都會核對並停止；若替代裝置已註冊完成才發現被移除，會一併 DELETE 替代裝置並清除本機紀錄。
+- `registerToken` 改回傳是否實際註冊；推播在輪替中途變成不可用時保留 pending token，下次 `check()` 再註冊，不再當成功刪除。
+- 只有「註冊寫入被明確拒絕」才暫停自動同步；取得清單或 retire DELETE 結果未知不暫停，其他寫入釋放時仍會自動補做。
+- 測試：新增 3 項（皆在舊程式碼上失敗）；`flutter analyze` 0 issue，`flutter test` 297 通過、2 skip。
+- 已知限制：輪替在使用者按「移除」之前就已完成，則新裝置會出現在清單上，需再移除一次。
+
 ## 2026-12-08：App 介面英日文補齊（`feat/v3-i18n-app`）
 
 - 延續額度中斷前的修改，先核對 status／diff／log 與本機現有 `origin/main:docs/HANDOFF.md`。只修改此 worktree，依本輪指示僅本機 commit，不 push／開 PR。`git fetch origin` 因共用 Git 目錄的 `FETCH_HEAD` 寫入權限被拒，提升權限申請未能建立；未更新或合併遠端。

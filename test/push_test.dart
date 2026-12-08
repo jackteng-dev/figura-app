@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:figura/core/api.dart';
@@ -517,5 +518,125 @@ void main() {
     expect(await store2.read('push_token_pending_owner'), 'newer-token');
     push2.dispose();
     await transport2.dispose();
+  });
+  Future<(PushService, MemoryStore, Adapter, FakePush, Writes)> rotationRig(
+    Future<ResponseBody> Function(RequestOptions) respond,
+  ) async {
+    final transport = FakePush();
+    final adapter = Adapter((r) async {
+      if (r.path.endsWith('push/config')) {
+        return response(200, {'enabled': false, 'fcmEnabled': true});
+      }
+      return respond(r);
+    });
+    final store = MemoryStore();
+    await store.write('push_device_owner', 'device-1');
+    final api = apiFor(adapter, store)
+      ..accessToken = 'test-access'
+      ..customer = {'id': 'owner'};
+    final writes = Writes(api);
+    final push = PushService(
+      api,
+      writes,
+      native: true,
+      settings: configured,
+      transport: transport,
+    );
+    await push.check();
+    return (push, store, adapter, transport, writes);
+  }
+
+  test('removing this phone while a rotation awaits its device list stops the rotation', () async {
+    final list = Completer<ResponseBody>();
+    final (push, store, adapter, transport, _) = await rotationRig((r) {
+      if (r.method == 'GET') return list.future;
+      if (r.method == 'POST') {
+        return Future.value(response(200, {'id': 'device-2'}));
+      }
+      return Future.value(response(200, null));
+    });
+    transport.tokens.add('rotated-token');
+    await settle();
+    // The user removes device-1 (its DELETE already succeeded) before the stale list arrives.
+    await push.forgetLocal('device-1');
+    list.complete(
+      response(200, [
+        {'id': 'device-1', 'enabled': true},
+      ]),
+    );
+    await settle();
+    expect(adapter.requests.where((r) => r.method != 'GET'), isEmpty);
+    expect(await store.read('push_device_owner'), null);
+    expect(await store.read('push_token_pending_owner'), null);
+    push.dispose();
+    await transport.dispose();
+  });
+
+  test('push becoming unavailable mid-rotation keeps the recorded token for the next check', () async {
+    final retire = Completer<ResponseBody>();
+    final (push, store, adapter, transport, _) = await rotationRig((r) {
+      if (r.method == 'GET') {
+        return Future.value(
+          response(200, [
+            {'id': 'device-1', 'enabled': true},
+          ]),
+        );
+      }
+      if (r.method == 'DELETE') return retire.future;
+      return Future.value(response(200, {'id': 'device-2'}));
+    });
+    transport.tokens.add('rotated-token');
+    await settle();
+    push.available = false; // e.g. a concurrent check() failed
+    retire.complete(response(200, null));
+    await settle();
+    expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
+    expect(await store.read('push_token_pending_owner'), 'rotated-token');
+    await push.check();
+    await settle();
+    expect(await store.read('push_device_owner'), 'device-2');
+    expect(await store.read('push_token_pending_owner'), null);
+    push.dispose();
+    await transport.dispose();
+  });
+
+  test('an unknown retirement result still auto-syncs when another write is released', () async {
+    var failRetire = true;
+    final (push, store, adapter, transport, writes) = await rotationRig((
+      r,
+    ) async {
+      if (r.method == 'GET') {
+        return response(200, [
+          {'id': 'device-1', 'enabled': true},
+        ]);
+      }
+      if (r.method == 'DELETE' && failRetire) {
+        throw DioException(
+          requestOptions: r,
+          type: DioExceptionType.connectionError,
+        );
+      }
+      if (r.method == 'POST' && r.path.endsWith('push-devices')) {
+        return response(200, {'id': 'device-2'});
+      }
+      return response(200, {'ok': true});
+    });
+    transport.tokens.add('rotated-token');
+    await settle();
+    expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
+    failRetire = false;
+    writes.pending = PendingWrite(
+      owner: 'owner',
+      method: 'POST',
+      path: 'cart/items',
+      body: const <String, dynamic>{},
+      replayable: true,
+    );
+    await writes.retry();
+    await settle();
+    expect(await store.read('push_device_owner'), 'device-2');
+    expect(await store.read('push_token_pending_owner'), null);
+    push.dispose();
+    await transport.dispose();
   });
 }

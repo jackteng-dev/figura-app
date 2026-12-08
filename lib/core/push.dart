@@ -245,6 +245,10 @@ class PushService extends ChangeNotifier {
 
   bool _writesBlocked = false, _rotationFailed = false;
 
+  /// Bumped when the user removes this phone, so a rotation already past its GET cannot revive it.
+  int _forgetEpoch = 0;
+  String? _rotatingFrom;
+
   /// Auto-sync only on the transition "another write was pending → resolved", and not after a failed attempt
   /// (a rejected registration must not loop). App start and sign-in still retry through check().
   void _writesChanged() {
@@ -262,8 +266,9 @@ class PushService extends ChangeNotifier {
   ///   was removed by the user (here or on the Web), so rotation stops instead of re-enabling it.
   /// - The old row is retired before registering, so rotation never consumes the 10-device limit.
   Future<void> _rotateOnce(String token) async {
-    final generation = api.sessionGeneration;
+    final generation = api.sessionGeneration, epoch = _forgetEpoch;
     if (!api.signedIn || _loggingOut || !available) return;
+    var registering = false;
     try {
       final key = _deviceKey,
           pendingKey = _pendingTokenKey,
@@ -280,8 +285,11 @@ class PushService extends ChangeNotifier {
       await api.store.write(pendingKey, token);
       if (writes.pending != null || writes.busy) return;
       if (old != null) {
+        _rotatingFrom = old;
         final devices = await api.request('GET', 'push-devices');
-        if (generation != api.sessionGeneration) return;
+        if (generation != api.sessionGeneration || epoch != _forgetEpoch) {
+          return;
+        }
         final active =
             devices is List &&
             devices.any(
@@ -299,28 +307,60 @@ class PushService extends ChangeNotifier {
             'push-devices/${Uri.encodeComponent(old)}',
           );
         }
+        if (epoch != _forgetEpoch) return;
         await api.store.delete(key);
         await api.store.delete(retiringKey);
       }
-      if (generation != api.sessionGeneration || _loggingOut) return;
-      await registerToken(token);
+      if (generation != api.sessionGeneration ||
+          _loggingOut ||
+          epoch != _forgetEpoch) {
+        return;
+      }
+      registering = true;
+      // Not registered (push became unavailable meanwhile): keep the recorded token for the next check().
+      if (!await registerToken(token)) return;
+      if (epoch != _forgetEpoch) {
+        // The user removed this phone while the replacement was being registered: retire the replacement too.
+        final id = await api.store.read(key);
+        if (id != null) {
+          await api.request(
+            'DELETE',
+            'push-devices/${Uri.encodeComponent(id)}',
+          );
+        }
+        await _clearLocal();
+        return;
+      }
       if (await api.store.read(pendingKey) == token) {
         await api.store.delete(pendingKey);
       }
       _rotationFailed = false;
     } catch (_) {
-      // Pause auto-sync only on a definite rejection. An unknown result keeps its pending write; once the user
-      // confirms it, the release transition must still sync any newer token recorded meanwhile.
-      _rotationFailed = writes.pending == null;
+      // Pause auto-sync only on a definite rejection of the registration write: its own busy→idle transition would
+      // otherwise retrigger it forever. An unknown result keeps its pending write (released later by the user), and a
+      // failed GET/retirement DELETE involves no write, so neither can loop and both stay eligible for auto-sync.
+      _rotationFailed = registering && writes.pending == null;
       _setNotice('推播註冊失敗，請核對未完成操作後重試。');
+    } finally {
+      _rotatingFrom = null;
     }
   }
 
   /// The user removed this device: stop token rotation from silently re-enabling it.
   Future<void> forgetLocal([String? removedId]) async {
     if (!api.signedIn) return;
+    if (removedId != null &&
+        removedId != _rotatingFrom &&
+        await api.store.read(_deviceKey) != removedId &&
+        await api.store.read(_retiringKey) != removedId) {
+      return;
+    }
+    _forgetEpoch++;
+    await _clearLocal();
+  }
+
+  Future<void> _clearLocal() async {
     final key = _deviceKey;
-    if (removedId != null && await api.store.read(key) != removedId) return;
     await api.store.delete(key);
     await api.store.delete(_pendingTokenKey);
     await api.store.delete(_retiringKey);
@@ -371,14 +411,15 @@ class PushService extends ChangeNotifier {
     }
   }
 
-  Future<void> registerToken(String token) async {
+  /// Returns false when nothing was registered because push or the session went away meanwhile.
+  Future<bool> registerToken(String token) async {
     final generation = api.sessionGeneration;
     if (_registration != null) await _registration;
     if (!available ||
         !api.signedIn ||
         _loggingOut ||
         generation != api.sessionGeneration) {
-      return;
+      return false;
     }
     final key = _deviceKey;
     final future = () async {
@@ -400,6 +441,7 @@ class PushService extends ChangeNotifier {
     _registration = future;
     try {
       await future;
+      return true;
     } finally {
       _registration = null;
     }
