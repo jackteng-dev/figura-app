@@ -449,4 +449,73 @@ void main() {
       await transport.dispose();
     },
   );
+  test('a rejected registration does not loop and a refresh during an unknown first registration is kept', () async {
+    final transport = FakePush();
+    var posts = 0;
+    final adapter = Adapter((r) async {
+      if (r.path.endsWith('push/config')) {
+        return response(200, {'enabled': false, 'fcmEnabled': true});
+      }
+      if (r.method == 'GET' && r.path.endsWith('push-devices')) {
+        return response(200, [
+          {'id': 'device-1', 'enabled': true},
+        ]);
+      }
+      if (r.method == 'POST') {
+        posts++;
+        return response(409, {'code': 1, 'message': 'rejected'});
+      }
+      return response(200, null);
+    });
+    final store = MemoryStore();
+    await store.write('push_device_owner', 'device-1');
+    final api = apiFor(adapter, store)
+      ..accessToken = 'test-access'
+      ..customer = {'id': 'owner'};
+    final writes = Writes(api);
+    final push = PushService(
+      api,
+      writes,
+      native: true,
+      settings: configured,
+      transport: transport,
+    );
+    await push.check();
+    transport.tokens.add('rejected-token');
+    for (var i = 0; i < 5; i++) {
+      await settle();
+    }
+    expect(posts, 1, reason: 'no automatic retry loop after a rejection');
+    expect(await store.read('push_token_pending_owner'), 'rejected-token');
+    push.dispose();
+    await transport.dispose();
+
+    // First registration result unknown (only Writes.pending knows it): a refresh must still be recorded.
+    final store2 = MemoryStore();
+    final api2 = apiFor(adapter, store2)
+      ..accessToken = 'test-access'
+      ..customer = {'id': 'owner'};
+    final writes2 = Writes(api2)
+      ..pending = PendingWrite(
+        owner: 'owner',
+        method: 'POST',
+        path: 'push-devices',
+        body: const <String, dynamic>{},
+        replayable: true,
+      );
+    final transport2 = FakePush();
+    final push2 = PushService(
+      api2,
+      writes2,
+      native: true,
+      settings: configured,
+      transport: transport2,
+    );
+    await push2.check();
+    transport2.tokens.add('newer-token');
+    await settle();
+    expect(await store2.read('push_token_pending_owner'), 'newer-token');
+    push2.dispose();
+    await transport2.dispose();
+  });
 }

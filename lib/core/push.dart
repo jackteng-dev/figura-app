@@ -209,6 +209,8 @@ class PushService extends ChangeNotifier {
         if (_disposed || generation != api.sessionGeneration) return;
         available = true;
         notice = '此裝置可啟用推播；實際送達依伺服器與通知權限設定。';
+        // App start / sign-in is the explicit retry point after a failed rotation.
+        _rotationFailed = false;
         unawaited(_syncPending().catchError((Object _) {}));
       }
     } catch (_) {
@@ -234,15 +236,23 @@ class PushService extends ChangeNotifier {
   Future<void> _rotate(String token) => _enqueue(() => _rotateOnce(token));
 
   /// Replays a recorded token once nothing else blocks it (read at run time, so a finished rotation is a no-op).
-  Future<void> _syncPending() => _enqueue(() async {
-    if (!api.signedIn) return;
+  Future<void> _syncPending({bool auto = false}) => _enqueue(() async {
+    // Checked when the queued sync runs: the failure that caused the trigger may be recorded only after it fired.
+    if (!api.signedIn || (auto && _rotationFailed)) return;
     final pending = await api.store.read(_pendingTokenKey);
     if (pending != null) await _rotateOnce(pending);
   });
 
+  bool _writesBlocked = false, _rotationFailed = false;
+
+  /// Auto-sync only on the transition "another write was pending → resolved", and not after a failed attempt
+  /// (a rejected registration must not loop). App start and sign-in still retry through check().
   void _writesChanged() {
-    if (writes.pending == null && !writes.busy && available && !_loggingOut) {
-      unawaited(_syncPending().catchError((Object _) {}));
+    final blocked = writes.pending != null || writes.busy;
+    final released = _writesBlocked && !blocked;
+    _writesBlocked = blocked;
+    if (released && !_rotationFailed && available && !_loggingOut) {
+      unawaited(_syncPending(auto: true).catchError((Object _) {}));
     }
   }
 
@@ -259,7 +269,14 @@ class PushService extends ChangeNotifier {
           pendingKey = _pendingTokenKey,
           retiringKey = _retiringKey;
       final old = await api.store.read(key);
-      if (old == null && await api.store.read(pendingKey) == null) return;
+      // Nothing to rotate unless push is enabled here: a device ID, a recorded token, or the first registration
+      // still awaiting its unknown result (its retry would otherwise leave this newer token unsynced).
+      final firstRegistration = writes.pending?.path == 'push-devices';
+      if (old == null &&
+          await api.store.read(pendingKey) == null &&
+          !firstRegistration) {
+        return;
+      }
       await api.store.write(pendingKey, token);
       if (writes.pending != null || writes.busy) return;
       if (old != null) {
@@ -290,7 +307,9 @@ class PushService extends ChangeNotifier {
       if (await api.store.read(pendingKey) == token) {
         await api.store.delete(pendingKey);
       }
+      _rotationFailed = false;
     } catch (_) {
+      _rotationFailed = true;
       _setNotice('推播註冊失敗，請核對未完成操作後重試。');
     }
   }
