@@ -2938,4 +2938,66 @@ class AppLocalizationsJa extends AppLocalizations {
   String ui841(String p0) {
     return '在庫品注文：$p0';
   }
+
+  @override
+  String get ui842 => '外部ブラウザで認証を待っています。完了後、アプリに戻ってください。';
+
+  @override
+  String get ui843 => '認証の有効期限が切れました。もう一度お試しください。';
+
+  @override
+  String get ui844 => '認証ページを開けませんでした。もう一度お試しください。';
+
+  @override
+  String get ui845 =>
+      'この Google／LINE アカウントは未連携です。まずパスワードでログインし、アカウント設定で連携してください。';
+
+  @override
+  String get ui846 => 'アカウントを連携しました。';
+
+  @override
+  String get ui847 => '認証をキャンセルしました。もう一度お試しいただけます。';
+
+  @override
+  String get ui848 => '外部アカウントの認証に失敗しました。もう一度お試しください。';
+
+  @override
+  String get ui849 => 'この端末では Android プッシュ通知が未設定、または現在のプラットフォームは非対応です。';
+
+  @override
+  String get ui850 => 'サーバーでプッシュ通知が利用できません。しばらくしてからお試しください。';
+
+  @override
+  String get ui851 => 'プッシュ通知の登録に失敗しました。未確認の操作を確認してから再試行してください。';
+
+  @override
+  String get ui852 => 'この端末でプッシュ通知を有効にできます。配信はサーバー設定と通知権限によって異なります。';
+
+  @override
+  String get ui853 => '通知が許可されていません。システム設定で通知を許可してから再試行してください。';
+
+  @override
+  String get ui854 => 'この端末でプッシュ通知を有効にしました。';
+
+  @override
+  String ui855(String p0) {
+    return '$p0 と連携';
+  }
+
+  @override
+  String ui856(String p0) {
+    return '$p0 でログイン';
+  }
+
+  @override
+  String get ui857 => '認証をキャンセル';
+
+  @override
+  String get ui858 => '連携するには現在のパスワードを確認してください';
+
+  @override
+  String get ui859 => '認証に進む';
+
+  @override
+  String get ui860 => 'この端末でプッシュ通知を有効にする';
 }

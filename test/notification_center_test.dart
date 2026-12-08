@@ -303,7 +303,7 @@ void main() {
         );
       });
       await mount(tester, a, devicesPath);
-      expect(find.text(pushBuildNotice), findsOneWidget);
+      expect(find.text('此裝置未設定 Android 推播，或目前平台不支援。'), findsOneWidget);
       expect(find.text('FCM · ******123456'), findsOneWidget);
       expect(find.textContaining('secret-token'), findsNothing);
       await tap(tester, '移除裝置');
@@ -537,7 +537,7 @@ void main() {
       // The account list is longer since P11; scroll in small steps so lazily built entries are not skipped.
       await tester.scrollUntilVisible(find.text('推播裝置'), 40, continuous: true);
       await tap(tester, '推播裝置');
-      expect(find.text(pushBuildNotice), findsOneWidget);
+      expect(find.text('此裝置未設定 Android 推播，或目前平台不支援。'), findsOneWidget);
       session.router.go('/account');
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('已綁定帳號'), 40, continuous: true);

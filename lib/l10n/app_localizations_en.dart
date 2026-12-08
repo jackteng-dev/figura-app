@@ -2992,4 +2992,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String ui841(String p0) {
     return 'In-stock order: $p0';
   }
+
+  @override
+  String get ui842 =>
+      'Waiting for authorization in your browser. Return to the app when finished.';
+
+  @override
+  String get ui843 => 'Authorization timed out. Please try again.';
+
+  @override
+  String get ui844 =>
+      'Could not open the authorization page. Please try again.';
+
+  @override
+  String get ui845 =>
+      'This Google/LINE account is not linked. Sign in with your password, then link it in account settings.';
+
+  @override
+  String get ui846 => 'Account linked.';
+
+  @override
+  String get ui847 => 'Authorization canceled. You can try again.';
+
+  @override
+  String get ui848 => 'Account authorization failed. Please try again.';
+
+  @override
+  String get ui849 =>
+      'Android push is not configured on this device, or this platform is unsupported.';
+
+  @override
+  String get ui850 =>
+      'Push notifications are unavailable on the server. Please try again later.';
+
+  @override
+  String get ui851 =>
+      'Push registration failed. Review any pending operation before retrying.';
+
+  @override
+  String get ui852 =>
+      'Push is available on this device. Delivery depends on server settings and notification permission.';
+
+  @override
+  String get ui853 =>
+      'Notifications are not allowed. Enable them in system settings and try again.';
+
+  @override
+  String get ui854 => 'Push enabled on this device.';
+
+  @override
+  String ui855(String p0) {
+    return 'Link $p0';
+  }
+
+  @override
+  String ui856(String p0) {
+    return 'Sign in with $p0';
+  }
+
+  @override
+  String get ui857 => 'Cancel authorization';
+
+  @override
+  String get ui858 => 'Verify your current password to link an account';
+
+  @override
+  String get ui859 => 'Continue to authorization';
+
+  @override
+  String get ui860 => 'Enable push on this device';
 }

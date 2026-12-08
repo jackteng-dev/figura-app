@@ -2929,6 +2929,67 @@ class AppLocalizationsZh extends AppLocalizations {
   String ui841(String p0) {
     return '現貨訂單：$p0';
   }
+
+  @override
+  String get ui842 => '正在等待外部瀏覽器授權。完成後請返回 App。';
+
+  @override
+  String get ui843 => '授權已逾時，請重試。';
+
+  @override
+  String get ui844 => '無法開啟授權頁面，請重試。';
+
+  @override
+  String get ui845 => '此 Google／LINE 帳號尚未綁定，請先用帳號密碼登入，再到帳號設定綁定';
+
+  @override
+  String get ui846 => '第三方帳號已綁定。';
+
+  @override
+  String get ui847 => '已取消授權，可以重試。';
+
+  @override
+  String get ui848 => '第三方授權失敗，請重試。';
+
+  @override
+  String get ui849 => '此裝置未設定 Android 推播，或目前平台不支援。';
+
+  @override
+  String get ui850 => '伺服器尚未開放推播，請稍後重試。';
+
+  @override
+  String get ui851 => '推播註冊失敗，請核對未完成操作後重試。';
+
+  @override
+  String get ui852 => '此裝置可啟用推播；實際送達依伺服器與通知權限設定。';
+
+  @override
+  String get ui853 => '通知權限未開啟，請到系統設定允許通知後重試。';
+
+  @override
+  String get ui854 => '已在此裝置啟用推播。';
+
+  @override
+  String ui855(String p0) {
+    return '綁定 $p0';
+  }
+
+  @override
+  String ui856(String p0) {
+    return '使用 $p0 登入';
+  }
+
+  @override
+  String get ui857 => '取消授權';
+
+  @override
+  String get ui858 => '綁定前請驗證目前密碼';
+
+  @override
+  String get ui859 => '繼續授權';
+
+  @override
+  String get ui860 => '在此裝置啟用推播';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4548,4 +4609,65 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String ui841(String p0) {
     return '現貨訂單：$p0';
   }
+
+  @override
+  String get ui842 => '正在等待外部瀏覽器授權。完成後請返回 App。';
+
+  @override
+  String get ui843 => '授權已逾時，請重試。';
+
+  @override
+  String get ui844 => '無法開啟授權頁面，請重試。';
+
+  @override
+  String get ui845 => '此 Google／LINE 帳號尚未綁定，請先用帳號密碼登入，再到帳號設定綁定';
+
+  @override
+  String get ui846 => '第三方帳號已綁定。';
+
+  @override
+  String get ui847 => '已取消授權，可以重試。';
+
+  @override
+  String get ui848 => '第三方授權失敗，請重試。';
+
+  @override
+  String get ui849 => '此裝置未設定 Android 推播，或目前平台不支援。';
+
+  @override
+  String get ui850 => '伺服器尚未開放推播，請稍後重試。';
+
+  @override
+  String get ui851 => '推播註冊失敗，請核對未完成操作後重試。';
+
+  @override
+  String get ui852 => '此裝置可啟用推播；實際送達依伺服器與通知權限設定。';
+
+  @override
+  String get ui853 => '通知權限未開啟，請到系統設定允許通知後重試。';
+
+  @override
+  String get ui854 => '已在此裝置啟用推播。';
+
+  @override
+  String ui855(String p0) {
+    return '綁定 $p0';
+  }
+
+  @override
+  String ui856(String p0) {
+    return '使用 $p0 登入';
+  }
+
+  @override
+  String get ui857 => '取消授權';
+
+  @override
+  String get ui858 => '綁定前請驗證目前密碼';
+
+  @override
+  String get ui859 => '繼續授權';
+
+  @override
+  String get ui860 => '在此裝置啟用推播';
 }

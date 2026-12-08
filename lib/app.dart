@@ -24,6 +24,7 @@ import 'features/promotions.dart';
 import 'features/reviews.dart';
 import 'features/shipments.dart';
 import 'features/shopping.dart';
+import 'features/native_integrations.dart';
 import 'features/support.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -71,7 +72,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+          GoRoute(
+            path: '/login',
+            builder: (_, s) =>
+                LoginScreen(initialChallenge: s.extra as String?),
+          ),
           GoRoute(
             path: '/calendar',
             builder: (_, _) => const ReleaseCalendarScreen(),
@@ -364,22 +369,24 @@ class ShopShell extends ConsumerWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Column(
-              children: [
-                if (writes.pending != null) const PendingBanner(),
-                Expanded(
-                  child: KeyedSubtree(
-                    key: ValueKey(
-                      '${writes.revision}/${Localizations.localeOf(context)}',
+      body: NativeIntegrations(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Column(
+                children: [
+                  if (writes.pending != null) const PendingBanner(),
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: ValueKey(
+                        '${writes.revision}/${Localizations.localeOf(context)}',
+                      ),
+                      child: child,
                     ),
-                    child: child,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

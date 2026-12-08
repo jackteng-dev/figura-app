@@ -86,6 +86,28 @@ class ShopApi extends ChangeNotifier {
     // No logging, persistent cookie jar, or general retry interceptors.
   }
   bool get signedIn => customer != null && accessToken != null;
+  int get sessionGeneration => _generation;
+  Future<void> Function()? beforeLogout;
+
+  Future<String> deviceId() async {
+    final device = await store.read('device_id') ?? const Uuid().v4();
+    await store.write('device_id', device);
+    return device;
+  }
+
+  Future<dynamic> oidcRequest(String method, String path, {Json? body}) => _raw(
+    method,
+    'mobile/customer/auth/oidc/$path',
+    body: body,
+    token: signedIn ? accessToken : null,
+  );
+
+  Future<bool> acceptOidcSession(Json session, int generation) async {
+    if (generation != _generation) return false;
+    await _accept(session, generation);
+    return generation == _generation && signedIn;
+  }
+
   Future<dynamic> _raw(
     String method,
     String path, {
@@ -411,6 +433,11 @@ class ShopApi extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    try {
+      await beforeLogout?.call();
+    } catch (_) {
+      // Push cleanup is best effort; local sign-out must always proceed.
+    }
     final refreshing = _refreshing;
     ++_generation;
     accessToken = null;
@@ -564,6 +591,16 @@ class Writes extends ChangeNotifier {
     try {
       await api.store.write(key, jsonEncode(p.toJson()));
       final result = await api.request(p.method, p.path, body: p.body);
+      if (p.method == 'POST' &&
+          p.path == 'push-devices' &&
+          p.body['kind'] == 'FCM') {
+        final id = object(result)['id'];
+        if (id is String && id.isNotEmpty) {
+          // Also retain the device ID when an unknown registration is replayed
+          // from PendingBanner after a restart, for this original customer only.
+          await api.store.write('push_device_${p.owner}', id);
+        }
+      }
       // Acknowledged writes never remain retryable because a later GET fails.
       await api.store.delete(key);
       pending = null;
