@@ -1511,4 +1511,1431 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ui425 => 'アカウントとプライバシー';
+
+  @override
+  String get ui426 => '出荷情報が更新されました';
+
+  @override
+  String ui427(String p0, String p1) {
+    return '在庫品 $p0 × $p1';
+  }
+
+  @override
+  String ui428(String p0, String p1, String p2) {
+    return '予約品 $p0（$p1）× $p2';
+  }
+
+  @override
+  String ui429(String p0) {
+    return 'パーソナライズ：$p0';
+  }
+
+  @override
+  String get ui430 => 'オン';
+
+  @override
+  String get ui431 => 'オフ';
+
+  @override
+  String ui432(String p0, String p1, String p2, String p3) {
+    return '誕生日：$p0\n自分の紹介コード：$p1\n紹介コードの入力可否：$p2\n$p3';
+  }
+
+  @override
+  String get ui433 => '未発行';
+
+  @override
+  String ui434(String p0) {
+    return '入力済みの紹介コード：$p0\n現在入力できない場合は再送信しないでください。結果が不明な場合はサポートにお問い合わせください。';
+  }
+
+  @override
+  String ui435(String p0) {
+    return '現在のお気に入り：$p0';
+  }
+
+  @override
+  String ui436(String p0) {
+    return '未読通知：$p0件';
+  }
+
+  @override
+  String ui437(String p0, String p1) {
+    return 'ニックネーム機能は終了しました。この変更は再送信されません。\nメール：$p0\n電話：$p1';
+  }
+
+  @override
+  String get ui438 => 'APIのURLはHTTPSを使用し、末尾を /figura/api/ にしてください';
+
+  @override
+  String get ui439 => '操作を認証できません。しばらくしてから再試行してください。';
+
+  @override
+  String get ui440 => '確認待ち';
+
+  @override
+  String get ui441 => '支払い待ち';
+
+  @override
+  String get ui442 => '支払い済み';
+
+  @override
+  String get ui443 => '期限切れ';
+
+  @override
+  String get ui444 => '返金済み';
+
+  @override
+  String get ui445 => '発送待ち';
+
+  @override
+  String get ui446 => '発送済み';
+
+  @override
+  String get ui447 => '配達済み';
+
+  @override
+  String get ui448 => '入荷待ち';
+
+  @override
+  String get ui449 => '入荷・割当済み';
+
+  @override
+  String get ui450 => 'シミュレーション結果待ち';
+
+  @override
+  String get ui451 => '支払い成功';
+
+  @override
+  String get ui452 => '支払い失敗';
+
+  @override
+  String get ui453 => '手動確認待ち';
+
+  @override
+  String get ui454 => '申請済み';
+
+  @override
+  String get ui455 => '検品済み';
+
+  @override
+  String get ui456 => '却下済み';
+
+  @override
+  String get ui457 => '有効：ログインにはパスワードと認証アプリの6桁のコードが必要です。';
+
+  @override
+  String get ui458 => '無効です。有効にすると、ログイン時にパスワードと認証コードが必要になり、安全性が高まります。';
+
+  @override
+  String get ui459 => '現在のパスワードを入力してください';
+
+  @override
+  String get ui460 => 'アプリに表示された6桁のコードを入力';
+
+  @override
+  String get ui461 => '現在のパスワード';
+
+  @override
+  String get ui462 => '認証コードまたはバックアップコード';
+
+  @override
+  String get ui463 => '6桁の認証コードを入力';
+
+  @override
+  String get ui464 => 'ログイン中の端末';
+
+  @override
+  String get ui465 => '最近のセキュリティ履歴';
+
+  @override
+  String get ui466 => 'マーケティング通知';
+
+  @override
+  String get ui467 => 'アカウント削除';
+
+  @override
+  String get ui468 => '理由（任意）';
+
+  @override
+  String get ui469 => '認証コード';
+
+  @override
+  String get ui470 => '認証中…';
+
+  @override
+  String get ui471 => '認証してログイン';
+
+  @override
+  String get ui472 =>
+      'このバージョンではプッシュ通知は利用できません。現在のサービスはシミュレーションで、通知は実際には送信されません。';
+
+  @override
+  String get ui473 => '未提供';
+
+  @override
+  String get ui474 => '有効にする';
+
+  @override
+  String get ui475 => '無効';
+
+  @override
+  String ui476(String p0, String p1) {
+    return '$p0 · 連携日 $p1';
+  }
+
+  @override
+  String get ui477 => 'プッシュ通知端末はありません';
+
+  @override
+  String get ui478 => '端末を削除';
+
+  @override
+  String get ui479 => '連携解除にはパスワードの再認証が必要です。ログイン方法を少なくとも1つ残してください。';
+
+  @override
+  String get ui480 => '外部アカウントの連携はありません';
+
+  @override
+  String ui481(String p0) {
+    return '連携日 $p0';
+  }
+
+  @override
+  String get ui482 => '連携解除';
+
+  @override
+  String get ui483 => '元のアカウントで操作してください';
+
+  @override
+  String get ui484 => 'パスワードが正しくありません';
+
+  @override
+  String get ui485 => '試行回数が多すぎます。10分後に再試行してください。';
+
+  @override
+  String get ui486 => 'ログイン方法を少なくとも1つ残してください';
+
+  @override
+  String ui487(String p0) {
+    return '$p0との連携を解除しますか？';
+  }
+
+  @override
+  String get ui488 => '解除後はこの外部アカウントでログインできなくなります。現在のパスワードを入力して確認してください。';
+
+  @override
+  String get ui489 => '連携解除を確定';
+
+  @override
+  String get ui490 => 'パーソナライズは閲覧履歴やおすすめに使用されます。オフにすると閲覧履歴がすぐに削除され、以後記録されません。';
+
+  @override
+  String get ui491 => 'パーソナライズ';
+
+  @override
+  String get ui492 => 'パーソナライズはオフです。閲覧履歴は記録されません。';
+
+  @override
+  String get ui493 => '閲覧履歴はありません';
+
+  @override
+  String get ui494 => '閲覧履歴をすべて削除';
+
+  @override
+  String get ui495 => '予約締切';
+
+  @override
+  String get ui496 => '入荷予定';
+
+  @override
+  String get ui497 => '商品スケジュール';
+
+  @override
+  String get ui498 => '前月';
+
+  @override
+  String get ui499 => '翌月';
+
+  @override
+  String get ui500 => '今月の発売・予約予定はありません';
+
+  @override
+  String ui501(String p0) {
+    return '$p0（日付未定）';
+  }
+
+  @override
+  String get ui502 => '（予定）';
+
+  @override
+  String get ui503 => 'お気に入りはありません';
+
+  @override
+  String get ui504 => '価格確認待ち';
+
+  @override
+  String get ui505 => '注文通知';
+
+  @override
+  String get ui506 => '予約通知';
+
+  @override
+  String get ui507 => 'アプリ内通知';
+
+  @override
+  String get ui508 => 'プッシュ通知';
+
+  @override
+  String ui509(String p0) {
+    return 'バージョン：$p0';
+  }
+
+  @override
+  String get ui510 =>
+      'カテゴリ別に通知方法を設定できます。注文・予約のアプリ内通知は常にオンです。キャンペーン通知は初期設定でオフです。';
+
+  @override
+  String get ui511 => 'メール通知を受け取るにはメール認証が必要です';
+
+  @override
+  String get ui512 => 'テスト環境のため、メールは実際には送信されません。';
+
+  @override
+  String get ui513 => 'このバージョンではプッシュ通知は利用できません。現在のサービスはシミュレーションです。';
+
+  @override
+  String get ui514 => '常にオン';
+
+  @override
+  String get ui515 => '設定が別の端末で変更されました';
+
+  @override
+  String get ui516 => '通知';
+
+  @override
+  String get ui517 => '通知はありません';
+
+  @override
+  String get ui518 => 'すべて既読にする';
+
+  @override
+  String get ui519 => '個人用発票';
+
+  @override
+  String get ui520 => '法人用発票';
+
+  @override
+  String get ui521 => '寄付用発票';
+
+  @override
+  String get ui522 => '載具を使用しない';
+
+  @override
+  String get ui523 => '携帯バーコード';
+
+  @override
+  String get ui524 => '自然人証明書';
+
+  @override
+  String get ui525 => '会員載具';
+
+  @override
+  String get ui526 => '模擬発票です。政府発行の電子発票ではありません';
+
+  @override
+  String get ui527 => '発票の種類を確認中';
+
+  @override
+  String get ui528 => '載具を確認中';
+
+  @override
+  String ui529(String p0) {
+    return '載具番号：$p0';
+  }
+
+  @override
+  String ui530(String p0) {
+    return '統一番号：$p0';
+  }
+
+  @override
+  String ui531(String p0) {
+    return '会社名：$p0';
+  }
+
+  @override
+  String ui532(String p0) {
+    return '寄付コード：$p0';
+  }
+
+  @override
+  String get ui533 => '携帯バーコードは / に続く7桁の英大文字・数字または + - . を入力してください';
+
+  @override
+  String get ui534 => '自然人証明書は英大文字2文字と数字14桁を入力してください';
+
+  @override
+  String get ui535 => '会員載具には自分の会員番号のみ使用できます';
+
+  @override
+  String get ui536 =>
+      '自動発行が有効な場合、支払い完了時の設定で発行します。予約金方式の予約は残金完済後に発行します。発行済みの発票は元の設定を保持します。';
+
+  @override
+  String get ui537 => '発票の種類';
+
+  @override
+  String get ui538 => '載具の種類';
+
+  @override
+  String get ui539 => '載具番号';
+
+  @override
+  String get ui540 => '/ に続く7桁の英大文字・数字または + - .';
+
+  @override
+  String get ui541 => '英大文字2文字と数字14桁';
+
+  @override
+  String get ui542 => '法人用発票には有効な統一番号と会社名が必要です。載具や寄付との併用はできません。';
+
+  @override
+  String get ui543 => '統一番号';
+
+  @override
+  String get ui544 => '8桁の数字。統一番号のチェックサムに適合する必要があります';
+
+  @override
+  String get ui545 => 'チェックディジットを含む有効な8桁の統一番号を入力してください';
+
+  @override
+  String get ui546 => '会社名';
+
+  @override
+  String get ui547 => '必須、120文字以内';
+
+  @override
+  String get ui548 => '会社名は必須です。120文字以内で入力してください';
+
+  @override
+  String get ui549 => '寄付用発票では載具を併用できません。';
+
+  @override
+  String get ui550 => '寄付コード';
+
+  @override
+  String get ui551 => '3～7桁の数字';
+
+  @override
+  String get ui552 => '寄付コードは3～7桁の数字で入力してください';
+
+  @override
+  String get ui553 => '発票設定を保存';
+
+  @override
+  String get ui554 => '発票設定が変更されたため再読み込みしました。確認してから再度保存してください。';
+
+  @override
+  String get ui555 => '発票設定を保存しました';
+
+  @override
+  String get ui556 => '発票はありません';
+
+  @override
+  String get ui557 => 'シミュレーション';
+
+  @override
+  String get ui558 => '発行済み';
+
+  @override
+  String get ui559 => '無効化済み';
+
+  @override
+  String get ui560 => '状態確認待ち';
+
+  @override
+  String get ui561 => '予約注文';
+
+  @override
+  String ui562(String p0) {
+    return '発行日時：$p0';
+  }
+
+  @override
+  String ui563(String p0) {
+    return '無効化日時：$p0';
+  }
+
+  @override
+  String get ui564 => '発票金額（税込）';
+
+  @override
+  String get ui565 => '税額';
+
+  @override
+  String get ui566 => '値引き累計';
+
+  @override
+  String get ui567 => '値引き履歴はありません';
+
+  @override
+  String ui568(String p0) {
+    return '模擬値引き $p0';
+  }
+
+  @override
+  String ui569(String p0) {
+    return '値引き日時：$p0';
+  }
+
+  @override
+  String get ui570 => '購入特典';
+
+  @override
+  String get ui571 => '購入時の利用';
+
+  @override
+  String get ui572 => 'キャンセルによる返還';
+
+  @override
+  String get ui573 => '返金による返還';
+
+  @override
+  String get ui574 => '返金による特典回収';
+
+  @override
+  String get ui575 => 'ポイント失効';
+
+  @override
+  String get ui576 => '誕生日特典';
+
+  @override
+  String get ui577 => '紹介特典';
+
+  @override
+  String get ui578 => '手動調整';
+
+  @override
+  String get ui579 => '会員ポイントはまだ有効になっていません。ポイントやストアクレジットは利用できません。';
+
+  @override
+  String get ui580 => '会員ランク';
+
+  @override
+  String get ui581 => 'ランク未設定';
+
+  @override
+  String ui582(String p0) {
+    return 'ランク有効期限 $p0';
+  }
+
+  @override
+  String ui583(String p0) {
+    return '過去365日間の純購入額：$p0';
+  }
+
+  @override
+  String ui584(String p0) {
+    return '購入額の$p0%をポイント還元';
+  }
+
+  @override
+  String ui585(String p0) {
+    return '誕生日特典 $p0ポイント';
+  }
+
+  @override
+  String ui586(String p0, String p1) {
+    return '$p0まであと$p1';
+  }
+
+  @override
+  String get ui587 => '最高ランクに到達しています';
+
+  @override
+  String get ui588 => '1ポイント＝1台湾ドル';
+
+  @override
+  String ui589(String p0) {
+    return '30日以内に失効：$p0ポイント';
+  }
+
+  @override
+  String ui590(String p0) {
+    return '次回失効日：$p0';
+  }
+
+  @override
+  String get ui591 => 'ストアクレジット残高';
+
+  @override
+  String get ui592 => 'ストアクレジットに有効期限はありません。チャージ・出金・譲渡はできません。';
+
+  @override
+  String get ui593 => '誕生日';
+
+  @override
+  String get ui594 => '誕生日は一度だけ設定できます。訂正はサポートにお問い合わせください。';
+
+  @override
+  String ui595(String p0) {
+    return '設定済みの誕生日：$p0';
+  }
+
+  @override
+  String get ui596 => '誕生日（YYYY-MM-DD）';
+
+  @override
+  String get ui597 => '誕生日を設定';
+
+  @override
+  String get ui598 => '誕生日設定済み';
+
+  @override
+  String get ui599 => '有効な誕生日を入力してください（YYYY-MM-DD）';
+
+  @override
+  String get ui600 => '友達を紹介';
+
+  @override
+  String ui601(String p0) {
+    return '自分の紹介コード：$p0';
+  }
+
+  @override
+  String get ui602 => '紹介コードをコピーしました';
+
+  @override
+  String get ui603 => '紹介コードをコピー';
+
+  @override
+  String get ui604 => '紹介コードを発行';
+
+  @override
+  String get ui605 =>
+      '登録後30日以内かつ初回支払い前に、一度だけ紹介コードを入力できます。自分のコードは使用できません。特典は初回支払い成功後に付与されます。';
+
+  @override
+  String get ui606 => '友達の紹介コード';
+
+  @override
+  String get ui607 => '紹介コードを適用';
+
+  @override
+  String get ui608 => '紹介コードの形式が正しくありません';
+
+  @override
+  String get ui609 => '現在、紹介コードは入力できません';
+
+  @override
+  String get ui610 => 'アカウント明細';
+
+  @override
+  String get ui611 => 'ポイント明細';
+
+  @override
+  String get ui612 => 'ストアクレジット明細';
+
+  @override
+  String get ui613 => 'アカウント明細はありません';
+
+  @override
+  String get ui614 => '残高の変更';
+
+  @override
+  String ui615(String p0) {
+    return '変更後の残高：$p0';
+  }
+
+  @override
+  String ui616(String p0) {
+    return '残りポイント：$p0';
+  }
+
+  @override
+  String ui617(String p0) {
+    return '有効期限：$p0';
+  }
+
+  @override
+  String get ui618 => 'ポイント・ストアクレジット利用明細';
+
+  @override
+  String get ui619 => 'ポイント・ストアクレジットの利用はありません';
+
+  @override
+  String get ui620 => '返還済み';
+
+  @override
+  String get ui621 => 'すべての状態';
+
+  @override
+  String get ui622 => '支払い待ち';
+
+  @override
+  String get ui623 => '発送待ち';
+
+  @override
+  String get ui624 => '完了';
+
+  @override
+  String get ui625 => '返品手続き中';
+
+  @override
+  String get ui626 => '支払い確認中';
+
+  @override
+  String get ui627 => '新しい順';
+
+  @override
+  String get ui628 => '古い順';
+
+  @override
+  String get ui629 => '金額の高い順';
+
+  @override
+  String get ui630 => '金額の低い順';
+
+  @override
+  String get ui631 => 'すべて';
+
+  @override
+  String get ui632 => '条件に一致する注文はありません';
+
+  @override
+  String ui633(String p0, String p1, String p2) {
+    return '$p0など$p1種 · 計$p2点';
+  }
+
+  @override
+  String ui634(String p0, String p1) {
+    return '$p0 · 計$p1点';
+  }
+
+  @override
+  String ui635(String p0) {
+    return '予約金支払い済み。残金の支払期限：$p0';
+  }
+
+  @override
+  String get ui636 => '予約金支払い済み。残金支払い待ち。';
+
+  @override
+  String ui637(String p0) {
+    return '$p0までにお支払いください';
+  }
+
+  @override
+  String get ui638 => '支払い通知の手動確認待ち';
+
+  @override
+  String get ui639 => '注文合計';
+
+  @override
+  String ui640(String p0) {
+    return '作成 $p0';
+  }
+
+  @override
+  String ui641(String p0) {
+    return '支払期限 $p0';
+  }
+
+  @override
+  String get ui642 => '予約金支払い';
+
+  @override
+  String get ui643 => '支払い';
+
+  @override
+  String get ui644 => '予約金と残金';
+
+  @override
+  String get ui645 => '予約金';
+
+  @override
+  String get ui646 => '残金';
+
+  @override
+  String get ui647 => '未払いのまま注文が終了しました';
+
+  @override
+  String get ui648 => '予約金のお支払い後、入荷時に残金支払いをご案内します';
+
+  @override
+  String get ui649 => '残金支払い待ち';
+
+  @override
+  String get ui650 => '残金完済';
+
+  @override
+  String ui651(String p0) {
+    return '残金支払期限 $p0';
+  }
+
+  @override
+  String ui652(String p0) {
+    return '残金支払い $p0';
+  }
+
+  @override
+  String get ui653 => '注文時の商品情報';
+
+  @override
+  String get ui654 => '延期';
+
+  @override
+  String get ui655 => '変更';
+
+  @override
+  String get ui656 => 'お届け先情報';
+
+  @override
+  String get ui657 => '出荷状況';
+
+  @override
+  String ui658(String p0) {
+    return '$p0点割当済み';
+  }
+
+  @override
+  String ui659(String p0) {
+    return '模擬配送 $p0';
+  }
+
+  @override
+  String ui660(String p0) {
+    return '発送 $p0';
+  }
+
+  @override
+  String ui661(String p0) {
+    return '配達 $p0';
+  }
+
+  @override
+  String get ui662 => '返金状況';
+
+  @override
+  String ui663(String p0) {
+    return '模擬全額返金 $p0';
+  }
+
+  @override
+  String get ui664 => '返品状況';
+
+  @override
+  String get ui665 => '注文をキャンセル';
+
+  @override
+  String get ui666 => 'この注文をキャンセルしますか？';
+
+  @override
+  String get ui667 => 'キャンセルすると確保済みの在庫や予約枠が解放されます。';
+
+  @override
+  String get ui668 => 'キャンセルを確定';
+
+  @override
+  String get ui669 => '模擬決済';
+
+  @override
+  String get ui670 => '取引フローのテスト専用です。実際の請求は発生しません。';
+
+  @override
+  String get ui671 => '模擬決済は現在無効です';
+
+  @override
+  String ui672(String p0) {
+    return '残金の模擬決済を作成（$p0）';
+  }
+
+  @override
+  String ui673(String p0) {
+    return '予約金の模擬決済を作成（$p0）';
+  }
+
+  @override
+  String ui674(String p0) {
+    return '模擬決済を作成（$p0）';
+  }
+
+  @override
+  String get ui675 => '模擬決済を作成';
+
+  @override
+  String get ui676 => 'ECPayテストカード · ';
+
+  @override
+  String get ui677 => '予約金 · ';
+
+  @override
+  String get ui678 => '残金 · ';
+
+  @override
+  String get ui679 => 'このECPayテスト決済はウェブサイトで開始されました。サイトで完了するか、結果をお待ちください。';
+
+  @override
+  String get ui680 => '成功をシミュレート';
+
+  @override
+  String get ui681 => '失敗をシミュレート';
+
+  @override
+  String get ui682 => '準備中';
+
+  @override
+  String get ui683 => '発送可能';
+
+  @override
+  String get ui684 => '発送済み（テスト配送）';
+
+  @override
+  String get ui685 => '配達済み（テスト配送）';
+
+  @override
+  String get ui686 => '送料の店舗管理者確認待ち';
+
+  @override
+  String get ui687 => '残金支払い待ち';
+
+  @override
+  String get ui688 => '予約品の入荷待ち';
+
+  @override
+  String get ui689 => '配送';
+
+  @override
+  String ui690(String p0, String p1) {
+    return '受取店舗：$p0 $p1（テスト店舗）';
+  }
+
+  @override
+  String ui691(String p0, String p1, String p2, String p3) {
+    return 'お届け先：$p0 $p1$p2$p3';
+  }
+
+  @override
+  String ui692(String p0, String p1) {
+    return '受取人：$p0 · $p1';
+  }
+
+  @override
+  String get ui693 => '荷物の送料';
+
+  @override
+  String ui694(String p0) {
+    return 'ほか$p0件の注文と、すべて発送可能になってからまとめて発送';
+  }
+
+  @override
+  String ui695(String p0) {
+    return 'テスト追跡番号 $p0（実際の配送はありません）';
+  }
+
+  @override
+  String get ui696 => '利用可能';
+
+  @override
+  String get ui697 => '注文で確保中';
+
+  @override
+  String get ui698 => '使用済み';
+
+  @override
+  String get ui699 => '取り消し済み';
+
+  @override
+  String get ui700 => '現在キャンペーンはありません';
+
+  @override
+  String get ui701 => 'カートの購入手続きで自動計算';
+
+  @override
+  String get ui702 => '会員クーポンセンターで取得してください';
+
+  @override
+  String get ui703 => '上限に達しました';
+
+  @override
+  String get ui704 => 'クーポン取得';
+
+  @override
+  String get ui705 => 'クーポンはありません';
+
+  @override
+  String get ui706 => '現在利用できません';
+
+  @override
+  String get ui707 => 'カートの購入手続きで選択してください';
+
+  @override
+  String get ui708 => '現在利用できません。購入手続きで利用条件をご確認ください。';
+
+  @override
+  String get ui709 => '取得できるキャンペーンはありません';
+
+  @override
+  String get ui710 => '取得済み';
+
+  @override
+  String get ui711 => 'クーポンを取得';
+
+  @override
+  String get ui712 => 'クーポンを取得しました。「利用可能」タブをご確認ください。';
+
+  @override
+  String get ui713 => 'この注文の商品';
+
+  @override
+  String get ui714 => '割引の内訳';
+
+  @override
+  String get ui715 => '割引の内訳はありません';
+
+  @override
+  String ui716(String p0) {
+    return '商品：$p0';
+  }
+
+  @override
+  String get ui717 => '取り消し済み';
+
+  @override
+  String get ui718 => '審査中';
+
+  @override
+  String get ui719 => '公開済み';
+
+  @override
+  String get ui720 => '承認されませんでした';
+
+  @override
+  String get ui721 => '非表示';
+
+  @override
+  String get ui722 => 'レビューはありません';
+
+  @override
+  String get ui723 => '発送済みで全額返金されていない自分の注文が対象です。商品詳細からレビューを投稿してください。';
+
+  @override
+  String ui724(String p0) {
+    return '星$p0';
+  }
+
+  @override
+  String get ui725 => 'レビューを編集・削除';
+
+  @override
+  String get ui726 => '商品を見る';
+
+  @override
+  String get ui727 => '商品は現在非公開です';
+
+  @override
+  String get ui728 => 'この商品は現在非公開のため、レビューを投稿できません。';
+
+  @override
+  String get ui729 => 'レビューは削除されました。復元や再作成はできません。';
+
+  @override
+  String get ui730 => '発送済みで全額返金されていない自分の注文が必要です。投稿・編集後は再審査となります。';
+
+  @override
+  String ui731(String p0, String p1) {
+    return '$p0（星$p1）';
+  }
+
+  @override
+  String get ui732 => '商品が販売終了または非公開のため、このレビューは削除のみ可能です。';
+
+  @override
+  String get ui733 => '現在はテキストレビューのみ対応しています。画像アップロードは今後対応予定です。';
+
+  @override
+  String ui734(String p0) {
+    return '画像$p0枚を添付済みです。文章を編集しても画像は保持されます。';
+  }
+
+  @override
+  String get ui735 => '評価';
+
+  @override
+  String get ui736 => 'レビュータイトル（任意）';
+
+  @override
+  String get ui737 => 'タイトルは60文字以内で入力してください';
+
+  @override
+  String get ui738 => 'レビュー本文';
+
+  @override
+  String get ui739 => 'レビュー本文は10～2000文字で入力してください';
+
+  @override
+  String get ui740 => 'レビューを送信';
+
+  @override
+  String get ui741 => 'レビューを削除';
+
+  @override
+  String get ui742 => 'このレビューを削除しますか？';
+
+  @override
+  String get ui743 => '削除後は復元や再作成ができません。文章と画像が削除されます。';
+
+  @override
+  String get ui744 => '削除を確定';
+
+  @override
+  String get ui745 => '残金待ち';
+
+  @override
+  String get ui746 => '支払い確認中または返品手続き中';
+
+  @override
+  String get ui747 => '送料を負担する注文がキャンセルされました。サポートにお問い合わせください。';
+
+  @override
+  String ui748(String p0) {
+    return '待機中 · $p0';
+  }
+
+  @override
+  String get ui749 => '理由確認待ち';
+
+  @override
+  String get ui750 => '統合済み';
+
+  @override
+  String get ui751 => '送料差額';
+
+  @override
+  String ui752(String p0, String p1) {
+    return '$p0 · $p1\n現在、自動返金は行われません。';
+  }
+
+  @override
+  String get ui753 => '店舗の審査待ち';
+
+  @override
+  String get ui754 => '模擬充当を記録済み';
+
+  @override
+  String get ui755 => '完了';
+
+  @override
+  String get ui756 => '確認しました';
+
+  @override
+  String ui757(String p0) {
+    return '出荷$p0件を統合';
+  }
+
+  @override
+  String get ui758 =>
+      '配送のみをまとめ、注文金額や支払いは変更しません。送料差額は店舗が審査します。現在、自動返金は行われません。\n\n配送方法とお届け先が一致する必要があります。一時保管中の出荷がある場合、統合後は最も早い保管期限が適用されます。';
+
+  @override
+  String get ui759 => '統合を確定';
+
+  @override
+  String ui760(String p0) {
+    return '出荷 $p0';
+  }
+
+  @override
+  String get ui761 => '配送追跡';
+
+  @override
+  String ui762(String p0) {
+    return '配送方法：$p0';
+  }
+
+  @override
+  String get ui763 => '商品金額';
+
+  @override
+  String ui764(String p0) {
+    return '保管期限 $p0';
+  }
+
+  @override
+  String get ui765 => '含まれる注文';
+
+  @override
+  String get ui766 => 'まとめて配送';
+
+  @override
+  String get ui767 => '倉庫に一時保管';
+
+  @override
+  String get ui768 => '保管を終了して発送を手配';
+
+  @override
+  String ui769(String p0) {
+    return '保管期間中は発送されません。期限は$p0日です（テスト設定。正式な規定は未確定）。';
+  }
+
+  @override
+  String ui770(String p0) {
+    return '$p0件選択中（統合には2～10件必要）';
+  }
+
+  @override
+  String get ui771 => '選択した出荷を統合';
+
+  @override
+  String get ui772 => '出荷はありません';
+
+  @override
+  String get ui773 => '返品・交換／不良品';
+
+  @override
+  String get ui774 => 'アカウント';
+
+  @override
+  String get ui775 => '商品';
+
+  @override
+  String get ui776 => 'サポートの返信待ち';
+
+  @override
+  String get ui777 => 'サポート返信済み';
+
+  @override
+  String get ui778 => '解決済み';
+
+  @override
+  String get ui779 => 'お問い合わせはありません';
+
+  @override
+  String get ui780 => 'お問い合わせを作成';
+
+  @override
+  String get ui781 => '回答を取得できません。しばらくしてから再試行してください。';
+
+  @override
+  String get ui782 => '公開済みのポリシーのみを参照し、注文は照会しません。このページに質問と回答は保存されません。';
+
+  @override
+  String get ui783 => 'ポリシーに関する質問';
+
+  @override
+  String get ui784 => '質問を2～500文字で入力してください';
+
+  @override
+  String get ui785 => 'ポリシーアシスタントに質問';
+
+  @override
+  String get ui786 => '回答';
+
+  @override
+  String get ui787 => 'ポリシー';
+
+  @override
+  String get ui788 => '関連するポリシーが見つかりません';
+
+  @override
+  String get ui789 => 'サポートにお問い合わせください。お問い合わせの作成にはログインが必要です。';
+
+  @override
+  String get ui790 => 'サポートへ';
+
+  @override
+  String get ui791 => 'AIがポリシーページを要約しています。内容はポリシーの原文を優先します';
+
+  @override
+  String get ui792 => 'カテゴリ';
+
+  @override
+  String get ui793 => '件名';
+
+  @override
+  String get ui794 => '件名を入力してください';
+
+  @override
+  String get ui795 => '内容';
+
+  @override
+  String get ui796 => '注文の関連付けなし（任意）';
+
+  @override
+  String ui797(String p0, String p1) {
+    return '関連する$p0注文：$p1';
+  }
+
+  @override
+  String get ui798 => '関連する注文を選択';
+
+  @override
+  String get ui799 => '関連付けを解除';
+
+  @override
+  String get ui800 => 'お問い合わせを送信';
+
+  @override
+  String get ui801 => '自分の注文を選択';
+
+  @override
+  String get ui802 => '注文が見つからない場合は戻ってください。注文を関連付けずに送信できます。';
+
+  @override
+  String get ui803 => '選択できる注文はありません。関連付けずに続行できます。';
+
+  @override
+  String ui804(String p0) {
+    return '関連する在庫品注文：$p0';
+  }
+
+  @override
+  String ui805(String p0) {
+    return '関連する予約注文：$p0';
+  }
+
+  @override
+  String ui806(String p0) {
+    return 'サポート · $p0';
+  }
+
+  @override
+  String get ui807 => 'お客様';
+
+  @override
+  String get ui808 => 'このお問い合わせは終了しています。新しいお問い合わせを作成してください。';
+
+  @override
+  String get ui809 => '新規作成';
+
+  @override
+  String get ui810 => '返信内容';
+
+  @override
+  String get ui811 => '返信を送信';
+
+  @override
+  String get ui812 => '集荷済み';
+
+  @override
+  String get ui813 => '輸送中';
+
+  @override
+  String get ui814 => '店舗到着';
+
+  @override
+  String get ui815 => '配達中';
+
+  @override
+  String get ui816 => '配送トラブル';
+
+  @override
+  String get ui817 => '返送済み';
+
+  @override
+  String get ui818 => 'テスト配送です。実際の物流情報ではありません';
+
+  @override
+  String ui819(String p0) {
+    return '出荷：$p0';
+  }
+
+  @override
+  String ui820(String p0) {
+    return '配送業者：$p0';
+  }
+
+  @override
+  String get ui821 => '未提供';
+
+  @override
+  String ui822(String p0) {
+    return '追跡番号：$p0';
+  }
+
+  @override
+  String get ui823 => '配送履歴はありません';
+
+  @override
+  String get ui824 => '規約審査中';
+
+  @override
+  String get ui825 => 'ポリシーやご案内はまだありません';
+
+  @override
+  String get ui826 => '顧客アプリはAndroidまたはiOSでご利用ください。ブラウザテストは専用のテスト画面を使用します。';
+
+  @override
+  String get ui827 => 'アプリ設定を読み込めません';
+
+  @override
+  String ui828(String p0, String p1) {
+    return '送料 $p0、$p1以上で送料無料';
+  }
+
+  @override
+  String ui829(String p0) {
+    return '送料 $p0';
+  }
+
+  @override
+  String ui830(String p0) {
+    return '予約金支払い $p0';
+  }
+
+  @override
+  String ui831(String p0) {
+    return '支払い $p0';
+  }
+
+  @override
+  String ui832(String p0, String p1, String p2, String p3, String p4) {
+    return '延期：$p0 ～ $p1 → $p2 ～ $p3。$p4';
+  }
+
+  @override
+  String ui833(String p0, String p1, String p2, String p3, String p4) {
+    return '変更：$p0 ～ $p1 → $p2 ～ $p3。$p4';
+  }
+
+  @override
+  String ui834(String p0) {
+    return '残りのバックアップコード：$p0';
+  }
+
+  @override
+  String ui835(String p0) {
+    return '$p0（現在の端末）';
+  }
+
+  @override
+  String ui836(String p0) {
+    return '現在の状態：$p0';
+  }
+
+  @override
+  String ui837(String p0) {
+    return '取り消し可能期間の終了：$p0';
+  }
+
+  @override
+  String ui838(String p0) {
+    return '先に完了してください：$p0';
+  }
+
+  @override
+  String ui839(String p0, String p1, String p2) {
+    return '$p0／$p1：$p2';
+  }
+
+  @override
+  String ui840(String p0) {
+    return '予約注文：$p0';
+  }
+
+  @override
+  String ui841(String p0) {
+    return '在庫品注文：$p0';
+  }
 }

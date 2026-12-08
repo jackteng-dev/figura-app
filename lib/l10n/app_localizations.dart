@@ -2854,6 +2854,2502 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'帳號與隱私'**
   String get ui425;
+
+  /// No description provided for @ui426.
+  ///
+  /// In zh, this message translates to:
+  /// **'出貨單已變更'**
+  String get ui426;
+
+  /// No description provided for @ui427.
+  ///
+  /// In zh, this message translates to:
+  /// **'現貨 {p0} × {p1}'**
+  String ui427(String p0, String p1);
+
+  /// No description provided for @ui428.
+  ///
+  /// In zh, this message translates to:
+  /// **'預購 {p0}（{p1}）× {p2}'**
+  String ui428(String p0, String p1, String p2);
+
+  /// No description provided for @ui429.
+  ///
+  /// In zh, this message translates to:
+  /// **'個人化：{p0}'**
+  String ui429(String p0);
+
+  /// No description provided for @ui430.
+  ///
+  /// In zh, this message translates to:
+  /// **'開'**
+  String get ui430;
+
+  /// No description provided for @ui431.
+  ///
+  /// In zh, this message translates to:
+  /// **'關'**
+  String get ui431;
+
+  /// No description provided for @ui432.
+  ///
+  /// In zh, this message translates to:
+  /// **'生日：{p0}\n我的推薦碼：{p1}\n可填寫推薦碼：{p2}\n{p3}'**
+  String ui432(String p0, String p1, String p2, String p3);
+
+  /// No description provided for @ui433.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未產生'**
+  String get ui433;
+
+  /// No description provided for @ui434.
+  ///
+  /// In zh, this message translates to:
+  /// **'原填寫推薦碼：{p0}\n若目前已無法填寫，請勿再送出；結果有疑問請聯絡客服。'**
+  String ui434(String p0);
+
+  /// No description provided for @ui435.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前收藏商品：{p0}'**
+  String ui435(String p0);
+
+  /// No description provided for @ui436.
+  ///
+  /// In zh, this message translates to:
+  /// **'未讀通知：{p0} 則'**
+  String ui436(String p0);
+
+  /// No description provided for @ui437.
+  ///
+  /// In zh, this message translates to:
+  /// **'暱稱功能已停用，這筆修改不會再送出。\nEmail：{p0}\n手機：{p1}'**
+  String ui437(String p0, String p1);
+
+  /// No description provided for @ui438.
+  ///
+  /// In zh, this message translates to:
+  /// **'API 位址需為 HTTPS，並以 /figura/api/ 結尾'**
+  String get ui438;
+
+  /// No description provided for @ui439.
+  ///
+  /// In zh, this message translates to:
+  /// **'無法取得操作驗證，請稍後重試'**
+  String get ui439;
+
+  /// No description provided for @ui440.
+  ///
+  /// In zh, this message translates to:
+  /// **'待確認'**
+  String get ui440;
+
+  /// No description provided for @ui441.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待付款'**
+  String get ui441;
+
+  /// No description provided for @ui442.
+  ///
+  /// In zh, this message translates to:
+  /// **'已付款'**
+  String get ui442;
+
+  /// No description provided for @ui443.
+  ///
+  /// In zh, this message translates to:
+  /// **'已逾期'**
+  String get ui443;
+
+  /// No description provided for @ui444.
+  ///
+  /// In zh, this message translates to:
+  /// **'已退款'**
+  String get ui444;
+
+  /// No description provided for @ui445.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待出貨'**
+  String get ui445;
+
+  /// No description provided for @ui446.
+  ///
+  /// In zh, this message translates to:
+  /// **'已出貨'**
+  String get ui446;
+
+  /// No description provided for @ui447.
+  ///
+  /// In zh, this message translates to:
+  /// **'已送達'**
+  String get ui447;
+
+  /// No description provided for @ui448.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待到貨'**
+  String get ui448;
+
+  /// No description provided for @ui449.
+  ///
+  /// In zh, this message translates to:
+  /// **'已到貨並分配'**
+  String get ui449;
+
+  /// No description provided for @ui450.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待模擬結果'**
+  String get ui450;
+
+  /// No description provided for @ui451.
+  ///
+  /// In zh, this message translates to:
+  /// **'付款成功'**
+  String get ui451;
+
+  /// No description provided for @ui452.
+  ///
+  /// In zh, this message translates to:
+  /// **'付款失敗'**
+  String get ui452;
+
+  /// No description provided for @ui453.
+  ///
+  /// In zh, this message translates to:
+  /// **'待人工核對'**
+  String get ui453;
+
+  /// No description provided for @ui454.
+  ///
+  /// In zh, this message translates to:
+  /// **'已申請'**
+  String get ui454;
+
+  /// No description provided for @ui455.
+  ///
+  /// In zh, this message translates to:
+  /// **'已驗收'**
+  String get ui455;
+
+  /// No description provided for @ui456.
+  ///
+  /// In zh, this message translates to:
+  /// **'已拒絕'**
+  String get ui456;
+
+  /// No description provided for @ui457.
+  ///
+  /// In zh, this message translates to:
+  /// **'已啟用：登入時除了密碼，還需要驗證 App 產生的 6 位數驗證碼。'**
+  String get ui457;
+
+  /// No description provided for @ui458.
+  ///
+  /// In zh, this message translates to:
+  /// **'未啟用。啟用後，登入時除了密碼還需要驗證碼，帳號更安全。'**
+  String get ui458;
+
+  /// No description provided for @ui459.
+  ///
+  /// In zh, this message translates to:
+  /// **'請輸入目前密碼'**
+  String get ui459;
+
+  /// No description provided for @ui460.
+  ///
+  /// In zh, this message translates to:
+  /// **'輸入 App 顯示的 6 位數驗證碼'**
+  String get ui460;
+
+  /// No description provided for @ui461.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前密碼'**
+  String get ui461;
+
+  /// No description provided for @ui462.
+  ///
+  /// In zh, this message translates to:
+  /// **'驗證碼或備用碼'**
+  String get ui462;
+
+  /// No description provided for @ui463.
+  ///
+  /// In zh, this message translates to:
+  /// **'輸入 6 位數驗證碼'**
+  String get ui463;
+
+  /// No description provided for @ui464.
+  ///
+  /// In zh, this message translates to:
+  /// **'登入中的裝置'**
+  String get ui464;
+
+  /// No description provided for @ui465.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近的安全紀錄'**
+  String get ui465;
+
+  /// No description provided for @ui466.
+  ///
+  /// In zh, this message translates to:
+  /// **'行銷訊息'**
+  String get ui466;
+
+  /// No description provided for @ui467.
+  ///
+  /// In zh, this message translates to:
+  /// **'刪除帳號'**
+  String get ui467;
+
+  /// No description provided for @ui468.
+  ///
+  /// In zh, this message translates to:
+  /// **'原因（選填）'**
+  String get ui468;
+
+  /// No description provided for @ui469.
+  ///
+  /// In zh, this message translates to:
+  /// **'驗證碼'**
+  String get ui469;
+
+  /// No description provided for @ui470.
+  ///
+  /// In zh, this message translates to:
+  /// **'驗證中…'**
+  String get ui470;
+
+  /// No description provided for @ui471.
+  ///
+  /// In zh, this message translates to:
+  /// **'驗證並登入'**
+  String get ui471;
+
+  /// No description provided for @ui472.
+  ///
+  /// In zh, this message translates to:
+  /// **'此 App 版本尚未啟用推播；目前推播服務僅為模擬，不會實際送出通知。'**
+  String get ui472;
+
+  /// No description provided for @ui473.
+  ///
+  /// In zh, this message translates to:
+  /// **'未提供'**
+  String get ui473;
+
+  /// No description provided for @ui474.
+  ///
+  /// In zh, this message translates to:
+  /// **'啟用'**
+  String get ui474;
+
+  /// No description provided for @ui475.
+  ///
+  /// In zh, this message translates to:
+  /// **'已停用'**
+  String get ui475;
+
+  /// No description provided for @ui476.
+  ///
+  /// In zh, this message translates to:
+  /// **'{p0} · 綁定於 {p1}'**
+  String ui476(String p0, String p1);
+
+  /// No description provided for @ui477.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有推播裝置'**
+  String get ui477;
+
+  /// No description provided for @ui478.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除裝置'**
+  String get ui478;
+
+  /// No description provided for @ui479.
+  ///
+  /// In zh, this message translates to:
+  /// **'解除綁定前需重新驗證密碼，且至少保留一種登入方式。'**
+  String get ui479;
+
+  /// No description provided for @ui480.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有綁定第三方帳號'**
+  String get ui480;
+
+  /// No description provided for @ui481.
+  ///
+  /// In zh, this message translates to:
+  /// **'綁定於 {p0}'**
+  String ui481(String p0);
+
+  /// No description provided for @ui482.
+  ///
+  /// In zh, this message translates to:
+  /// **'解除綁定'**
+  String get ui482;
+
+  /// No description provided for @ui483.
+  ///
+  /// In zh, this message translates to:
+  /// **'請使用原帳號操作'**
+  String get ui483;
+
+  /// No description provided for @ui484.
+  ///
+  /// In zh, this message translates to:
+  /// **'密碼不正確'**
+  String get ui484;
+
+  /// No description provided for @ui485.
+  ///
+  /// In zh, this message translates to:
+  /// **'嘗試次數過多，請 10 分鐘後再試'**
+  String get ui485;
+
+  /// No description provided for @ui486.
+  ///
+  /// In zh, this message translates to:
+  /// **'至少保留一種登入方式'**
+  String get ui486;
+
+  /// No description provided for @ui487.
+  ///
+  /// In zh, this message translates to:
+  /// **'解除 {p0} 綁定？'**
+  String ui487(String p0);
+
+  /// No description provided for @ui488.
+  ///
+  /// In zh, this message translates to:
+  /// **'解除後無法再用此第三方帳號登入。請輸入目前密碼確認。'**
+  String get ui488;
+
+  /// No description provided for @ui489.
+  ///
+  /// In zh, this message translates to:
+  /// **'確認解除綁定'**
+  String get ui489;
+
+  /// No description provided for @ui490.
+  ///
+  /// In zh, this message translates to:
+  /// **'個人化用於最近瀏覽與推薦；關閉時會立即清除瀏覽紀錄，且不再記錄。'**
+  String get ui490;
+
+  /// No description provided for @ui491.
+  ///
+  /// In zh, this message translates to:
+  /// **'個人化'**
+  String get ui491;
+
+  /// No description provided for @ui492.
+  ///
+  /// In zh, this message translates to:
+  /// **'個人化已關閉，不會記錄瀏覽紀錄'**
+  String get ui492;
+
+  /// No description provided for @ui493.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有瀏覽紀錄'**
+  String get ui493;
+
+  /// No description provided for @ui494.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除全部瀏覽紀錄'**
+  String get ui494;
+
+  /// No description provided for @ui495.
+  ///
+  /// In zh, this message translates to:
+  /// **'預購截止'**
+  String get ui495;
+
+  /// No description provided for @ui496.
+  ///
+  /// In zh, this message translates to:
+  /// **'預估到貨'**
+  String get ui496;
+
+  /// No description provided for @ui497.
+  ///
+  /// In zh, this message translates to:
+  /// **'商品時程'**
+  String get ui497;
+
+  /// No description provided for @ui498.
+  ///
+  /// In zh, this message translates to:
+  /// **'上個月'**
+  String get ui498;
+
+  /// No description provided for @ui499.
+  ///
+  /// In zh, this message translates to:
+  /// **'下個月'**
+  String get ui499;
+
+  /// No description provided for @ui500.
+  ///
+  /// In zh, this message translates to:
+  /// **'本月沒有發售或預購時程'**
+  String get ui500;
+
+  /// No description provided for @ui501.
+  ///
+  /// In zh, this message translates to:
+  /// **'{p0}（日期未定）'**
+  String ui501(String p0);
+
+  /// No description provided for @ui502.
+  ///
+  /// In zh, this message translates to:
+  /// **'（預估）'**
+  String get ui502;
+
+  /// No description provided for @ui503.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有收藏商品'**
+  String get ui503;
+
+  /// No description provided for @ui504.
+  ///
+  /// In zh, this message translates to:
+  /// **'價格待確認'**
+  String get ui504;
+
+  /// No description provided for @ui505.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂單通知'**
+  String get ui505;
+
+  /// No description provided for @ui506.
+  ///
+  /// In zh, this message translates to:
+  /// **'預購通知'**
+  String get ui506;
+
+  /// No description provided for @ui507.
+  ///
+  /// In zh, this message translates to:
+  /// **'站內通知'**
+  String get ui507;
+
+  /// No description provided for @ui508.
+  ///
+  /// In zh, this message translates to:
+  /// **'推播'**
+  String get ui508;
+
+  /// No description provided for @ui509.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本：{p0}'**
+  String ui509(String p0);
+
+  /// No description provided for @ui510.
+  ///
+  /// In zh, this message translates to:
+  /// **'可依類別設定通知管道；訂單及預購的站內通知固定開啟。優惠活動預設關閉。'**
+  String get ui510;
+
+  /// No description provided for @ui511.
+  ///
+  /// In zh, this message translates to:
+  /// **'需先驗證 Email 才能收到 Email 通知'**
+  String get ui511;
+
+  /// No description provided for @ui512.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前為測試環境，Email 不會實際寄出'**
+  String get ui512;
+
+  /// No description provided for @ui513.
+  ///
+  /// In zh, this message translates to:
+  /// **'此 App 版本尚未啟用推播；目前推播服務僅為模擬。'**
+  String get ui513;
+
+  /// No description provided for @ui514.
+  ///
+  /// In zh, this message translates to:
+  /// **'固定開啟'**
+  String get ui514;
+
+  /// No description provided for @ui515.
+  ///
+  /// In zh, this message translates to:
+  /// **'設定已在其他裝置變更'**
+  String get ui515;
+
+  /// No description provided for @ui516.
+  ///
+  /// In zh, this message translates to:
+  /// **'通知'**
+  String get ui516;
+
+  /// No description provided for @ui517.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有通知'**
+  String get ui517;
+
+  /// No description provided for @ui518.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部標為已讀'**
+  String get ui518;
+
+  /// No description provided for @ui519.
+  ///
+  /// In zh, this message translates to:
+  /// **'個人發票'**
+  String get ui519;
+
+  /// No description provided for @ui520.
+  ///
+  /// In zh, this message translates to:
+  /// **'公司發票'**
+  String get ui520;
+
+  /// No description provided for @ui521.
+  ///
+  /// In zh, this message translates to:
+  /// **'捐贈發票'**
+  String get ui521;
+
+  /// No description provided for @ui522.
+  ///
+  /// In zh, this message translates to:
+  /// **'不使用載具'**
+  String get ui522;
+
+  /// No description provided for @ui523.
+  ///
+  /// In zh, this message translates to:
+  /// **'手機條碼'**
+  String get ui523;
+
+  /// No description provided for @ui524.
+  ///
+  /// In zh, this message translates to:
+  /// **'自然人憑證'**
+  String get ui524;
+
+  /// No description provided for @ui525.
+  ///
+  /// In zh, this message translates to:
+  /// **'會員載具'**
+  String get ui525;
+
+  /// No description provided for @ui526.
+  ///
+  /// In zh, this message translates to:
+  /// **'模擬發票，非政府核發電子發票'**
+  String get ui526;
+
+  /// No description provided for @ui527.
+  ///
+  /// In zh, this message translates to:
+  /// **'發票類型待確認'**
+  String get ui527;
+
+  /// No description provided for @ui528.
+  ///
+  /// In zh, this message translates to:
+  /// **'載具待確認'**
+  String get ui528;
+
+  /// No description provided for @ui529.
+  ///
+  /// In zh, this message translates to:
+  /// **'載具號碼：{p0}'**
+  String ui529(String p0);
+
+  /// No description provided for @ui530.
+  ///
+  /// In zh, this message translates to:
+  /// **'統一編號：{p0}'**
+  String ui530(String p0);
+
+  /// No description provided for @ui531.
+  ///
+  /// In zh, this message translates to:
+  /// **'公司抬頭：{p0}'**
+  String ui531(String p0);
+
+  /// No description provided for @ui532.
+  ///
+  /// In zh, this message translates to:
+  /// **'捐贈碼：{p0}'**
+  String ui532(String p0);
+
+  /// No description provided for @ui533.
+  ///
+  /// In zh, this message translates to:
+  /// **'手機條碼須為 / 加 7 碼大寫英數字或 + - .'**
+  String get ui533;
+
+  /// No description provided for @ui534.
+  ///
+  /// In zh, this message translates to:
+  /// **'自然人憑證須為 2 個大寫英文字母加 14 位數字'**
+  String get ui534;
+
+  /// No description provided for @ui535.
+  ///
+  /// In zh, this message translates to:
+  /// **'會員載具只能使用本人會員編號'**
+  String get ui535;
+
+  /// No description provided for @ui536.
+  ///
+  /// In zh, this message translates to:
+  /// **'若啟用自動開立，會依付款完成時的設定開立；預購訂金制於付清尾款時開立。已開立的發票保留原設定。'**
+  String get ui536;
+
+  /// No description provided for @ui537.
+  ///
+  /// In zh, this message translates to:
+  /// **'發票類型'**
+  String get ui537;
+
+  /// No description provided for @ui538.
+  ///
+  /// In zh, this message translates to:
+  /// **'載具類型'**
+  String get ui538;
+
+  /// No description provided for @ui539.
+  ///
+  /// In zh, this message translates to:
+  /// **'載具號碼'**
+  String get ui539;
+
+  /// No description provided for @ui540.
+  ///
+  /// In zh, this message translates to:
+  /// **'/ 加 7 碼大寫英數字或 + - .'**
+  String get ui540;
+
+  /// No description provided for @ui541.
+  ///
+  /// In zh, this message translates to:
+  /// **'2 個大寫英文字母加 14 位數字'**
+  String get ui541;
+
+  /// No description provided for @ui542.
+  ///
+  /// In zh, this message translates to:
+  /// **'公司發票須填有效統編與抬頭，不可混用載具或捐贈。'**
+  String get ui542;
+
+  /// No description provided for @ui543.
+  ///
+  /// In zh, this message translates to:
+  /// **'統一編號'**
+  String get ui543;
+
+  /// No description provided for @ui544.
+  ///
+  /// In zh, this message translates to:
+  /// **'8 位數字，須通過統編檢查碼規則'**
+  String get ui544;
+
+  /// No description provided for @ui545.
+  ///
+  /// In zh, this message translates to:
+  /// **'請填寫有效的 8 碼統一編號（含檢查碼）'**
+  String get ui545;
+
+  /// No description provided for @ui546.
+  ///
+  /// In zh, this message translates to:
+  /// **'公司抬頭'**
+  String get ui546;
+
+  /// No description provided for @ui547.
+  ///
+  /// In zh, this message translates to:
+  /// **'必填，最多 120 字'**
+  String get ui547;
+
+  /// No description provided for @ui548.
+  ///
+  /// In zh, this message translates to:
+  /// **'公司抬頭必填且最多 120 字'**
+  String get ui548;
+
+  /// No description provided for @ui549.
+  ///
+  /// In zh, this message translates to:
+  /// **'捐贈發票不可混用載具。'**
+  String get ui549;
+
+  /// No description provided for @ui550.
+  ///
+  /// In zh, this message translates to:
+  /// **'捐贈碼'**
+  String get ui550;
+
+  /// No description provided for @ui551.
+  ///
+  /// In zh, this message translates to:
+  /// **'3–7 位數字'**
+  String get ui551;
+
+  /// No description provided for @ui552.
+  ///
+  /// In zh, this message translates to:
+  /// **'捐贈碼須為 3–7 位數字'**
+  String get ui552;
+
+  /// No description provided for @ui553.
+  ///
+  /// In zh, this message translates to:
+  /// **'儲存發票設定'**
+  String get ui553;
+
+  /// No description provided for @ui554.
+  ///
+  /// In zh, this message translates to:
+  /// **'發票設定已變更，已重新讀取，請核對後再儲存'**
+  String get ui554;
+
+  /// No description provided for @ui555.
+  ///
+  /// In zh, this message translates to:
+  /// **'發票設定已儲存'**
+  String get ui555;
+
+  /// No description provided for @ui556.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有發票'**
+  String get ui556;
+
+  /// No description provided for @ui557.
+  ///
+  /// In zh, this message translates to:
+  /// **'模擬'**
+  String get ui557;
+
+  /// No description provided for @ui558.
+  ///
+  /// In zh, this message translates to:
+  /// **'已開立'**
+  String get ui558;
+
+  /// No description provided for @ui559.
+  ///
+  /// In zh, this message translates to:
+  /// **'已作廢'**
+  String get ui559;
+
+  /// No description provided for @ui560.
+  ///
+  /// In zh, this message translates to:
+  /// **'狀態待確認'**
+  String get ui560;
+
+  /// No description provided for @ui561.
+  ///
+  /// In zh, this message translates to:
+  /// **'預購訂單'**
+  String get ui561;
+
+  /// No description provided for @ui562.
+  ///
+  /// In zh, this message translates to:
+  /// **'開立時間：{p0}'**
+  String ui562(String p0);
+
+  /// No description provided for @ui563.
+  ///
+  /// In zh, this message translates to:
+  /// **'作廢時間：{p0}'**
+  String ui563(String p0);
+
+  /// No description provided for @ui564.
+  ///
+  /// In zh, this message translates to:
+  /// **'發票金額（含稅）'**
+  String get ui564;
+
+  /// No description provided for @ui565.
+  ///
+  /// In zh, this message translates to:
+  /// **'稅額'**
+  String get ui565;
+
+  /// No description provided for @ui566.
+  ///
+  /// In zh, this message translates to:
+  /// **'累計折讓'**
+  String get ui566;
+
+  /// No description provided for @ui567.
+  ///
+  /// In zh, this message translates to:
+  /// **'沒有折讓紀錄'**
+  String get ui567;
+
+  /// No description provided for @ui568.
+  ///
+  /// In zh, this message translates to:
+  /// **'模擬折讓 {p0}'**
+  String ui568(String p0);
+
+  /// No description provided for @ui569.
+  ///
+  /// In zh, this message translates to:
+  /// **'折讓時間：{p0}'**
+  String ui569(String p0);
+
+  /// No description provided for @ui570.
+  ///
+  /// In zh, this message translates to:
+  /// **'消費回饋'**
+  String get ui570;
+
+  /// No description provided for @ui571.
+  ///
+  /// In zh, this message translates to:
+  /// **'結帳折抵'**
+  String get ui571;
+
+  /// No description provided for @ui572.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消歸還'**
+  String get ui572;
+
+  /// No description provided for @ui573.
+  ///
+  /// In zh, this message translates to:
+  /// **'退款歸還'**
+  String get ui573;
+
+  /// No description provided for @ui574.
+  ///
+  /// In zh, this message translates to:
+  /// **'退款收回'**
+  String get ui574;
+
+  /// No description provided for @ui575.
+  ///
+  /// In zh, this message translates to:
+  /// **'點數到期'**
+  String get ui575;
+
+  /// No description provided for @ui576.
+  ///
+  /// In zh, this message translates to:
+  /// **'生日禮'**
+  String get ui576;
+
+  /// No description provided for @ui577.
+  ///
+  /// In zh, this message translates to:
+  /// **'推薦獎勵'**
+  String get ui577;
+
+  /// No description provided for @ui578.
+  ///
+  /// In zh, this message translates to:
+  /// **'人工調整'**
+  String get ui578;
+
+  /// No description provided for @ui579.
+  ///
+  /// In zh, this message translates to:
+  /// **'會員點數功能尚未啟用，目前無法使用點數與購物金折抵。'**
+  String get ui579;
+
+  /// No description provided for @ui580.
+  ///
+  /// In zh, this message translates to:
+  /// **'會員等級'**
+  String get ui580;
+
+  /// No description provided for @ui581.
+  ///
+  /// In zh, this message translates to:
+  /// **'未分級'**
+  String get ui581;
+
+  /// No description provided for @ui582.
+  ///
+  /// In zh, this message translates to:
+  /// **'等級有效至 {p0}'**
+  String ui582(String p0);
+
+  /// No description provided for @ui583.
+  ///
+  /// In zh, this message translates to:
+  /// **'近 365 天淨消費：{p0}'**
+  String ui583(String p0);
+
+  /// No description provided for @ui584.
+  ///
+  /// In zh, this message translates to:
+  /// **'消費回饋 {p0}% 點數'**
+  String ui584(String p0);
+
+  /// No description provided for @ui585.
+  ///
+  /// In zh, this message translates to:
+  /// **'生日禮 {p0} 點'**
+  String ui585(String p0);
+
+  /// No description provided for @ui586.
+  ///
+  /// In zh, this message translates to:
+  /// **'距離 {p0} 尚差 {p1}'**
+  String ui586(String p0, String p1);
+
+  /// No description provided for @ui587.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前已達最高等級'**
+  String get ui587;
+
+  /// No description provided for @ui588.
+  ///
+  /// In zh, this message translates to:
+  /// **'1 點折 1 元'**
+  String get ui588;
+
+  /// No description provided for @ui589.
+  ///
+  /// In zh, this message translates to:
+  /// **'30 天內將到期：{p0} 點'**
+  String ui589(String p0);
+
+  /// No description provided for @ui590.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近到期日：{p0}'**
+  String ui590(String p0);
+
+  /// No description provided for @ui591.
+  ///
+  /// In zh, this message translates to:
+  /// **'購物金餘額'**
+  String get ui591;
+
+  /// No description provided for @ui592.
+  ///
+  /// In zh, this message translates to:
+  /// **'購物金不會到期，不能儲值、提領或轉讓。'**
+  String get ui592;
+
+  /// No description provided for @ui593.
+  ///
+  /// In zh, this message translates to:
+  /// **'生日'**
+  String get ui593;
+
+  /// No description provided for @ui594.
+  ///
+  /// In zh, this message translates to:
+  /// **'生日只能設定一次，如需更正請聯絡客服。'**
+  String get ui594;
+
+  /// No description provided for @ui595.
+  ///
+  /// In zh, this message translates to:
+  /// **'已設定生日：{p0}'**
+  String ui595(String p0);
+
+  /// No description provided for @ui596.
+  ///
+  /// In zh, this message translates to:
+  /// **'生日（YYYY-MM-DD）'**
+  String get ui596;
+
+  /// No description provided for @ui597.
+  ///
+  /// In zh, this message translates to:
+  /// **'設定生日'**
+  String get ui597;
+
+  /// No description provided for @ui598.
+  ///
+  /// In zh, this message translates to:
+  /// **'生日已設定'**
+  String get ui598;
+
+  /// No description provided for @ui599.
+  ///
+  /// In zh, this message translates to:
+  /// **'請輸入有效生日（YYYY-MM-DD）'**
+  String get ui599;
+
+  /// No description provided for @ui600.
+  ///
+  /// In zh, this message translates to:
+  /// **'推薦好友'**
+  String get ui600;
+
+  /// No description provided for @ui601.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的推薦碼：{p0}'**
+  String ui601(String p0);
+
+  /// No description provided for @ui602.
+  ///
+  /// In zh, this message translates to:
+  /// **'已複製推薦碼'**
+  String get ui602;
+
+  /// No description provided for @ui603.
+  ///
+  /// In zh, this message translates to:
+  /// **'複製推薦碼'**
+  String get ui603;
+
+  /// No description provided for @ui604.
+  ///
+  /// In zh, this message translates to:
+  /// **'產生我的推薦碼'**
+  String get ui604;
+
+  /// No description provided for @ui605.
+  ///
+  /// In zh, this message translates to:
+  /// **'註冊 30 天內、首次付款前可填寫一次推薦碼，不能使用自己的碼。推薦獎勵於首次付款成功後發放。'**
+  String get ui605;
+
+  /// No description provided for @ui606.
+  ///
+  /// In zh, this message translates to:
+  /// **'好友推薦碼'**
+  String get ui606;
+
+  /// No description provided for @ui607.
+  ///
+  /// In zh, this message translates to:
+  /// **'套用推薦碼'**
+  String get ui607;
+
+  /// No description provided for @ui608.
+  ///
+  /// In zh, this message translates to:
+  /// **'推薦碼格式不正確'**
+  String get ui608;
+
+  /// No description provided for @ui609.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前無法填寫推薦碼'**
+  String get ui609;
+
+  /// No description provided for @ui610.
+  ///
+  /// In zh, this message translates to:
+  /// **'帳戶明細'**
+  String get ui610;
+
+  /// No description provided for @ui611.
+  ///
+  /// In zh, this message translates to:
+  /// **'點數明細'**
+  String get ui611;
+
+  /// No description provided for @ui612.
+  ///
+  /// In zh, this message translates to:
+  /// **'購物金明細'**
+  String get ui612;
+
+  /// No description provided for @ui613.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有帳戶明細'**
+  String get ui613;
+
+  /// No description provided for @ui614.
+  ///
+  /// In zh, this message translates to:
+  /// **'帳戶異動'**
+  String get ui614;
+
+  /// No description provided for @ui615.
+  ///
+  /// In zh, this message translates to:
+  /// **'異動後餘額：{p0}'**
+  String ui615(String p0);
+
+  /// No description provided for @ui616.
+  ///
+  /// In zh, this message translates to:
+  /// **'剩餘點數：{p0}'**
+  String ui616(String p0);
+
+  /// No description provided for @ui617.
+  ///
+  /// In zh, this message translates to:
+  /// **'到期日：{p0}'**
+  String ui617(String p0);
+
+  /// No description provided for @ui618.
+  ///
+  /// In zh, this message translates to:
+  /// **'點數與購物金折抵明細'**
+  String get ui618;
+
+  /// No description provided for @ui619.
+  ///
+  /// In zh, this message translates to:
+  /// **'沒有點數或購物金折抵'**
+  String get ui619;
+
+  /// No description provided for @ui620.
+  ///
+  /// In zh, this message translates to:
+  /// **'已歸還'**
+  String get ui620;
+
+  /// No description provided for @ui621.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部狀態'**
+  String get ui621;
+
+  /// No description provided for @ui622.
+  ///
+  /// In zh, this message translates to:
+  /// **'待付款'**
+  String get ui622;
+
+  /// No description provided for @ui623.
+  ///
+  /// In zh, this message translates to:
+  /// **'待出貨'**
+  String get ui623;
+
+  /// No description provided for @ui624.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完成'**
+  String get ui624;
+
+  /// No description provided for @ui625.
+  ///
+  /// In zh, this message translates to:
+  /// **'退貨處理中'**
+  String get ui625;
+
+  /// No description provided for @ui626.
+  ///
+  /// In zh, this message translates to:
+  /// **'付款待核對'**
+  String get ui626;
+
+  /// No description provided for @ui627.
+  ///
+  /// In zh, this message translates to:
+  /// **'最新優先'**
+  String get ui627;
+
+  /// No description provided for @ui628.
+  ///
+  /// In zh, this message translates to:
+  /// **'最舊優先'**
+  String get ui628;
+
+  /// No description provided for @ui629.
+  ///
+  /// In zh, this message translates to:
+  /// **'金額高到低'**
+  String get ui629;
+
+  /// No description provided for @ui630.
+  ///
+  /// In zh, this message translates to:
+  /// **'金額低到高'**
+  String get ui630;
+
+  /// No description provided for @ui631.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get ui631;
+
+  /// No description provided for @ui632.
+  ///
+  /// In zh, this message translates to:
+  /// **'這個篩選條件沒有訂單'**
+  String get ui632;
+
+  /// No description provided for @ui633.
+  ///
+  /// In zh, this message translates to:
+  /// **'{p0} 等 {p1} 款 · 共 {p2} 件'**
+  String ui633(String p0, String p1, String p2);
+
+  /// No description provided for @ui634.
+  ///
+  /// In zh, this message translates to:
+  /// **'{p0} · 共 {p1} 件'**
+  String ui634(String p0, String p1);
+
+  /// No description provided for @ui635.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂金已付，待付尾款（{p0} 前）'**
+  String ui635(String p0);
+
+  /// No description provided for @ui636.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂金已付，待付尾款'**
+  String get ui636;
+
+  /// No description provided for @ui637.
+  ///
+  /// In zh, this message translates to:
+  /// **'請在 {p0} 前完成付款'**
+  String ui637(String p0);
+
+  /// No description provided for @ui638.
+  ///
+  /// In zh, this message translates to:
+  /// **'付款通知待人工核對'**
+  String get ui638;
+
+  /// No description provided for @ui639.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂單合計'**
+  String get ui639;
+
+  /// No description provided for @ui640.
+  ///
+  /// In zh, this message translates to:
+  /// **'建立 {p0}'**
+  String ui640(String p0);
+
+  /// No description provided for @ui641.
+  ///
+  /// In zh, this message translates to:
+  /// **'付款期限 {p0}'**
+  String ui641(String p0);
+
+  /// No description provided for @ui642.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂金付款'**
+  String get ui642;
+
+  /// No description provided for @ui643.
+  ///
+  /// In zh, this message translates to:
+  /// **'付款'**
+  String get ui643;
+
+  /// No description provided for @ui644.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂金與尾款'**
+  String get ui644;
+
+  /// No description provided for @ui645.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂金'**
+  String get ui645;
+
+  /// No description provided for @ui646.
+  ///
+  /// In zh, this message translates to:
+  /// **'尾款'**
+  String get ui646;
+
+  /// No description provided for @ui647.
+  ///
+  /// In zh, this message translates to:
+  /// **'未付款，訂單已結束'**
+  String get ui647;
+
+  /// No description provided for @ui648.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂金付款後，到貨時通知支付尾款'**
+  String get ui648;
+
+  /// No description provided for @ui649.
+  ///
+  /// In zh, this message translates to:
+  /// **'待付尾款'**
+  String get ui649;
+
+  /// No description provided for @ui650.
+  ///
+  /// In zh, this message translates to:
+  /// **'尾款已付清'**
+  String get ui650;
+
+  /// No description provided for @ui651.
+  ///
+  /// In zh, this message translates to:
+  /// **'尾款期限 {p0}'**
+  String ui651(String p0);
+
+  /// No description provided for @ui652.
+  ///
+  /// In zh, this message translates to:
+  /// **'尾款付款 {p0}'**
+  String ui652(String p0);
+
+  /// No description provided for @ui653.
+  ///
+  /// In zh, this message translates to:
+  /// **'商品快照'**
+  String get ui653;
+
+  /// No description provided for @ui654.
+  ///
+  /// In zh, this message translates to:
+  /// **'延期'**
+  String get ui654;
+
+  /// No description provided for @ui655.
+  ///
+  /// In zh, this message translates to:
+  /// **'調整'**
+  String get ui655;
+
+  /// No description provided for @ui656.
+  ///
+  /// In zh, this message translates to:
+  /// **'收件資訊'**
+  String get ui656;
+
+  /// No description provided for @ui657.
+  ///
+  /// In zh, this message translates to:
+  /// **'履約進度'**
+  String get ui657;
+
+  /// No description provided for @ui658.
+  ///
+  /// In zh, this message translates to:
+  /// **'已分配 {p0} 件'**
+  String ui658(String p0);
+
+  /// No description provided for @ui659.
+  ///
+  /// In zh, this message translates to:
+  /// **'模擬貨件 {p0}'**
+  String ui659(String p0);
+
+  /// No description provided for @ui660.
+  ///
+  /// In zh, this message translates to:
+  /// **'出貨 {p0}'**
+  String ui660(String p0);
+
+  /// No description provided for @ui661.
+  ///
+  /// In zh, this message translates to:
+  /// **'送達 {p0}'**
+  String ui661(String p0);
+
+  /// No description provided for @ui662.
+  ///
+  /// In zh, this message translates to:
+  /// **'退款進度'**
+  String get ui662;
+
+  /// No description provided for @ui663.
+  ///
+  /// In zh, this message translates to:
+  /// **'模擬全額退款 {p0}'**
+  String ui663(String p0);
+
+  /// No description provided for @ui664.
+  ///
+  /// In zh, this message translates to:
+  /// **'退貨進度'**
+  String get ui664;
+
+  /// No description provided for @ui665.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消訂單'**
+  String get ui665;
+
+  /// No description provided for @ui666.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消這筆訂單？'**
+  String get ui666;
+
+  /// No description provided for @ui667.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消後會釋放保留的庫存或預購名額。'**
+  String get ui667;
+
+  /// No description provided for @ui668.
+  ///
+  /// In zh, this message translates to:
+  /// **'確認取消'**
+  String get ui668;
+
+  /// No description provided for @ui669.
+  ///
+  /// In zh, this message translates to:
+  /// **'模擬付款'**
+  String get ui669;
+
+  /// No description provided for @ui670.
+  ///
+  /// In zh, this message translates to:
+  /// **'僅測試交易流程，不會收取款項。'**
+  String get ui670;
+
+  /// No description provided for @ui671.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前未開啟模擬付款'**
+  String get ui671;
+
+  /// No description provided for @ui672.
+  ///
+  /// In zh, this message translates to:
+  /// **'建立尾款模擬付款（{p0}）'**
+  String ui672(String p0);
+
+  /// No description provided for @ui673.
+  ///
+  /// In zh, this message translates to:
+  /// **'建立訂金模擬付款（{p0}）'**
+  String ui673(String p0);
+
+  /// No description provided for @ui674.
+  ///
+  /// In zh, this message translates to:
+  /// **'建立模擬付款（{p0}）'**
+  String ui674(String p0);
+
+  /// No description provided for @ui675.
+  ///
+  /// In zh, this message translates to:
+  /// **'建立模擬付款'**
+  String get ui675;
+
+  /// No description provided for @ui676.
+  ///
+  /// In zh, this message translates to:
+  /// **'綠界測試信用卡 · '**
+  String get ui676;
+
+  /// No description provided for @ui677.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂金 · '**
+  String get ui677;
+
+  /// No description provided for @ui678.
+  ///
+  /// In zh, this message translates to:
+  /// **'尾款 · '**
+  String get ui678;
+
+  /// No description provided for @ui679.
+  ///
+  /// In zh, this message translates to:
+  /// **'此筆為網站發起的綠界測試付款，請在網站完成或等待結果。'**
+  String get ui679;
+
+  /// No description provided for @ui680.
+  ///
+  /// In zh, this message translates to:
+  /// **'模擬成功'**
+  String get ui680;
+
+  /// No description provided for @ui681.
+  ///
+  /// In zh, this message translates to:
+  /// **'模擬失敗'**
+  String get ui681;
+
+  /// No description provided for @ui682.
+  ///
+  /// In zh, this message translates to:
+  /// **'準備中'**
+  String get ui682;
+
+  /// No description provided for @ui683.
+  ///
+  /// In zh, this message translates to:
+  /// **'可出貨'**
+  String get ui683;
+
+  /// No description provided for @ui684.
+  ///
+  /// In zh, this message translates to:
+  /// **'已出貨（測試物流）'**
+  String get ui684;
+
+  /// No description provided for @ui685.
+  ///
+  /// In zh, this message translates to:
+  /// **'已送達（測試物流）'**
+  String get ui685;
+
+  /// No description provided for @ui686.
+  ///
+  /// In zh, this message translates to:
+  /// **'運費待店長確認'**
+  String get ui686;
+
+  /// No description provided for @ui687.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待支付尾款'**
+  String get ui687;
+
+  /// No description provided for @ui688.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待預購到貨'**
+  String get ui688;
+
+  /// No description provided for @ui689.
+  ///
+  /// In zh, this message translates to:
+  /// **'配送'**
+  String get ui689;
+
+  /// No description provided for @ui690.
+  ///
+  /// In zh, this message translates to:
+  /// **'取貨門市：{p0} {p1}（測試門市）'**
+  String ui690(String p0, String p1);
+
+  /// No description provided for @ui691.
+  ///
+  /// In zh, this message translates to:
+  /// **'寄送：{p0} {p1}{p2}{p3}'**
+  String ui691(String p0, String p1, String p2, String p3);
+
+  /// No description provided for @ui692.
+  ///
+  /// In zh, this message translates to:
+  /// **'收件人：{p0} · {p1}'**
+  String ui692(String p0, String p1);
+
+  /// No description provided for @ui693.
+  ///
+  /// In zh, this message translates to:
+  /// **'包裹運費'**
+  String get ui693;
+
+  /// No description provided for @ui694.
+  ///
+  /// In zh, this message translates to:
+  /// **'與另外 {p0} 張訂單一起寄送，全部可出貨後才寄出'**
+  String ui694(String p0);
+
+  /// No description provided for @ui695.
+  ///
+  /// In zh, this message translates to:
+  /// **'測試貨件號 {p0}（沒有實際寄送）'**
+  String ui695(String p0);
+
+  /// No description provided for @ui696.
+  ///
+  /// In zh, this message translates to:
+  /// **'可使用'**
+  String get ui696;
+
+  /// No description provided for @ui697.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂單保留中'**
+  String get ui697;
+
+  /// No description provided for @ui698.
+  ///
+  /// In zh, this message translates to:
+  /// **'已使用'**
+  String get ui698;
+
+  /// No description provided for @ui699.
+  ///
+  /// In zh, this message translates to:
+  /// **'已撤銷'**
+  String get ui699;
+
+  /// No description provided for @ui700.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有優惠活動'**
+  String get ui700;
+
+  /// No description provided for @ui701.
+  ///
+  /// In zh, this message translates to:
+  /// **'購物車結帳自動試算'**
+  String get ui701;
+
+  /// No description provided for @ui702.
+  ///
+  /// In zh, this message translates to:
+  /// **'請至會員優惠券中心領取'**
+  String get ui702;
+
+  /// No description provided for @ui703.
+  ///
+  /// In zh, this message translates to:
+  /// **'名額已滿'**
+  String get ui703;
+
+  /// No description provided for @ui704.
+  ///
+  /// In zh, this message translates to:
+  /// **'領券中心'**
+  String get ui704;
+
+  /// No description provided for @ui705.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有優惠券'**
+  String get ui705;
+
+  /// No description provided for @ui706.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前無法使用'**
+  String get ui706;
+
+  /// No description provided for @ui707.
+  ///
+  /// In zh, this message translates to:
+  /// **'請於購物車結帳時選用'**
+  String get ui707;
+
+  /// No description provided for @ui708.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前無法使用，請於結帳時核對資格'**
+  String get ui708;
+
+  /// No description provided for @ui709.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有可領取的活動'**
+  String get ui709;
+
+  /// No description provided for @ui710.
+  ///
+  /// In zh, this message translates to:
+  /// **'已領取'**
+  String get ui710;
+
+  /// No description provided for @ui711.
+  ///
+  /// In zh, this message translates to:
+  /// **'領取優惠券'**
+  String get ui711;
+
+  /// No description provided for @ui712.
+  ///
+  /// In zh, this message translates to:
+  /// **'已領取優惠券，請至可使用分頁查看'**
+  String get ui712;
+
+  /// No description provided for @ui713.
+  ///
+  /// In zh, this message translates to:
+  /// **'此訂單商品'**
+  String get ui713;
+
+  /// No description provided for @ui714.
+  ///
+  /// In zh, this message translates to:
+  /// **'優惠分攤明細'**
+  String get ui714;
+
+  /// No description provided for @ui715.
+  ///
+  /// In zh, this message translates to:
+  /// **'沒有優惠分攤明細'**
+  String get ui715;
+
+  /// No description provided for @ui716.
+  ///
+  /// In zh, this message translates to:
+  /// **'商品：{p0}'**
+  String ui716(String p0);
+
+  /// No description provided for @ui717.
+  ///
+  /// In zh, this message translates to:
+  /// **'已回沖'**
+  String get ui717;
+
+  /// No description provided for @ui718.
+  ///
+  /// In zh, this message translates to:
+  /// **'審核中'**
+  String get ui718;
+
+  /// No description provided for @ui719.
+  ///
+  /// In zh, this message translates to:
+  /// **'已公開'**
+  String get ui719;
+
+  /// No description provided for @ui720.
+  ///
+  /// In zh, this message translates to:
+  /// **'未通過審核'**
+  String get ui720;
+
+  /// No description provided for @ui721.
+  ///
+  /// In zh, this message translates to:
+  /// **'已隱藏'**
+  String get ui721;
+
+  /// No description provided for @ui722.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有評價'**
+  String get ui722;
+
+  /// No description provided for @ui723.
+  ///
+  /// In zh, this message translates to:
+  /// **'需有已出貨且未全額退款的本人訂單才能評價；請從商品詳情撰寫評價。'**
+  String get ui723;
+
+  /// No description provided for @ui724.
+  ///
+  /// In zh, this message translates to:
+  /// **'{p0} 星'**
+  String ui724(String p0);
+
+  /// No description provided for @ui725.
+  ///
+  /// In zh, this message translates to:
+  /// **'編輯／刪除評價'**
+  String get ui725;
+
+  /// No description provided for @ui726.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看商品'**
+  String get ui726;
+
+  /// No description provided for @ui727.
+  ///
+  /// In zh, this message translates to:
+  /// **'商品目前未公開'**
+  String get ui727;
+
+  /// No description provided for @ui728.
+  ///
+  /// In zh, this message translates to:
+  /// **'此商品目前未公開，無法撰寫評價'**
+  String get ui728;
+
+  /// No description provided for @ui729.
+  ///
+  /// In zh, this message translates to:
+  /// **'評價已刪除，不能復原或重新建立'**
+  String get ui729;
+
+  /// No description provided for @ui730.
+  ///
+  /// In zh, this message translates to:
+  /// **'需有已出貨且未全額退款的本人訂單才能評價。送出或編輯後須重新審核。'**
+  String get ui730;
+
+  /// No description provided for @ui731.
+  ///
+  /// In zh, this message translates to:
+  /// **'{p0}（{p1} 星）'**
+  String ui731(String p0, String p1);
+
+  /// No description provided for @ui732.
+  ///
+  /// In zh, this message translates to:
+  /// **'商品已下架或未公開，只能刪除這則評價。'**
+  String get ui732;
+
+  /// No description provided for @ui733.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前 App 提供文字評價，圖片上傳將於後續提供。'**
+  String get ui733;
+
+  /// No description provided for @ui734.
+  ///
+  /// In zh, this message translates to:
+  /// **'已附 {p0} 張圖片，編輯文字會保留圖片。'**
+  String ui734(String p0);
+
+  /// No description provided for @ui735.
+  ///
+  /// In zh, this message translates to:
+  /// **'評分'**
+  String get ui735;
+
+  /// No description provided for @ui736.
+  ///
+  /// In zh, this message translates to:
+  /// **'評價標題（選填）'**
+  String get ui736;
+
+  /// No description provided for @ui737.
+  ///
+  /// In zh, this message translates to:
+  /// **'標題最多 60 字'**
+  String get ui737;
+
+  /// No description provided for @ui738.
+  ///
+  /// In zh, this message translates to:
+  /// **'評價內容'**
+  String get ui738;
+
+  /// No description provided for @ui739.
+  ///
+  /// In zh, this message translates to:
+  /// **'評價內容須為 10–2000 字'**
+  String get ui739;
+
+  /// No description provided for @ui740.
+  ///
+  /// In zh, this message translates to:
+  /// **'送出評價'**
+  String get ui740;
+
+  /// No description provided for @ui741.
+  ///
+  /// In zh, this message translates to:
+  /// **'刪除評價'**
+  String get ui741;
+
+  /// No description provided for @ui742.
+  ///
+  /// In zh, this message translates to:
+  /// **'刪除這則評價？'**
+  String get ui742;
+
+  /// No description provided for @ui743.
+  ///
+  /// In zh, this message translates to:
+  /// **'刪除後不能復原或重新建立，文字及圖片將移除。'**
+  String get ui743;
+
+  /// No description provided for @ui744.
+  ///
+  /// In zh, this message translates to:
+  /// **'確認刪除'**
+  String get ui744;
+
+  /// No description provided for @ui745.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待尾款'**
+  String get ui745;
+
+  /// No description provided for @ui746.
+  ///
+  /// In zh, this message translates to:
+  /// **'付款待核對或退貨中'**
+  String get ui746;
+
+  /// No description provided for @ui747.
+  ///
+  /// In zh, this message translates to:
+  /// **'承擔運費的訂單已取消，請聯絡客服'**
+  String get ui747;
+
+  /// No description provided for @ui748.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待中 · {p0}'**
+  String ui748(String p0);
+
+  /// No description provided for @ui749.
+  ///
+  /// In zh, this message translates to:
+  /// **'原因待確認'**
+  String get ui749;
+
+  /// No description provided for @ui750.
+  ///
+  /// In zh, this message translates to:
+  /// **'已合併'**
+  String get ui750;
+
+  /// No description provided for @ui751.
+  ///
+  /// In zh, this message translates to:
+  /// **'運費差額'**
+  String get ui751;
+
+  /// No description provided for @ui752.
+  ///
+  /// In zh, this message translates to:
+  /// **'{p0} · {p1}\n目前不會自動退款。'**
+  String ui752(String p0, String p1);
+
+  /// No description provided for @ui753.
+  ///
+  /// In zh, this message translates to:
+  /// **'待店家審核'**
+  String get ui753;
+
+  /// No description provided for @ui754.
+  ///
+  /// In zh, this message translates to:
+  /// **'已記錄模擬折抵'**
+  String get ui754;
+
+  /// No description provided for @ui755.
+  ///
+  /// In zh, this message translates to:
+  /// **'已結案'**
+  String get ui755;
+
+  /// No description provided for @ui756.
+  ///
+  /// In zh, this message translates to:
+  /// **'知道了'**
+  String get ui756;
+
+  /// No description provided for @ui757.
+  ///
+  /// In zh, this message translates to:
+  /// **'合併 {p0} 張出貨單'**
+  String ui757(String p0);
+
+  /// No description provided for @ui758.
+  ///
+  /// In zh, this message translates to:
+  /// **'只合併寄送，不改訂單金額與付款；運費差額會由店家審核，目前不會自動退款\n\n配送方式與收件資料須相同；任一張暫存中，合併後沿用最早的暫存期限。'**
+  String get ui758;
+
+  /// No description provided for @ui759.
+  ///
+  /// In zh, this message translates to:
+  /// **'確認合併'**
+  String get ui759;
+
+  /// No description provided for @ui760.
+  ///
+  /// In zh, this message translates to:
+  /// **'出貨單 {p0}'**
+  String ui760(String p0);
+
+  /// No description provided for @ui761.
+  ///
+  /// In zh, this message translates to:
+  /// **'物流追蹤'**
+  String get ui761;
+
+  /// No description provided for @ui762.
+  ///
+  /// In zh, this message translates to:
+  /// **'配送方式：{p0}'**
+  String ui762(String p0);
+
+  /// No description provided for @ui763.
+  ///
+  /// In zh, this message translates to:
+  /// **'商品金額'**
+  String get ui763;
+
+  /// No description provided for @ui764.
+  ///
+  /// In zh, this message translates to:
+  /// **'暫存至 {p0}'**
+  String ui764(String p0);
+
+  /// No description provided for @ui765.
+  ///
+  /// In zh, this message translates to:
+  /// **'內含訂單'**
+  String get ui765;
+
+  /// No description provided for @ui766.
+  ///
+  /// In zh, this message translates to:
+  /// **'合併寄送'**
+  String get ui766;
+
+  /// No description provided for @ui767.
+  ///
+  /// In zh, this message translates to:
+  /// **'暫存到倉庫'**
+  String get ui767;
+
+  /// No description provided for @ui768.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消暫存、安排寄送'**
+  String get ui768;
+
+  /// No description provided for @ui769.
+  ///
+  /// In zh, this message translates to:
+  /// **'暫存期間不會出貨，期限 {p0} 天（測試設定，正式政策待核定）。'**
+  String ui769(String p0);
+
+  /// No description provided for @ui770.
+  ///
+  /// In zh, this message translates to:
+  /// **'已選 {p0} 張（合併需 2–10 張）'**
+  String ui770(String p0);
+
+  /// No description provided for @ui771.
+  ///
+  /// In zh, this message translates to:
+  /// **'合併選取的出貨單'**
+  String get ui771;
+
+  /// No description provided for @ui772.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有出貨單'**
+  String get ui772;
+
+  /// No description provided for @ui773.
+  ///
+  /// In zh, this message translates to:
+  /// **'退換貨／瑕疵'**
+  String get ui773;
+
+  /// No description provided for @ui774.
+  ///
+  /// In zh, this message translates to:
+  /// **'帳號'**
+  String get ui774;
+
+  /// No description provided for @ui775.
+  ///
+  /// In zh, this message translates to:
+  /// **'商品'**
+  String get ui775;
+
+  /// No description provided for @ui776.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待客服回覆'**
+  String get ui776;
+
+  /// No description provided for @ui777.
+  ///
+  /// In zh, this message translates to:
+  /// **'客服已回覆'**
+  String get ui777;
+
+  /// No description provided for @ui778.
+  ///
+  /// In zh, this message translates to:
+  /// **'已解決'**
+  String get ui778;
+
+  /// No description provided for @ui779.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有客服單'**
+  String get ui779;
+
+  /// No description provided for @ui780.
+  ///
+  /// In zh, this message translates to:
+  /// **'建立客服單'**
+  String get ui780;
+
+  /// No description provided for @ui781.
+  ///
+  /// In zh, this message translates to:
+  /// **'無法取得回答，請稍後重試'**
+  String get ui781;
+
+  /// No description provided for @ui782.
+  ///
+  /// In zh, this message translates to:
+  /// **'僅依已發布的政策回答，不查詢訂單。此頁不保存問答紀錄。'**
+  String get ui782;
+
+  /// No description provided for @ui783.
+  ///
+  /// In zh, this message translates to:
+  /// **'政策問題'**
+  String get ui783;
+
+  /// No description provided for @ui784.
+  ///
+  /// In zh, this message translates to:
+  /// **'請輸入 2–500 字的問題'**
+  String get ui784;
+
+  /// No description provided for @ui785.
+  ///
+  /// In zh, this message translates to:
+  /// **'詢問政策助理'**
+  String get ui785;
+
+  /// No description provided for @ui786.
+  ///
+  /// In zh, this message translates to:
+  /// **'回答'**
+  String get ui786;
+
+  /// No description provided for @ui787.
+  ///
+  /// In zh, this message translates to:
+  /// **'政策'**
+  String get ui787;
+
+  /// No description provided for @ui788.
+  ///
+  /// In zh, this message translates to:
+  /// **'找不到相關政策內容'**
+  String get ui788;
+
+  /// No description provided for @ui789.
+  ///
+  /// In zh, this message translates to:
+  /// **'請前往客服中心取得協助；訪客需先登入才能建立客服單。'**
+  String get ui789;
+
+  /// No description provided for @ui790.
+  ///
+  /// In zh, this message translates to:
+  /// **'前往客服中心'**
+  String get ui790;
+
+  /// No description provided for @ui791.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 依政策頁整理，內容以政策頁原文為準'**
+  String get ui791;
+
+  /// No description provided for @ui792.
+  ///
+  /// In zh, this message translates to:
+  /// **'類別'**
+  String get ui792;
+
+  /// No description provided for @ui793.
+  ///
+  /// In zh, this message translates to:
+  /// **'主旨'**
+  String get ui793;
+
+  /// No description provided for @ui794.
+  ///
+  /// In zh, this message translates to:
+  /// **'請填寫主旨'**
+  String get ui794;
+
+  /// No description provided for @ui795.
+  ///
+  /// In zh, this message translates to:
+  /// **'內容'**
+  String get ui795;
+
+  /// No description provided for @ui796.
+  ///
+  /// In zh, this message translates to:
+  /// **'未關聯訂單（選填）'**
+  String get ui796;
+
+  /// No description provided for @ui797.
+  ///
+  /// In zh, this message translates to:
+  /// **'關聯{p0}訂單：{p1}'**
+  String ui797(String p0, String p1);
+
+  /// No description provided for @ui798.
+  ///
+  /// In zh, this message translates to:
+  /// **'選擇關聯訂單'**
+  String get ui798;
+
+  /// No description provided for @ui799.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除關聯'**
+  String get ui799;
+
+  /// No description provided for @ui800.
+  ///
+  /// In zh, this message translates to:
+  /// **'送出客服單'**
+  String get ui800;
+
+  /// No description provided for @ui801.
+  ///
+  /// In zh, this message translates to:
+  /// **'選擇本人訂單'**
+  String get ui801;
+
+  /// No description provided for @ui802.
+  ///
+  /// In zh, this message translates to:
+  /// **'找不到訂單時可返回，不關聯訂單也能送出。'**
+  String get ui802;
+
+  /// No description provided for @ui803.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有可選訂單，可不關聯訂單'**
+  String get ui803;
+
+  /// No description provided for @ui804.
+  ///
+  /// In zh, this message translates to:
+  /// **'關聯現貨訂單：{p0}'**
+  String ui804(String p0);
+
+  /// No description provided for @ui805.
+  ///
+  /// In zh, this message translates to:
+  /// **'關聯預購訂單：{p0}'**
+  String ui805(String p0);
+
+  /// No description provided for @ui806.
+  ///
+  /// In zh, this message translates to:
+  /// **'客服 · {p0}'**
+  String ui806(String p0);
+
+  /// No description provided for @ui807.
+  ///
+  /// In zh, this message translates to:
+  /// **'顧客'**
+  String get ui807;
+
+  /// No description provided for @ui808.
+  ///
+  /// In zh, this message translates to:
+  /// **'客服單已結案，請建立新的客服單。'**
+  String get ui808;
+
+  /// No description provided for @ui809.
+  ///
+  /// In zh, this message translates to:
+  /// **'建立新單'**
+  String get ui809;
+
+  /// No description provided for @ui810.
+  ///
+  /// In zh, this message translates to:
+  /// **'回覆內容'**
+  String get ui810;
+
+  /// No description provided for @ui811.
+  ///
+  /// In zh, this message translates to:
+  /// **'送出回覆'**
+  String get ui811;
+
+  /// No description provided for @ui812.
+  ///
+  /// In zh, this message translates to:
+  /// **'已收件'**
+  String get ui812;
+
+  /// No description provided for @ui813.
+  ///
+  /// In zh, this message translates to:
+  /// **'運送中'**
+  String get ui813;
+
+  /// No description provided for @ui814.
+  ///
+  /// In zh, this message translates to:
+  /// **'已到門市'**
+  String get ui814;
+
+  /// No description provided for @ui815.
+  ///
+  /// In zh, this message translates to:
+  /// **'配送中'**
+  String get ui815;
+
+  /// No description provided for @ui816.
+  ///
+  /// In zh, this message translates to:
+  /// **'配送異常'**
+  String get ui816;
+
+  /// No description provided for @ui817.
+  ///
+  /// In zh, this message translates to:
+  /// **'已退回'**
+  String get ui817;
+
+  /// No description provided for @ui818.
+  ///
+  /// In zh, this message translates to:
+  /// **'測試物流，非真實物流資訊'**
+  String get ui818;
+
+  /// No description provided for @ui819.
+  ///
+  /// In zh, this message translates to:
+  /// **'出貨單：{p0}'**
+  String ui819(String p0);
+
+  /// No description provided for @ui820.
+  ///
+  /// In zh, this message translates to:
+  /// **'物流商：{p0}'**
+  String ui820(String p0);
+
+  /// No description provided for @ui821.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未提供'**
+  String get ui821;
+
+  /// No description provided for @ui822.
+  ///
+  /// In zh, this message translates to:
+  /// **'貨件號：{p0}'**
+  String ui822(String p0);
+
+  /// No description provided for @ui823.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有物流事件'**
+  String get ui823;
+
+  /// No description provided for @ui824.
+  ///
+  /// In zh, this message translates to:
+  /// **'條款審核中'**
+  String get ui824;
+
+  /// No description provided for @ui825.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前沒有政策與說明'**
+  String get ui825;
+
+  /// No description provided for @ui826.
+  ///
+  /// In zh, this message translates to:
+  /// **'顧客 App 請使用 Android 或 iOS。瀏覽器測試使用獨立測試入口。'**
+  String get ui826;
+
+  /// No description provided for @ui827.
+  ///
+  /// In zh, this message translates to:
+  /// **'App 設定無法載入'**
+  String get ui827;
+
+  /// No description provided for @ui828.
+  ///
+  /// In zh, this message translates to:
+  /// **'運費 {p0}，滿 {p1} 免運'**
+  String ui828(String p0, String p1);
+
+  /// No description provided for @ui829.
+  ///
+  /// In zh, this message translates to:
+  /// **'運費 {p0}'**
+  String ui829(String p0);
+
+  /// No description provided for @ui830.
+  ///
+  /// In zh, this message translates to:
+  /// **'訂金付款 {p0}'**
+  String ui830(String p0);
+
+  /// No description provided for @ui831.
+  ///
+  /// In zh, this message translates to:
+  /// **'付款 {p0}'**
+  String ui831(String p0);
+
+  /// No description provided for @ui832.
+  ///
+  /// In zh, this message translates to:
+  /// **'延期：{p0} ～ {p1} → {p2} ～ {p3}。{p4}'**
+  String ui832(String p0, String p1, String p2, String p3, String p4);
+
+  /// No description provided for @ui833.
+  ///
+  /// In zh, this message translates to:
+  /// **'調整：{p0} ～ {p1} → {p2} ～ {p3}。{p4}'**
+  String ui833(String p0, String p1, String p2, String p3, String p4);
+
+  /// No description provided for @ui834.
+  ///
+  /// In zh, this message translates to:
+  /// **'剩餘備用碼：{p0}'**
+  String ui834(String p0);
+
+  /// No description provided for @ui835.
+  ///
+  /// In zh, this message translates to:
+  /// **'{p0}（目前裝置）'**
+  String ui835(String p0);
+
+  /// No description provided for @ui836.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前狀態：{p0}'**
+  String ui836(String p0);
+
+  /// No description provided for @ui837.
+  ///
+  /// In zh, this message translates to:
+  /// **'冷靜期至 {p0}'**
+  String ui837(String p0);
+
+  /// No description provided for @ui838.
+  ///
+  /// In zh, this message translates to:
+  /// **'需先完成：{p0}'**
+  String ui838(String p0);
+
+  /// No description provided for @ui839.
+  ///
+  /// In zh, this message translates to:
+  /// **'{p0}／{p1}：{p2}'**
+  String ui839(String p0, String p1, String p2);
+
+  /// No description provided for @ui840.
+  ///
+  /// In zh, this message translates to:
+  /// **'預購訂單：{p0}'**
+  String ui840(String p0);
+
+  /// No description provided for @ui841.
+  ///
+  /// In zh, this message translates to:
+  /// **'現貨訂單：{p0}'**
+  String ui841(String p0);
 }
 
 class _AppLocalizationsDelegate

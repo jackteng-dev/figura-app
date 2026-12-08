@@ -8,12 +8,15 @@ import '../core/models.dart';
 import '../core/providers.dart';
 import 'display_settings.dart';
 
+String shopErrorText(BuildContext context, ShopError error) =>
+    error.translateMessage ? ui(context, error.message) : error.message;
+
 void message(BuildContext context, Object error) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text(
         error is ShopError
-            ? error.message
+            ? shopErrorText(context, error)
             : error is String
             ? error
             : ui(context, '操作失敗，請稍後重試'),
@@ -149,7 +152,7 @@ class _RequestViewState extends State<RequestView> {
             children: [
               Text(
                 snapshot.error is ShopError
-                    ? (snapshot.error as ShopError).message
+                    ? shopErrorText(context, snapshot.error as ShopError)
                     : ui(context, '無法讀取資料'),
               ),
               const SizedBox(height: 16),

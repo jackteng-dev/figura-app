@@ -922,5 +922,1123 @@
   "ui422": "Orders & shopping",
   "ui423": "Member benefits",
   "ui424": "Notifications & help",
-  "ui425": "Account & privacy"
+  "ui425": "Account & privacy",
+  "ui426": "Shipment updated",
+  "ui427": "In stock: {p0} × {p1}",
+  "@ui427": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui428": "Preorder: {p0} ({p1}) × {p2}",
+  "@ui428": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "ui429": "Personalization: {p0}",
+  "@ui429": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui430": "On",
+  "ui431": "Off",
+  "ui432": "Birthday: {p0}\nMy referral code: {p1}\nCan enter a referral code: {p2}\n{p3}",
+  "@ui432": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      },
+      "p3": {
+        "type": "String"
+      }
+    }
+  },
+  "ui433": "Not generated yet",
+  "ui434": "Originally entered referral code: {p0}\nIf entry is no longer available, do not submit again. Contact support if the result is unclear.",
+  "@ui434": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui435": "Current favorites: {p0}",
+  "@ui435": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui436": "Unread notifications: {p0}",
+  "@ui436": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui437": "Nicknames are no longer supported. This change will not be sent again.\nEmail: {p0}\nPhone: {p1}",
+  "@ui437": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui438": "The API URL must use HTTPS and end with /figura/api/",
+  "ui439": "Unable to verify this operation. Please try again later.",
+  "ui440": "To be confirmed",
+  "ui441": "Awaiting payment",
+  "ui442": "Paid",
+  "ui443": "Expired",
+  "ui444": "Refunded",
+  "ui445": "Awaiting shipment",
+  "ui446": "Shipped",
+  "ui447": "Delivered",
+  "ui448": "Awaiting arrival",
+  "ui449": "Arrived and allocated",
+  "ui450": "Awaiting simulated result",
+  "ui451": "Payment successful",
+  "ui452": "Payment failed",
+  "ui453": "Awaiting manual review",
+  "ui454": "Requested",
+  "ui455": "Inspected and accepted",
+  "ui456": "Rejected",
+  "ui457": "Enabled: signing in requires your password and a 6-digit code from your authenticator app.",
+  "ui458": "Not enabled. Add a verification code at sign-in to make your account more secure.",
+  "ui459": "Enter your current password",
+  "ui460": "Enter the 6-digit code shown in your app",
+  "ui461": "Current password",
+  "ui462": "Verification code or backup code",
+  "ui463": "Enter a 6-digit verification code",
+  "ui464": "Signed-in devices",
+  "ui465": "Recent security activity",
+  "ui466": "Marketing messages",
+  "ui467": "Delete account",
+  "ui468": "Reason (optional)",
+  "ui469": "Verification code",
+  "ui470": "Verifying…",
+  "ui471": "Verify and sign in",
+  "ui472": "Push notifications are not enabled in this app version. The service is simulated and will not send real notifications.",
+  "ui473": "Not provided",
+  "ui474": "Enable",
+  "ui475": "Disabled",
+  "ui476": "{p0} · Linked on {p1}",
+  "@ui476": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui477": "No push devices yet",
+  "ui478": "Remove device",
+  "ui479": "Verify your password before unlinking. At least one sign-in method must remain.",
+  "ui480": "No linked third-party accounts",
+  "ui481": "Linked on {p0}",
+  "@ui481": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui482": "Unlink",
+  "ui483": "Use the original account to continue",
+  "ui484": "Incorrect password",
+  "ui485": "Too many attempts. Try again in 10 minutes.",
+  "ui486": "Keep at least one sign-in method",
+  "ui487": "Unlink {p0}?",
+  "@ui487": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui488": "You will no longer be able to sign in with this third-party account. Enter your current password to confirm.",
+  "ui489": "Confirm unlink",
+  "ui490": "Personalization supports recently viewed items and recommendations. Turning it off immediately clears your browsing history and stops recording it.",
+  "ui491": "Personalization",
+  "ui492": "Personalization is off. Browsing history will not be recorded.",
+  "ui493": "No browsing history yet",
+  "ui494": "Clear all browsing history",
+  "ui495": "Preorder deadline",
+  "ui496": "Estimated arrival",
+  "ui497": "Product schedule",
+  "ui498": "Previous month",
+  "ui499": "Next month",
+  "ui500": "No releases or preorder events this month",
+  "ui501": "{p0} (date to be confirmed)",
+  "@ui501": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui502": " (estimated)",
+  "ui503": "No favorites yet",
+  "ui504": "Price to be confirmed",
+  "ui505": "Order notifications",
+  "ui506": "Preorder notifications",
+  "ui507": "In-app notifications",
+  "ui508": "Push",
+  "ui509": "Version: {p0}",
+  "@ui509": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui510": "Choose notification channels by category. In-app order and preorder notifications are always on. Promotions are off by default.",
+  "ui511": "Verify your email to receive email notifications",
+  "ui512": "This is a test environment. Emails will not actually be sent.",
+  "ui513": "Push notifications are not enabled in this app version. The service is currently simulated.",
+  "ui514": "Always on",
+  "ui515": "Settings changed on another device",
+  "ui516": "Notifications",
+  "ui517": "No notifications yet",
+  "ui518": "Mark all as read",
+  "ui519": "Personal invoice",
+  "ui520": "Company invoice",
+  "ui521": "Donation invoice",
+  "ui522": "No carrier",
+  "ui523": "Mobile barcode",
+  "ui524": "Citizen Digital Certificate",
+  "ui525": "Member carrier",
+  "ui526": "Simulated invoice, not a government-issued e-invoice",
+  "ui527": "Invoice type to be confirmed",
+  "ui528": "Carrier to be confirmed",
+  "ui529": "Carrier ID: {p0}",
+  "@ui529": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui530": "Tax ID: {p0}",
+  "@ui530": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui531": "Company name: {p0}",
+  "@ui531": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui532": "Donation code: {p0}",
+  "@ui532": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui533": "Mobile barcode must be / followed by 7 uppercase letters, digits, or + - .",
+  "ui534": "Certificate ID must be 2 uppercase letters followed by 14 digits",
+  "ui535": "Member carrier must use your own member ID",
+  "ui536": "If automatic issuing is enabled, the settings at payment completion apply. Deposit-based preorders are invoiced after the balance is paid. Existing invoices keep their original settings.",
+  "ui537": "Invoice type",
+  "ui538": "Carrier type",
+  "ui539": "Carrier ID",
+  "ui540": "/ followed by 7 uppercase letters, digits, or + - .",
+  "ui541": "2 uppercase letters followed by 14 digits",
+  "ui542": "Company invoices require a valid tax ID and company name. Carriers and donations cannot be combined with this type.",
+  "ui543": "Tax ID",
+  "ui544": "8 digits; must pass the tax ID checksum",
+  "ui545": "Enter a valid 8-digit tax ID, including the check digit",
+  "ui546": "Company name",
+  "ui547": "Required, up to 120 characters",
+  "ui548": "Company name is required and must be 120 characters or fewer",
+  "ui549": "Donation invoices cannot use a carrier.",
+  "ui550": "Donation code",
+  "ui551": "3–7 digits",
+  "ui552": "Donation code must be 3–7 digits",
+  "ui553": "Save invoice settings",
+  "ui554": "Invoice settings changed and have been reloaded. Review them before saving again.",
+  "ui555": "Invoice settings saved",
+  "ui556": "No invoices yet",
+  "ui557": "Simulated",
+  "ui558": "Issued",
+  "ui559": "Voided",
+  "ui560": "Status to be confirmed",
+  "ui561": "Preorder",
+  "ui562": "Issued at: {p0}",
+  "@ui562": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui563": "Voided at: {p0}",
+  "@ui563": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui564": "Invoice total (tax included)",
+  "ui565": "Tax",
+  "ui566": "Total allowances",
+  "ui567": "No allowances recorded",
+  "ui568": "Simulated allowance: {p0}",
+  "@ui568": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui569": "Allowance date: {p0}",
+  "@ui569": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui570": "Purchase rewards",
+  "ui571": "Checkout redemption",
+  "ui572": "Returned on cancellation",
+  "ui573": "Returned on refund",
+  "ui574": "Rewards reclaimed on refund",
+  "ui575": "Points expired",
+  "ui576": "Birthday gift",
+  "ui577": "Referral reward",
+  "ui578": "Manual adjustment",
+  "ui579": "Member points are not enabled. Points and store credit cannot be used yet.",
+  "ui580": "Membership tier",
+  "ui581": "No tier",
+  "ui582": "Tier valid until {p0}",
+  "@ui582": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui583": "Net spending over the last 365 days: {p0}",
+  "@ui583": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui584": "Earn {p0}% back in points",
+  "@ui584": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui585": "Birthday gift: {p0} points",
+  "@ui585": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui586": "Spend {p1} more to reach {p0}",
+  "@ui586": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui587": "You have reached the highest tier",
+  "ui588": "1 point = NT$1",
+  "ui589": "Expiring within 30 days: {p0} points",
+  "@ui589": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui590": "Next expiry date: {p0}",
+  "@ui590": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui591": "Store credit balance",
+  "ui592": "Store credit does not expire. It cannot be topped up, withdrawn, or transferred.",
+  "ui593": "Birthday",
+  "ui594": "You can set your birthday only once. Contact support to correct it.",
+  "ui595": "Birthday set: {p0}",
+  "@ui595": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui596": "Birthday (YYYY-MM-DD)",
+  "ui597": "Set birthday",
+  "ui598": "Birthday set",
+  "ui599": "Enter a valid birthday (YYYY-MM-DD)",
+  "ui600": "Refer a friend",
+  "ui601": "My referral code: {p0}",
+  "@ui601": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui602": "Referral code copied",
+  "ui603": "Copy referral code",
+  "ui604": "Generate my referral code",
+  "ui605": "Enter a referral code once within 30 days of registration and before your first payment. You cannot use your own code. Rewards are granted after the first successful payment.",
+  "ui606": "Friend's referral code",
+  "ui607": "Apply referral code",
+  "ui608": "Invalid referral code format",
+  "ui609": "You cannot enter a referral code right now",
+  "ui610": "Account activity",
+  "ui611": "Points history",
+  "ui612": "Store credit history",
+  "ui613": "No account activity yet",
+  "ui614": "Account adjustment",
+  "ui615": "Balance after change: {p0}",
+  "@ui615": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui616": "Remaining points: {p0}",
+  "@ui616": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui617": "Expiry date: {p0}",
+  "@ui617": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui618": "Points and store credit redemptions",
+  "ui619": "No points or store credit used",
+  "ui620": "Returned",
+  "ui621": "All statuses",
+  "ui622": "Payment pending",
+  "ui623": "To be shipped",
+  "ui624": "Completed",
+  "ui625": "Return in progress",
+  "ui626": "Payment under review",
+  "ui627": "Newest first",
+  "ui628": "Oldest first",
+  "ui629": "Amount: high to low",
+  "ui630": "Amount: low to high",
+  "ui631": "All",
+  "ui632": "No orders match these filters",
+  "ui633": "{p0} and other styles ({p1} total) · {p2} items",
+  "@ui633": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "ui634": "{p0} · {p1} items",
+  "@ui634": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui635": "Deposit paid. Balance due by {p0}.",
+  "@ui635": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui636": "Deposit paid. Awaiting balance payment.",
+  "ui637": "Complete payment by {p0}",
+  "@ui637": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui638": "Payment notification awaiting manual review",
+  "ui639": "Order total",
+  "ui640": "Created {p0}",
+  "@ui640": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui641": "Payment deadline: {p0}",
+  "@ui641": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui642": "Deposit payment",
+  "ui643": "Payment",
+  "ui644": "Deposit and balance",
+  "ui645": "Deposit",
+  "ui646": "Balance",
+  "ui647": "Unpaid; order closed",
+  "ui648": "After the deposit is paid, we will notify you to pay the balance when the item arrives.",
+  "ui649": "Balance payment pending",
+  "ui650": "Balance paid in full",
+  "ui651": "Balance deadline: {p0}",
+  "@ui651": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui652": "Balance paid {p0}",
+  "@ui652": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui653": "Product snapshot",
+  "ui654": "Delayed",
+  "ui655": "Adjusted",
+  "ui656": "Recipient details",
+  "ui657": "Fulfillment progress",
+  "ui658": "{p0} items allocated",
+  "@ui658": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui659": "Simulated shipment {p0}",
+  "@ui659": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui660": "Shipped {p0}",
+  "@ui660": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui661": "Delivered {p0}",
+  "@ui661": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui662": "Refund progress",
+  "ui663": "Simulated full refund: {p0}",
+  "@ui663": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui664": "Return progress",
+  "ui665": "Cancel order",
+  "ui666": "Cancel this order?",
+  "ui667": "Cancellation releases the reserved stock or preorder slots.",
+  "ui668": "Confirm cancellation",
+  "ui669": "Simulated payment",
+  "ui670": "For testing the checkout flow only. No money will be charged.",
+  "ui671": "Simulated payments are currently disabled",
+  "ui672": "Create simulated balance payment ({p0})",
+  "@ui672": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui673": "Create simulated deposit payment ({p0})",
+  "@ui673": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui674": "Create simulated payment ({p0})",
+  "@ui674": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui675": "Create simulated payment",
+  "ui676": "ECPay test card · ",
+  "ui677": "Deposit · ",
+  "ui678": "Balance · ",
+  "ui679": "This ECPay test payment was started on the website. Complete it there or wait for the result.",
+  "ui680": "Simulate success",
+  "ui681": "Simulate failure",
+  "ui682": "Preparing",
+  "ui683": "Ready to ship",
+  "ui684": "Shipped (test delivery)",
+  "ui685": "Delivered (test delivery)",
+  "ui686": "Shipping fee awaiting manager confirmation",
+  "ui687": "Awaiting balance payment",
+  "ui688": "Awaiting preorder arrival",
+  "ui689": "Delivery",
+  "ui690": "Pickup store: {p0} {p1} (test store)",
+  "@ui690": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui691": "Ship to: {p0} {p1}{p2}{p3}",
+  "@ui691": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      },
+      "p3": {
+        "type": "String"
+      }
+    }
+  },
+  "ui692": "Recipient: {p0} · {p1}",
+  "@ui692": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui693": "Parcel shipping fee",
+  "ui694": "Ships with {p0} other orders once all are ready",
+  "@ui694": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui695": "Test tracking number {p0} (no actual delivery)",
+  "@ui695": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui696": "Available",
+  "ui697": "Reserved for an order",
+  "ui698": "Used",
+  "ui699": "Revoked",
+  "ui700": "No promotions right now",
+  "ui701": "Calculated automatically at cart checkout",
+  "ui702": "Claim it in the member coupon center",
+  "ui703": "Limit reached",
+  "ui704": "Claim coupons",
+  "ui705": "No coupons yet",
+  "ui706": "Currently unavailable",
+  "ui707": "Select at cart checkout",
+  "ui708": "Currently unavailable. Check eligibility at checkout.",
+  "ui709": "No offers available to claim",
+  "ui710": "Claimed",
+  "ui711": "Claim coupon",
+  "ui712": "Coupon claimed. Check the Available tab.",
+  "ui713": "Items in this order",
+  "ui714": "Discount allocation",
+  "ui715": "No discount allocation details",
+  "ui716": "Product: {p0}",
+  "@ui716": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui717": "Reversed",
+  "ui718": "Under review",
+  "ui719": "Published",
+  "ui720": "Not approved",
+  "ui721": "Hidden",
+  "ui722": "No reviews yet",
+  "ui723": "You can review items from your own shipped orders that have not been fully refunded. Write your review from the product page.",
+  "ui724": "{p0} stars",
+  "@ui724": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui725": "Edit / delete review",
+  "ui726": "View product",
+  "ui727": "Product is not currently public",
+  "ui728": "This product is not public. Reviews cannot be written.",
+  "ui729": "Review deleted. It cannot be restored or created again.",
+  "ui730": "Reviews require your own shipped order that has not been fully refunded. New and edited reviews must be reviewed again.",
+  "ui731": "{p0} ({p1} stars)",
+  "@ui731": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui732": "This product is delisted or private. You can only delete this review.",
+  "ui733": "The app currently supports text reviews. Image uploads will be available later.",
+  "ui734": "{p0} images attached. Editing the text keeps these images.",
+  "@ui734": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui735": "Rating",
+  "ui736": "Review title (optional)",
+  "ui737": "Title must be 60 characters or fewer",
+  "ui738": "Review text",
+  "ui739": "Review must be 10–2000 characters",
+  "ui740": "Submit review",
+  "ui741": "Delete review",
+  "ui742": "Delete this review?",
+  "ui743": "This cannot be undone or created again. The text and images will be removed.",
+  "ui744": "Confirm deletion",
+  "ui745": "Awaiting balance",
+  "ui746": "Payment under review or return in progress",
+  "ui747": "The order covering shipping was cancelled. Contact support.",
+  "ui748": "Waiting · {p0}",
+  "@ui748": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui749": "Reason to be confirmed",
+  "ui750": "Merged",
+  "ui751": "Shipping fee difference",
+  "ui752": "{p0} · {p1}\nNo automatic refund will be issued at this time.",
+  "@ui752": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui753": "Awaiting store review",
+  "ui754": "Simulated credit recorded",
+  "ui755": "Closed",
+  "ui756": "Got it",
+  "ui757": "Merge {p0} shipments",
+  "@ui757": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui758": "Only delivery is merged; order amounts and payments stay the same. The store will review any shipping fee difference. No automatic refunds are issued at this time.\n\nDelivery methods and recipient details must match. If any shipment is in storage, the earliest storage deadline applies after merging.",
+  "ui759": "Confirm merge",
+  "ui760": "Shipment {p0}",
+  "@ui760": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui761": "Track shipment",
+  "ui762": "Delivery method: {p0}",
+  "@ui762": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui763": "Product total",
+  "ui764": "Stored until {p0}",
+  "@ui764": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui765": "Included orders",
+  "ui766": "Combined shipping",
+  "ui767": "Store in warehouse",
+  "ui768": "End storage and arrange shipping",
+  "ui769": "Items will not ship while in storage. Limit: {p0} days (test setting; final policy pending).",
+  "@ui769": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui770": "{p0} selected (select 2–10 to merge)",
+  "@ui770": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui771": "Merge selected shipments",
+  "ui772": "No shipments yet",
+  "ui773": "Returns / defects",
+  "ui774": "Account",
+  "ui775": "Product",
+  "ui776": "Awaiting support reply",
+  "ui777": "Support replied",
+  "ui778": "Resolved",
+  "ui779": "No support tickets yet",
+  "ui780": "Create support ticket",
+  "ui781": "Unable to get an answer. Please try again later.",
+  "ui782": "Answers use published policies only; orders are not queried. Questions and answers are not saved on this page.",
+  "ui783": "Policy question",
+  "ui784": "Enter a question of 2–500 characters",
+  "ui785": "Ask the policy assistant",
+  "ui786": "Answer",
+  "ui787": "Policy",
+  "ui788": "No relevant policy found",
+  "ui789": "Contact support for help. Guests must sign in to create a support ticket.",
+  "ui790": "Go to support",
+  "ui791": "AI summarizes the policy pages. The original policies take precedence.",
+  "ui792": "Category",
+  "ui793": "Subject",
+  "ui794": "Enter a subject",
+  "ui795": "Message",
+  "ui796": "No linked order (optional)",
+  "ui797": "Linked {p0} order: {p1}",
+  "@ui797": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui798": "Link an order",
+  "ui799": "Remove linked order",
+  "ui800": "Submit ticket",
+  "ui801": "Select your order",
+  "ui802": "If you cannot find the order, go back. You can submit without linking an order.",
+  "ui803": "No orders to select. You can continue without linking one.",
+  "ui804": "Linked in-stock order: {p0}",
+  "@ui804": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui805": "Linked preorder: {p0}",
+  "@ui805": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui806": "Support · {p0}",
+  "@ui806": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui807": "Customer",
+  "ui808": "This ticket is closed. Please create a new ticket.",
+  "ui809": "Create new ticket",
+  "ui810": "Reply",
+  "ui811": "Send reply",
+  "ui812": "Picked up",
+  "ui813": "In transit",
+  "ui814": "Arrived at store",
+  "ui815": "Out for delivery",
+  "ui816": "Delivery exception",
+  "ui817": "Returned",
+  "ui818": "Test delivery only; this is not real tracking information",
+  "ui819": "Shipment: {p0}",
+  "@ui819": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui820": "Carrier: {p0}",
+  "@ui820": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui821": "Not available yet",
+  "ui822": "Tracking number: {p0}",
+  "@ui822": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui823": "No tracking events yet",
+  "ui824": "Terms under review",
+  "ui825": "No policies or information available yet",
+  "ui826": "Use Android or iOS for the customer app. Browser tests use a separate test entry point.",
+  "ui827": "Unable to load app settings",
+  "ui828": "Shipping {p0}; free on orders of {p1} or more",
+  "@ui828": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui829": "Shipping {p0}",
+  "@ui829": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui830": "Deposit paid {p0}",
+  "@ui830": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui831": "Paid {p0}",
+  "@ui831": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui832": "Delayed: {p0}–{p1} → {p2}–{p3}. {p4}",
+  "@ui832": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      },
+      "p3": {
+        "type": "String"
+      },
+      "p4": {
+        "type": "String"
+      }
+    }
+  },
+  "ui833": "Adjusted: {p0}–{p1} → {p2}–{p3}. {p4}",
+  "@ui833": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      },
+      "p3": {
+        "type": "String"
+      },
+      "p4": {
+        "type": "String"
+      }
+    }
+  },
+  "ui834": "Backup codes remaining: {p0}",
+  "@ui834": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui835": "{p0} (this device)",
+  "@ui835": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui836": "Current status: {p0}",
+  "@ui836": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui837": "Cooling-off period ends {p0}",
+  "@ui837": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui838": "Complete first: {p0}",
+  "@ui838": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui839": "{p0} / {p1}: {p2}",
+  "@ui839": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "ui840": "Preorder: {p0}",
+  "@ui840": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui841": "In-stock order: {p0}",
+  "@ui841": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

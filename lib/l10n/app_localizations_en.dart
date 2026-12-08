@@ -1531,4 +1531,1465 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui425 => 'Account & privacy';
+
+  @override
+  String get ui426 => 'Shipment updated';
+
+  @override
+  String ui427(String p0, String p1) {
+    return 'In stock: $p0 × $p1';
+  }
+
+  @override
+  String ui428(String p0, String p1, String p2) {
+    return 'Preorder: $p0 ($p1) × $p2';
+  }
+
+  @override
+  String ui429(String p0) {
+    return 'Personalization: $p0';
+  }
+
+  @override
+  String get ui430 => 'On';
+
+  @override
+  String get ui431 => 'Off';
+
+  @override
+  String ui432(String p0, String p1, String p2, String p3) {
+    return 'Birthday: $p0\nMy referral code: $p1\nCan enter a referral code: $p2\n$p3';
+  }
+
+  @override
+  String get ui433 => 'Not generated yet';
+
+  @override
+  String ui434(String p0) {
+    return 'Originally entered referral code: $p0\nIf entry is no longer available, do not submit again. Contact support if the result is unclear.';
+  }
+
+  @override
+  String ui435(String p0) {
+    return 'Current favorites: $p0';
+  }
+
+  @override
+  String ui436(String p0) {
+    return 'Unread notifications: $p0';
+  }
+
+  @override
+  String ui437(String p0, String p1) {
+    return 'Nicknames are no longer supported. This change will not be sent again.\nEmail: $p0\nPhone: $p1';
+  }
+
+  @override
+  String get ui438 => 'The API URL must use HTTPS and end with /figura/api/';
+
+  @override
+  String get ui439 =>
+      'Unable to verify this operation. Please try again later.';
+
+  @override
+  String get ui440 => 'To be confirmed';
+
+  @override
+  String get ui441 => 'Awaiting payment';
+
+  @override
+  String get ui442 => 'Paid';
+
+  @override
+  String get ui443 => 'Expired';
+
+  @override
+  String get ui444 => 'Refunded';
+
+  @override
+  String get ui445 => 'Awaiting shipment';
+
+  @override
+  String get ui446 => 'Shipped';
+
+  @override
+  String get ui447 => 'Delivered';
+
+  @override
+  String get ui448 => 'Awaiting arrival';
+
+  @override
+  String get ui449 => 'Arrived and allocated';
+
+  @override
+  String get ui450 => 'Awaiting simulated result';
+
+  @override
+  String get ui451 => 'Payment successful';
+
+  @override
+  String get ui452 => 'Payment failed';
+
+  @override
+  String get ui453 => 'Awaiting manual review';
+
+  @override
+  String get ui454 => 'Requested';
+
+  @override
+  String get ui455 => 'Inspected and accepted';
+
+  @override
+  String get ui456 => 'Rejected';
+
+  @override
+  String get ui457 =>
+      'Enabled: signing in requires your password and a 6-digit code from your authenticator app.';
+
+  @override
+  String get ui458 =>
+      'Not enabled. Add a verification code at sign-in to make your account more secure.';
+
+  @override
+  String get ui459 => 'Enter your current password';
+
+  @override
+  String get ui460 => 'Enter the 6-digit code shown in your app';
+
+  @override
+  String get ui461 => 'Current password';
+
+  @override
+  String get ui462 => 'Verification code or backup code';
+
+  @override
+  String get ui463 => 'Enter a 6-digit verification code';
+
+  @override
+  String get ui464 => 'Signed-in devices';
+
+  @override
+  String get ui465 => 'Recent security activity';
+
+  @override
+  String get ui466 => 'Marketing messages';
+
+  @override
+  String get ui467 => 'Delete account';
+
+  @override
+  String get ui468 => 'Reason (optional)';
+
+  @override
+  String get ui469 => 'Verification code';
+
+  @override
+  String get ui470 => 'Verifying…';
+
+  @override
+  String get ui471 => 'Verify and sign in';
+
+  @override
+  String get ui472 =>
+      'Push notifications are not enabled in this app version. The service is simulated and will not send real notifications.';
+
+  @override
+  String get ui473 => 'Not provided';
+
+  @override
+  String get ui474 => 'Enable';
+
+  @override
+  String get ui475 => 'Disabled';
+
+  @override
+  String ui476(String p0, String p1) {
+    return '$p0 · Linked on $p1';
+  }
+
+  @override
+  String get ui477 => 'No push devices yet';
+
+  @override
+  String get ui478 => 'Remove device';
+
+  @override
+  String get ui479 =>
+      'Verify your password before unlinking. At least one sign-in method must remain.';
+
+  @override
+  String get ui480 => 'No linked third-party accounts';
+
+  @override
+  String ui481(String p0) {
+    return 'Linked on $p0';
+  }
+
+  @override
+  String get ui482 => 'Unlink';
+
+  @override
+  String get ui483 => 'Use the original account to continue';
+
+  @override
+  String get ui484 => 'Incorrect password';
+
+  @override
+  String get ui485 => 'Too many attempts. Try again in 10 minutes.';
+
+  @override
+  String get ui486 => 'Keep at least one sign-in method';
+
+  @override
+  String ui487(String p0) {
+    return 'Unlink $p0?';
+  }
+
+  @override
+  String get ui488 =>
+      'You will no longer be able to sign in with this third-party account. Enter your current password to confirm.';
+
+  @override
+  String get ui489 => 'Confirm unlink';
+
+  @override
+  String get ui490 =>
+      'Personalization supports recently viewed items and recommendations. Turning it off immediately clears your browsing history and stops recording it.';
+
+  @override
+  String get ui491 => 'Personalization';
+
+  @override
+  String get ui492 =>
+      'Personalization is off. Browsing history will not be recorded.';
+
+  @override
+  String get ui493 => 'No browsing history yet';
+
+  @override
+  String get ui494 => 'Clear all browsing history';
+
+  @override
+  String get ui495 => 'Preorder deadline';
+
+  @override
+  String get ui496 => 'Estimated arrival';
+
+  @override
+  String get ui497 => 'Product schedule';
+
+  @override
+  String get ui498 => 'Previous month';
+
+  @override
+  String get ui499 => 'Next month';
+
+  @override
+  String get ui500 => 'No releases or preorder events this month';
+
+  @override
+  String ui501(String p0) {
+    return '$p0 (date to be confirmed)';
+  }
+
+  @override
+  String get ui502 => ' (estimated)';
+
+  @override
+  String get ui503 => 'No favorites yet';
+
+  @override
+  String get ui504 => 'Price to be confirmed';
+
+  @override
+  String get ui505 => 'Order notifications';
+
+  @override
+  String get ui506 => 'Preorder notifications';
+
+  @override
+  String get ui507 => 'In-app notifications';
+
+  @override
+  String get ui508 => 'Push';
+
+  @override
+  String ui509(String p0) {
+    return 'Version: $p0';
+  }
+
+  @override
+  String get ui510 =>
+      'Choose notification channels by category. In-app order and preorder notifications are always on. Promotions are off by default.';
+
+  @override
+  String get ui511 => 'Verify your email to receive email notifications';
+
+  @override
+  String get ui512 =>
+      'This is a test environment. Emails will not actually be sent.';
+
+  @override
+  String get ui513 =>
+      'Push notifications are not enabled in this app version. The service is currently simulated.';
+
+  @override
+  String get ui514 => 'Always on';
+
+  @override
+  String get ui515 => 'Settings changed on another device';
+
+  @override
+  String get ui516 => 'Notifications';
+
+  @override
+  String get ui517 => 'No notifications yet';
+
+  @override
+  String get ui518 => 'Mark all as read';
+
+  @override
+  String get ui519 => 'Personal invoice';
+
+  @override
+  String get ui520 => 'Company invoice';
+
+  @override
+  String get ui521 => 'Donation invoice';
+
+  @override
+  String get ui522 => 'No carrier';
+
+  @override
+  String get ui523 => 'Mobile barcode';
+
+  @override
+  String get ui524 => 'Citizen Digital Certificate';
+
+  @override
+  String get ui525 => 'Member carrier';
+
+  @override
+  String get ui526 => 'Simulated invoice, not a government-issued e-invoice';
+
+  @override
+  String get ui527 => 'Invoice type to be confirmed';
+
+  @override
+  String get ui528 => 'Carrier to be confirmed';
+
+  @override
+  String ui529(String p0) {
+    return 'Carrier ID: $p0';
+  }
+
+  @override
+  String ui530(String p0) {
+    return 'Tax ID: $p0';
+  }
+
+  @override
+  String ui531(String p0) {
+    return 'Company name: $p0';
+  }
+
+  @override
+  String ui532(String p0) {
+    return 'Donation code: $p0';
+  }
+
+  @override
+  String get ui533 =>
+      'Mobile barcode must be / followed by 7 uppercase letters, digits, or + - .';
+
+  @override
+  String get ui534 =>
+      'Certificate ID must be 2 uppercase letters followed by 14 digits';
+
+  @override
+  String get ui535 => 'Member carrier must use your own member ID';
+
+  @override
+  String get ui536 =>
+      'If automatic issuing is enabled, the settings at payment completion apply. Deposit-based preorders are invoiced after the balance is paid. Existing invoices keep their original settings.';
+
+  @override
+  String get ui537 => 'Invoice type';
+
+  @override
+  String get ui538 => 'Carrier type';
+
+  @override
+  String get ui539 => 'Carrier ID';
+
+  @override
+  String get ui540 => '/ followed by 7 uppercase letters, digits, or + - .';
+
+  @override
+  String get ui541 => '2 uppercase letters followed by 14 digits';
+
+  @override
+  String get ui542 =>
+      'Company invoices require a valid tax ID and company name. Carriers and donations cannot be combined with this type.';
+
+  @override
+  String get ui543 => 'Tax ID';
+
+  @override
+  String get ui544 => '8 digits; must pass the tax ID checksum';
+
+  @override
+  String get ui545 => 'Enter a valid 8-digit tax ID, including the check digit';
+
+  @override
+  String get ui546 => 'Company name';
+
+  @override
+  String get ui547 => 'Required, up to 120 characters';
+
+  @override
+  String get ui548 =>
+      'Company name is required and must be 120 characters or fewer';
+
+  @override
+  String get ui549 => 'Donation invoices cannot use a carrier.';
+
+  @override
+  String get ui550 => 'Donation code';
+
+  @override
+  String get ui551 => '3–7 digits';
+
+  @override
+  String get ui552 => 'Donation code must be 3–7 digits';
+
+  @override
+  String get ui553 => 'Save invoice settings';
+
+  @override
+  String get ui554 =>
+      'Invoice settings changed and have been reloaded. Review them before saving again.';
+
+  @override
+  String get ui555 => 'Invoice settings saved';
+
+  @override
+  String get ui556 => 'No invoices yet';
+
+  @override
+  String get ui557 => 'Simulated';
+
+  @override
+  String get ui558 => 'Issued';
+
+  @override
+  String get ui559 => 'Voided';
+
+  @override
+  String get ui560 => 'Status to be confirmed';
+
+  @override
+  String get ui561 => 'Preorder';
+
+  @override
+  String ui562(String p0) {
+    return 'Issued at: $p0';
+  }
+
+  @override
+  String ui563(String p0) {
+    return 'Voided at: $p0';
+  }
+
+  @override
+  String get ui564 => 'Invoice total (tax included)';
+
+  @override
+  String get ui565 => 'Tax';
+
+  @override
+  String get ui566 => 'Total allowances';
+
+  @override
+  String get ui567 => 'No allowances recorded';
+
+  @override
+  String ui568(String p0) {
+    return 'Simulated allowance: $p0';
+  }
+
+  @override
+  String ui569(String p0) {
+    return 'Allowance date: $p0';
+  }
+
+  @override
+  String get ui570 => 'Purchase rewards';
+
+  @override
+  String get ui571 => 'Checkout redemption';
+
+  @override
+  String get ui572 => 'Returned on cancellation';
+
+  @override
+  String get ui573 => 'Returned on refund';
+
+  @override
+  String get ui574 => 'Rewards reclaimed on refund';
+
+  @override
+  String get ui575 => 'Points expired';
+
+  @override
+  String get ui576 => 'Birthday gift';
+
+  @override
+  String get ui577 => 'Referral reward';
+
+  @override
+  String get ui578 => 'Manual adjustment';
+
+  @override
+  String get ui579 =>
+      'Member points are not enabled. Points and store credit cannot be used yet.';
+
+  @override
+  String get ui580 => 'Membership tier';
+
+  @override
+  String get ui581 => 'No tier';
+
+  @override
+  String ui582(String p0) {
+    return 'Tier valid until $p0';
+  }
+
+  @override
+  String ui583(String p0) {
+    return 'Net spending over the last 365 days: $p0';
+  }
+
+  @override
+  String ui584(String p0) {
+    return 'Earn $p0% back in points';
+  }
+
+  @override
+  String ui585(String p0) {
+    return 'Birthday gift: $p0 points';
+  }
+
+  @override
+  String ui586(String p0, String p1) {
+    return 'Spend $p1 more to reach $p0';
+  }
+
+  @override
+  String get ui587 => 'You have reached the highest tier';
+
+  @override
+  String get ui588 => '1 point = NT\$1';
+
+  @override
+  String ui589(String p0) {
+    return 'Expiring within 30 days: $p0 points';
+  }
+
+  @override
+  String ui590(String p0) {
+    return 'Next expiry date: $p0';
+  }
+
+  @override
+  String get ui591 => 'Store credit balance';
+
+  @override
+  String get ui592 =>
+      'Store credit does not expire. It cannot be topped up, withdrawn, or transferred.';
+
+  @override
+  String get ui593 => 'Birthday';
+
+  @override
+  String get ui594 =>
+      'You can set your birthday only once. Contact support to correct it.';
+
+  @override
+  String ui595(String p0) {
+    return 'Birthday set: $p0';
+  }
+
+  @override
+  String get ui596 => 'Birthday (YYYY-MM-DD)';
+
+  @override
+  String get ui597 => 'Set birthday';
+
+  @override
+  String get ui598 => 'Birthday set';
+
+  @override
+  String get ui599 => 'Enter a valid birthday (YYYY-MM-DD)';
+
+  @override
+  String get ui600 => 'Refer a friend';
+
+  @override
+  String ui601(String p0) {
+    return 'My referral code: $p0';
+  }
+
+  @override
+  String get ui602 => 'Referral code copied';
+
+  @override
+  String get ui603 => 'Copy referral code';
+
+  @override
+  String get ui604 => 'Generate my referral code';
+
+  @override
+  String get ui605 =>
+      'Enter a referral code once within 30 days of registration and before your first payment. You cannot use your own code. Rewards are granted after the first successful payment.';
+
+  @override
+  String get ui606 => 'Friend\'s referral code';
+
+  @override
+  String get ui607 => 'Apply referral code';
+
+  @override
+  String get ui608 => 'Invalid referral code format';
+
+  @override
+  String get ui609 => 'You cannot enter a referral code right now';
+
+  @override
+  String get ui610 => 'Account activity';
+
+  @override
+  String get ui611 => 'Points history';
+
+  @override
+  String get ui612 => 'Store credit history';
+
+  @override
+  String get ui613 => 'No account activity yet';
+
+  @override
+  String get ui614 => 'Account adjustment';
+
+  @override
+  String ui615(String p0) {
+    return 'Balance after change: $p0';
+  }
+
+  @override
+  String ui616(String p0) {
+    return 'Remaining points: $p0';
+  }
+
+  @override
+  String ui617(String p0) {
+    return 'Expiry date: $p0';
+  }
+
+  @override
+  String get ui618 => 'Points and store credit redemptions';
+
+  @override
+  String get ui619 => 'No points or store credit used';
+
+  @override
+  String get ui620 => 'Returned';
+
+  @override
+  String get ui621 => 'All statuses';
+
+  @override
+  String get ui622 => 'Payment pending';
+
+  @override
+  String get ui623 => 'To be shipped';
+
+  @override
+  String get ui624 => 'Completed';
+
+  @override
+  String get ui625 => 'Return in progress';
+
+  @override
+  String get ui626 => 'Payment under review';
+
+  @override
+  String get ui627 => 'Newest first';
+
+  @override
+  String get ui628 => 'Oldest first';
+
+  @override
+  String get ui629 => 'Amount: high to low';
+
+  @override
+  String get ui630 => 'Amount: low to high';
+
+  @override
+  String get ui631 => 'All';
+
+  @override
+  String get ui632 => 'No orders match these filters';
+
+  @override
+  String ui633(String p0, String p1, String p2) {
+    return '$p0 and other styles ($p1 total) · $p2 items';
+  }
+
+  @override
+  String ui634(String p0, String p1) {
+    return '$p0 · $p1 items';
+  }
+
+  @override
+  String ui635(String p0) {
+    return 'Deposit paid. Balance due by $p0.';
+  }
+
+  @override
+  String get ui636 => 'Deposit paid. Awaiting balance payment.';
+
+  @override
+  String ui637(String p0) {
+    return 'Complete payment by $p0';
+  }
+
+  @override
+  String get ui638 => 'Payment notification awaiting manual review';
+
+  @override
+  String get ui639 => 'Order total';
+
+  @override
+  String ui640(String p0) {
+    return 'Created $p0';
+  }
+
+  @override
+  String ui641(String p0) {
+    return 'Payment deadline: $p0';
+  }
+
+  @override
+  String get ui642 => 'Deposit payment';
+
+  @override
+  String get ui643 => 'Payment';
+
+  @override
+  String get ui644 => 'Deposit and balance';
+
+  @override
+  String get ui645 => 'Deposit';
+
+  @override
+  String get ui646 => 'Balance';
+
+  @override
+  String get ui647 => 'Unpaid; order closed';
+
+  @override
+  String get ui648 =>
+      'After the deposit is paid, we will notify you to pay the balance when the item arrives.';
+
+  @override
+  String get ui649 => 'Balance payment pending';
+
+  @override
+  String get ui650 => 'Balance paid in full';
+
+  @override
+  String ui651(String p0) {
+    return 'Balance deadline: $p0';
+  }
+
+  @override
+  String ui652(String p0) {
+    return 'Balance paid $p0';
+  }
+
+  @override
+  String get ui653 => 'Product snapshot';
+
+  @override
+  String get ui654 => 'Delayed';
+
+  @override
+  String get ui655 => 'Adjusted';
+
+  @override
+  String get ui656 => 'Recipient details';
+
+  @override
+  String get ui657 => 'Fulfillment progress';
+
+  @override
+  String ui658(String p0) {
+    return '$p0 items allocated';
+  }
+
+  @override
+  String ui659(String p0) {
+    return 'Simulated shipment $p0';
+  }
+
+  @override
+  String ui660(String p0) {
+    return 'Shipped $p0';
+  }
+
+  @override
+  String ui661(String p0) {
+    return 'Delivered $p0';
+  }
+
+  @override
+  String get ui662 => 'Refund progress';
+
+  @override
+  String ui663(String p0) {
+    return 'Simulated full refund: $p0';
+  }
+
+  @override
+  String get ui664 => 'Return progress';
+
+  @override
+  String get ui665 => 'Cancel order';
+
+  @override
+  String get ui666 => 'Cancel this order?';
+
+  @override
+  String get ui667 =>
+      'Cancellation releases the reserved stock or preorder slots.';
+
+  @override
+  String get ui668 => 'Confirm cancellation';
+
+  @override
+  String get ui669 => 'Simulated payment';
+
+  @override
+  String get ui670 =>
+      'For testing the checkout flow only. No money will be charged.';
+
+  @override
+  String get ui671 => 'Simulated payments are currently disabled';
+
+  @override
+  String ui672(String p0) {
+    return 'Create simulated balance payment ($p0)';
+  }
+
+  @override
+  String ui673(String p0) {
+    return 'Create simulated deposit payment ($p0)';
+  }
+
+  @override
+  String ui674(String p0) {
+    return 'Create simulated payment ($p0)';
+  }
+
+  @override
+  String get ui675 => 'Create simulated payment';
+
+  @override
+  String get ui676 => 'ECPay test card · ';
+
+  @override
+  String get ui677 => 'Deposit · ';
+
+  @override
+  String get ui678 => 'Balance · ';
+
+  @override
+  String get ui679 =>
+      'This ECPay test payment was started on the website. Complete it there or wait for the result.';
+
+  @override
+  String get ui680 => 'Simulate success';
+
+  @override
+  String get ui681 => 'Simulate failure';
+
+  @override
+  String get ui682 => 'Preparing';
+
+  @override
+  String get ui683 => 'Ready to ship';
+
+  @override
+  String get ui684 => 'Shipped (test delivery)';
+
+  @override
+  String get ui685 => 'Delivered (test delivery)';
+
+  @override
+  String get ui686 => 'Shipping fee awaiting manager confirmation';
+
+  @override
+  String get ui687 => 'Awaiting balance payment';
+
+  @override
+  String get ui688 => 'Awaiting preorder arrival';
+
+  @override
+  String get ui689 => 'Delivery';
+
+  @override
+  String ui690(String p0, String p1) {
+    return 'Pickup store: $p0 $p1 (test store)';
+  }
+
+  @override
+  String ui691(String p0, String p1, String p2, String p3) {
+    return 'Ship to: $p0 $p1$p2$p3';
+  }
+
+  @override
+  String ui692(String p0, String p1) {
+    return 'Recipient: $p0 · $p1';
+  }
+
+  @override
+  String get ui693 => 'Parcel shipping fee';
+
+  @override
+  String ui694(String p0) {
+    return 'Ships with $p0 other orders once all are ready';
+  }
+
+  @override
+  String ui695(String p0) {
+    return 'Test tracking number $p0 (no actual delivery)';
+  }
+
+  @override
+  String get ui696 => 'Available';
+
+  @override
+  String get ui697 => 'Reserved for an order';
+
+  @override
+  String get ui698 => 'Used';
+
+  @override
+  String get ui699 => 'Revoked';
+
+  @override
+  String get ui700 => 'No promotions right now';
+
+  @override
+  String get ui701 => 'Calculated automatically at cart checkout';
+
+  @override
+  String get ui702 => 'Claim it in the member coupon center';
+
+  @override
+  String get ui703 => 'Limit reached';
+
+  @override
+  String get ui704 => 'Claim coupons';
+
+  @override
+  String get ui705 => 'No coupons yet';
+
+  @override
+  String get ui706 => 'Currently unavailable';
+
+  @override
+  String get ui707 => 'Select at cart checkout';
+
+  @override
+  String get ui708 => 'Currently unavailable. Check eligibility at checkout.';
+
+  @override
+  String get ui709 => 'No offers available to claim';
+
+  @override
+  String get ui710 => 'Claimed';
+
+  @override
+  String get ui711 => 'Claim coupon';
+
+  @override
+  String get ui712 => 'Coupon claimed. Check the Available tab.';
+
+  @override
+  String get ui713 => 'Items in this order';
+
+  @override
+  String get ui714 => 'Discount allocation';
+
+  @override
+  String get ui715 => 'No discount allocation details';
+
+  @override
+  String ui716(String p0) {
+    return 'Product: $p0';
+  }
+
+  @override
+  String get ui717 => 'Reversed';
+
+  @override
+  String get ui718 => 'Under review';
+
+  @override
+  String get ui719 => 'Published';
+
+  @override
+  String get ui720 => 'Not approved';
+
+  @override
+  String get ui721 => 'Hidden';
+
+  @override
+  String get ui722 => 'No reviews yet';
+
+  @override
+  String get ui723 =>
+      'You can review items from your own shipped orders that have not been fully refunded. Write your review from the product page.';
+
+  @override
+  String ui724(String p0) {
+    return '$p0 stars';
+  }
+
+  @override
+  String get ui725 => 'Edit / delete review';
+
+  @override
+  String get ui726 => 'View product';
+
+  @override
+  String get ui727 => 'Product is not currently public';
+
+  @override
+  String get ui728 => 'This product is not public. Reviews cannot be written.';
+
+  @override
+  String get ui729 => 'Review deleted. It cannot be restored or created again.';
+
+  @override
+  String get ui730 =>
+      'Reviews require your own shipped order that has not been fully refunded. New and edited reviews must be reviewed again.';
+
+  @override
+  String ui731(String p0, String p1) {
+    return '$p0 ($p1 stars)';
+  }
+
+  @override
+  String get ui732 =>
+      'This product is delisted or private. You can only delete this review.';
+
+  @override
+  String get ui733 =>
+      'The app currently supports text reviews. Image uploads will be available later.';
+
+  @override
+  String ui734(String p0) {
+    return '$p0 images attached. Editing the text keeps these images.';
+  }
+
+  @override
+  String get ui735 => 'Rating';
+
+  @override
+  String get ui736 => 'Review title (optional)';
+
+  @override
+  String get ui737 => 'Title must be 60 characters or fewer';
+
+  @override
+  String get ui738 => 'Review text';
+
+  @override
+  String get ui739 => 'Review must be 10–2000 characters';
+
+  @override
+  String get ui740 => 'Submit review';
+
+  @override
+  String get ui741 => 'Delete review';
+
+  @override
+  String get ui742 => 'Delete this review?';
+
+  @override
+  String get ui743 =>
+      'This cannot be undone or created again. The text and images will be removed.';
+
+  @override
+  String get ui744 => 'Confirm deletion';
+
+  @override
+  String get ui745 => 'Awaiting balance';
+
+  @override
+  String get ui746 => 'Payment under review or return in progress';
+
+  @override
+  String get ui747 =>
+      'The order covering shipping was cancelled. Contact support.';
+
+  @override
+  String ui748(String p0) {
+    return 'Waiting · $p0';
+  }
+
+  @override
+  String get ui749 => 'Reason to be confirmed';
+
+  @override
+  String get ui750 => 'Merged';
+
+  @override
+  String get ui751 => 'Shipping fee difference';
+
+  @override
+  String ui752(String p0, String p1) {
+    return '$p0 · $p1\nNo automatic refund will be issued at this time.';
+  }
+
+  @override
+  String get ui753 => 'Awaiting store review';
+
+  @override
+  String get ui754 => 'Simulated credit recorded';
+
+  @override
+  String get ui755 => 'Closed';
+
+  @override
+  String get ui756 => 'Got it';
+
+  @override
+  String ui757(String p0) {
+    return 'Merge $p0 shipments';
+  }
+
+  @override
+  String get ui758 =>
+      'Only delivery is merged; order amounts and payments stay the same. The store will review any shipping fee difference. No automatic refunds are issued at this time.\n\nDelivery methods and recipient details must match. If any shipment is in storage, the earliest storage deadline applies after merging.';
+
+  @override
+  String get ui759 => 'Confirm merge';
+
+  @override
+  String ui760(String p0) {
+    return 'Shipment $p0';
+  }
+
+  @override
+  String get ui761 => 'Track shipment';
+
+  @override
+  String ui762(String p0) {
+    return 'Delivery method: $p0';
+  }
+
+  @override
+  String get ui763 => 'Product total';
+
+  @override
+  String ui764(String p0) {
+    return 'Stored until $p0';
+  }
+
+  @override
+  String get ui765 => 'Included orders';
+
+  @override
+  String get ui766 => 'Combined shipping';
+
+  @override
+  String get ui767 => 'Store in warehouse';
+
+  @override
+  String get ui768 => 'End storage and arrange shipping';
+
+  @override
+  String ui769(String p0) {
+    return 'Items will not ship while in storage. Limit: $p0 days (test setting; final policy pending).';
+  }
+
+  @override
+  String ui770(String p0) {
+    return '$p0 selected (select 2–10 to merge)';
+  }
+
+  @override
+  String get ui771 => 'Merge selected shipments';
+
+  @override
+  String get ui772 => 'No shipments yet';
+
+  @override
+  String get ui773 => 'Returns / defects';
+
+  @override
+  String get ui774 => 'Account';
+
+  @override
+  String get ui775 => 'Product';
+
+  @override
+  String get ui776 => 'Awaiting support reply';
+
+  @override
+  String get ui777 => 'Support replied';
+
+  @override
+  String get ui778 => 'Resolved';
+
+  @override
+  String get ui779 => 'No support tickets yet';
+
+  @override
+  String get ui780 => 'Create support ticket';
+
+  @override
+  String get ui781 => 'Unable to get an answer. Please try again later.';
+
+  @override
+  String get ui782 =>
+      'Answers use published policies only; orders are not queried. Questions and answers are not saved on this page.';
+
+  @override
+  String get ui783 => 'Policy question';
+
+  @override
+  String get ui784 => 'Enter a question of 2–500 characters';
+
+  @override
+  String get ui785 => 'Ask the policy assistant';
+
+  @override
+  String get ui786 => 'Answer';
+
+  @override
+  String get ui787 => 'Policy';
+
+  @override
+  String get ui788 => 'No relevant policy found';
+
+  @override
+  String get ui789 =>
+      'Contact support for help. Guests must sign in to create a support ticket.';
+
+  @override
+  String get ui790 => 'Go to support';
+
+  @override
+  String get ui791 =>
+      'AI summarizes the policy pages. The original policies take precedence.';
+
+  @override
+  String get ui792 => 'Category';
+
+  @override
+  String get ui793 => 'Subject';
+
+  @override
+  String get ui794 => 'Enter a subject';
+
+  @override
+  String get ui795 => 'Message';
+
+  @override
+  String get ui796 => 'No linked order (optional)';
+
+  @override
+  String ui797(String p0, String p1) {
+    return 'Linked $p0 order: $p1';
+  }
+
+  @override
+  String get ui798 => 'Link an order';
+
+  @override
+  String get ui799 => 'Remove linked order';
+
+  @override
+  String get ui800 => 'Submit ticket';
+
+  @override
+  String get ui801 => 'Select your order';
+
+  @override
+  String get ui802 =>
+      'If you cannot find the order, go back. You can submit without linking an order.';
+
+  @override
+  String get ui803 =>
+      'No orders to select. You can continue without linking one.';
+
+  @override
+  String ui804(String p0) {
+    return 'Linked in-stock order: $p0';
+  }
+
+  @override
+  String ui805(String p0) {
+    return 'Linked preorder: $p0';
+  }
+
+  @override
+  String ui806(String p0) {
+    return 'Support · $p0';
+  }
+
+  @override
+  String get ui807 => 'Customer';
+
+  @override
+  String get ui808 => 'This ticket is closed. Please create a new ticket.';
+
+  @override
+  String get ui809 => 'Create new ticket';
+
+  @override
+  String get ui810 => 'Reply';
+
+  @override
+  String get ui811 => 'Send reply';
+
+  @override
+  String get ui812 => 'Picked up';
+
+  @override
+  String get ui813 => 'In transit';
+
+  @override
+  String get ui814 => 'Arrived at store';
+
+  @override
+  String get ui815 => 'Out for delivery';
+
+  @override
+  String get ui816 => 'Delivery exception';
+
+  @override
+  String get ui817 => 'Returned';
+
+  @override
+  String get ui818 =>
+      'Test delivery only; this is not real tracking information';
+
+  @override
+  String ui819(String p0) {
+    return 'Shipment: $p0';
+  }
+
+  @override
+  String ui820(String p0) {
+    return 'Carrier: $p0';
+  }
+
+  @override
+  String get ui821 => 'Not available yet';
+
+  @override
+  String ui822(String p0) {
+    return 'Tracking number: $p0';
+  }
+
+  @override
+  String get ui823 => 'No tracking events yet';
+
+  @override
+  String get ui824 => 'Terms under review';
+
+  @override
+  String get ui825 => 'No policies or information available yet';
+
+  @override
+  String get ui826 =>
+      'Use Android or iOS for the customer app. Browser tests use a separate test entry point.';
+
+  @override
+  String get ui827 => 'Unable to load app settings';
+
+  @override
+  String ui828(String p0, String p1) {
+    return 'Shipping $p0; free on orders of $p1 or more';
+  }
+
+  @override
+  String ui829(String p0) {
+    return 'Shipping $p0';
+  }
+
+  @override
+  String ui830(String p0) {
+    return 'Deposit paid $p0';
+  }
+
+  @override
+  String ui831(String p0) {
+    return 'Paid $p0';
+  }
+
+  @override
+  String ui832(String p0, String p1, String p2, String p3, String p4) {
+    return 'Delayed: $p0–$p1 → $p2–$p3. $p4';
+  }
+
+  @override
+  String ui833(String p0, String p1, String p2, String p3, String p4) {
+    return 'Adjusted: $p0–$p1 → $p2–$p3. $p4';
+  }
+
+  @override
+  String ui834(String p0) {
+    return 'Backup codes remaining: $p0';
+  }
+
+  @override
+  String ui835(String p0) {
+    return '$p0 (this device)';
+  }
+
+  @override
+  String ui836(String p0) {
+    return 'Current status: $p0';
+  }
+
+  @override
+  String ui837(String p0) {
+    return 'Cooling-off period ends $p0';
+  }
+
+  @override
+  String ui838(String p0) {
+    return 'Complete first: $p0';
+  }
+
+  @override
+  String ui839(String p0, String p1, String p2) {
+    return '$p0 / $p1: $p2';
+  }
+
+  @override
+  String ui840(String p0) {
+    return 'Preorder: $p0';
+  }
+
+  @override
+  String ui841(String p0) {
+    return 'In-stock order: $p0';
+  }
 }
