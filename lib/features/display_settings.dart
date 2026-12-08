@@ -22,9 +22,9 @@ class DisplaySettings extends ConsumerWidget {
             decoration: InputDecoration(labelText: ui(context, '語言')),
             items: [
               DropdownMenuItem(value: 'system', child: UiText('系統預設')),
-              const DropdownMenuItem(value: 'zh-Hant', child: Text('繁體中文')),
+              DropdownMenuItem(value: 'zh-Hant', child: Text('繁體中文')),
               const DropdownMenuItem(value: 'en', child: Text('English')),
-              const DropdownMenuItem(value: 'ja', child: Text('日本語')),
+              DropdownMenuItem(value: 'ja', child: Text('日本語')),
             ],
             onChanged: (value) async {
               if (value == null) return;

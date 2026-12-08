@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,16 +11,19 @@ import 'common.dart';
 const pushBuildNotice = '此 App 版本尚未啟用推播；目前推播服務僅為模擬，不會實際送出通知。';
 
 /// Even if a response accidentally contains a full credential, only show its suffix.
-String maskedPushSuffix(Object? endpoint) {
-  if (endpoint is! String || endpoint.isEmpty) return '未提供';
+String maskedPushSuffix(Object? endpoint, [BuildContext? context]) {
+  if (endpoint is! String || endpoint.isEmpty) return ui(context, '未提供');
   final suffix = endpoint.replaceFirst(RegExp(r'^\*+'), '');
   return '******${suffix.substring(suffix.length > 6 ? suffix.length - 6 : 0)}';
 }
 
-String pushDevicesSummary(dynamic data) => objects(data)
+String pushDevicesSummary(
+  dynamic data, [
+  BuildContext? context,
+]) => objects(data)
     .map(
       (d) =>
-          '${d['label']} · ${maskedPushSuffix(d['endpoint'])} · ${d['enabled'] == true ? '啟用' : '已停用'}',
+          '${d['label']} · ${maskedPushSuffix(d['endpoint'], context)} · ${d['enabled'] == true ? ui(context, '啟用') : ui(context, '已停用')}',
     )
     .join('\n');
 
@@ -26,10 +31,12 @@ String identityLabel(Object? provider) =>
     const {'google': 'Google', 'line': 'LINE', 'apple': 'Apple'}[provider] ??
     '$provider';
 
-String identitiesSummary(dynamic data) => objects(data)
+String identitiesSummary(dynamic data, [BuildContext? context]) => objects(data)
     .map(
-      (i) =>
-          '${identityLabel(i['provider'])} · 綁定於 ${dateLabel(i['linked_at'])}',
+      (i) => ui(context, '{p0} · 綁定於 {p1}', [
+        identityLabel(i['provider']),
+        dateLabel(i['linked_at'], context),
+      ]),
     )
     .join('\n');
 
@@ -43,15 +50,23 @@ class PushDevicesScreen extends ConsumerWidget {
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        infoCard('推播裝置', [const Text(pushBuildNotice)], translateTitle: true),
-        if (objects(data).isEmpty) const Text('目前沒有推播裝置'),
+        infoCard(ui(context, '推播裝置'), [
+          const UiText(pushBuildNotice),
+        ], translateTitle: true),
+        if (objects(data).isEmpty) Text(ui(context, '目前沒有推播裝置')),
         for (final device in objects(data))
           infoCard('${device['label']}', [
-            Text('${device['kind']} · ${maskedPushSuffix(device['endpoint'])}'),
-            Text(device['enabled'] == true ? '啟用' : '已停用'),
+            Text(
+              '${device['kind']} · ${maskedPushSuffix(device['endpoint'], context)}',
+            ),
+            Text(
+              device['enabled'] == true
+                  ? ui(context, '啟用')
+                  : ui(context, '已停用'),
+            ),
             if (device['enabled'] == true)
               WriteButton(
-                label: '移除裝置',
+                label: ui(context, '移除裝置'),
                 action: () async {
                   await ref
                       .read(writesProvider)
@@ -79,15 +94,19 @@ class LinkedAccountsScreen extends ConsumerWidget {
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        infoCard('已綁定帳號', [
-          const Text('解除綁定前需重新驗證密碼，且至少保留一種登入方式。'),
-          if (objects(data).isEmpty) const Text('目前沒有綁定第三方帳號'),
+        infoCard(ui(context, '已綁定帳號'), [
+          Text(ui(context, '解除綁定前需重新驗證密碼，且至少保留一種登入方式。')),
+          if (objects(data).isEmpty) Text(ui(context, '目前沒有綁定第三方帳號')),
           for (final identity in objects(data))
             ListTile(
               title: Text(identityLabel(identity['provider'])),
-              subtitle: Text('綁定於 ${dateLabel(identity['linked_at'])}'),
+              subtitle: Text(
+                ui(context, '綁定於 {p0}', [
+                  dateLabel(identity['linked_at'], context),
+                ]),
+              ),
               trailing: WriteButton(
-                label: '解除綁定',
+                label: ui(context, '解除綁定'),
                 action: () async {
                   final changed = await showDialog<bool>(
                     context: context,
@@ -133,9 +152,11 @@ class _UnlinkDialogState extends ConsumerState<_UnlinkDialog> {
   Future<void> unlink() async {
     if (!form.currentState!.validate()) return;
     final api = ref.read(apiProvider), writes = ref.read(writesProvider);
-    if (writes.busy || writes.pending != null) throw ShopError('請先核對上一筆操作');
+    if (writes.busy || writes.pending != null) {
+      throw ShopError(ui(context, '請先核對上一筆操作'));
+    }
     if (!api.signedIn || api.customer?['id'] != owner) {
-      throw ShopError('請使用原帳號操作');
+      throw ShopError(ui(context, '請使用原帳號操作'));
     }
     setState(() => busy = true);
     try {
@@ -149,7 +170,7 @@ class _UnlinkDialogState extends ConsumerState<_UnlinkDialog> {
       await request;
       if (!mounted) return;
       if (!api.signedIn || api.customer?['id'] != owner) {
-        throw ShopError('請使用原帳號操作');
+        throw ShopError(ui(context, '請使用原帳號操作'));
       }
       await writes.run(
         'DELETE',
@@ -160,12 +181,12 @@ class _UnlinkDialogState extends ConsumerState<_UnlinkDialog> {
     } on ShopError catch (e) {
       // Reauth rejects a wrong password with 400 (not 401, so no refresh/resend) and too many tries with 429.
       if (e.status == 400 && writes.pending == null) {
-        throw ShopError('密碼不正確', status: 400);
+        throw ShopError.ui('密碼不正確', status: 400);
       } else if (e.status == 429) {
-        throw ShopError('嘗試次數過多，請 10 分鐘後再試', status: 429);
+        throw ShopError.ui('嘗試次數過多，請 10 分鐘後再試', status: 429);
       } else if (e.status == 409) {
         if (mounted) {
-          message(context, '至少保留一種登入方式');
+          message(context, ui(context, '至少保留一種登入方式'));
           Navigator.pop(context, true);
         }
       } else if (writes.pending != null) {
@@ -189,24 +210,24 @@ class _UnlinkDialogState extends ConsumerState<_UnlinkDialog> {
   Widget build(BuildContext context) => PopScope(
     canPop: !busy,
     child: AlertDialog(
-      title: Text('解除 ${identityLabel(widget.provider)} 綁定？'),
+      title: Text(ui(context, '解除 {p0} 綁定？', [identityLabel(widget.provider)])),
       content: Form(
         key: form,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('解除後無法再用此第三方帳號登入。請輸入目前密碼確認。'),
+            Text(ui(context, '解除後無法再用此第三方帳號登入。請輸入目前密碼確認。')),
             const SizedBox(height: 16),
-            field(password, '目前密碼', secret: true),
+            field(password, ui(context, '目前密碼'), secret: true),
           ],
         ),
       ),
       actions: [
         TextButton(
           onPressed: busy ? null : () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: Text(ui(context, '取消')),
         ),
-        WriteButton(label: '確認解除綁定', action: unlink),
+        WriteButton(label: ui(context, '確認解除綁定'), action: unlink),
       ],
     ),
   );

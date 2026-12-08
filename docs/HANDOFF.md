@@ -1,5 +1,14 @@
 # Shop_app 交接
 
+## 2026-12-08：App 介面英日文補齊（`feat/v3-i18n-app`）
+
+- 延續額度中斷前的修改，先核對 status／diff／log 與本機現有 `origin/main:docs/HANDOFF.md`。只修改此 worktree，依本輪指示僅本機 commit，不 push／開 PR。`git fetch origin` 因共用 Git 目錄的 `FETCH_HEAD` 寫入權限被拒，提升權限申請未能建立；未更新或合併遠端。
+- **翻譯**：新增 **416 個 `ui426`–`ui841`**，涵蓋訂單與付款／退貨退款、購物車與結帳、發票、會員權益、優惠券、評價、出貨倉庫與追蹤、客服與政策助理、通知與綁定帳號、安全與隱私、搜尋／日曆及 pending 核對摘要。狀態對照表顯示時翻譯已知 UI 標籤；含資料的句型使用 `{p0}` 等完整模板，保留模擬付款、發票、配送與通知的提醒。
+- **資料邊界**：新增 `ShopError.ui` 區分本機通用錯誤與伺服器原文，UI 僅翻譯明確選用的訊息。商品／款式／品牌／批次、地址與使用者輸入、交易快照、API 配送名稱、通知／評價／客服／政策正文及伺服器說明維持原文；未知且原本直接顯示的狀態碼不進 UI 字典。未更動 API 寫入值、UUID／pending 重試規則、依賴或 `pubspec.lock`。
+- **ARB／生成檔**：四個 ARB 皆新增相同 416 個 key／placeholder；既有 key 值未變。zh／en／ja 各 875 個訊息 key，zh-Hant 保留原本 396 個繼承 zh 的 fallback，另明確定義全部新增 key。已依 `l10n.yaml` 執行 `flutter gen-l10n` 並提交生成檔，繁中顯示維持原句。
+- **驗證**：指定 Windows SDK，無 pub get；`dart format lib test`、`flutter analyze --no-pub`（No issues found）、`flutter test --no-pub --timeout 60s` **271 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功（含 Wasm dry run）；`git diff --check` 通過。i18n 回歸涵蓋所有編號 key 的三語生成對照／placeholder、英日訂單／發票／客服畫面，以及命中字典的 API 內容、未知碼與註冊錯誤維持原文。
+- **剩餘驗收**：Android／iOS 真機的英日文排版與無障礙朗讀、原生 build／簽章及實際後端內容譯文尚未驗證。Web build 只代表編譯通過，不代表正式 Web 登入或真機驗收；未操作資料庫或真實付款／物流服務。本 repo 無 CD 受保護路徑。
+
 ## 2026-12-02：V3 整合驗收（`feat/v3-integration`，基於 `feat/v3-ux`）
 
 - **App CI**：在整合分支手動觸發 Android sandbox APK（非 main 只驗證與保存 artifact，不發布）。第一次失敗：P8 的 `model_viewer_network_security.xml` 缺 `includeSubdomains`，release lint 擋下；已明確設 `false`（只允許精確 localhost／127.0.0.1 明文）。重跑 **Verify＋Build APK＋artifact 全部成功**。

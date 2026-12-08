@@ -15,6 +15,11 @@ import 'package:figura/features/display_settings.dart';
 import 'package:figura/features/common.dart';
 import 'package:figura/features/shopping.dart';
 import 'package:figura/features/reviews.dart';
+import 'package:figura/features/finance.dart';
+import 'package:figura/features/orders.dart';
+import 'package:figura/features/support.dart';
+import 'package:figura/features/shipments.dart';
+import 'package:figura/features/account_security.dart';
 import 'package:figura/features/translation_notice.dart';
 import 'package:figura/l10n/app_localizations.dart';
 import 'package:figura/l10n/ui.dart';
@@ -66,6 +71,256 @@ class _FailOnceStore extends MemoryStore {
 }
 
 void main() {
+  testWidgets('every numbered UI accessor matches its ARB in all app locales', (
+    tester,
+  ) async {
+    final zh =
+        jsonDecode(File('lib/l10n/app_zh.arb').readAsStringSync()) as Map;
+    final hant =
+        jsonDecode(File('lib/l10n/app_zh_Hant.arb').readAsStringSync()) as Map;
+    final keys = zh.keys
+        .whereType<String>()
+        .where((k) => !k.startsWith('@'))
+        .toSet();
+    expect({
+      ...keys,
+      ...hant.keys.whereType<String>().where((k) => !k.startsWith('@')),
+    }, keys);
+    for (final entry in zh.entries.where(
+      (e) =>
+          RegExp(r'^ui\d+$').hasMatch('${e.key}') &&
+          int.parse('${e.key}'.substring(2)) >= 426,
+    )) {
+      expect(
+        hant[entry.key],
+        entry.value,
+        reason: 'new zh-Hant labels match zh',
+      );
+    }
+    for (final locale in [
+      traditionalChinese,
+      const Locale('en'),
+      const Locale('ja'),
+    ]) {
+      final language = locale.languageCode;
+      final arb = jsonDecode(
+        File('lib/l10n/app_$language.arb').readAsStringSync(),
+      ) as Map;
+      late BuildContext context;
+      await tester.pumpWidget(
+        localized(
+          Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+          locale: locale,
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final key in keys.where((k) => RegExp(r'^ui\d+$').hasMatch(k))) {
+        final values = List.generate(6, (i) => '原文 $i {p0}');
+        final expected = (arb[key] as String).replaceAllMapped(
+          RegExp(r'\{p(\d+)\}'),
+          (m) => values[int.parse(m[1]!)],
+        );
+        expect(
+          ui(context, zh[key] as String, values),
+          expected,
+          reason: '$language:$key',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets(
+    'owned errors translate while server details and unknown codes stay verbatim',
+    (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        localized(
+          Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        shopErrorText(context, ShopError.ui('連線失敗，請稍後重試')),
+        'Connection failed. Try again later.',
+      );
+      expect(shopErrorText(context, ShopError('等待付款')), '等待付款');
+      expect(
+        errorText(context, ShopError.ui('請檢查輸入內容', detail: '等待付款')),
+        '等待付款',
+      );
+      expect(statusLabel('PAID', context), 'Paid');
+      expect(statusLabel('登入', context), '登入');
+      expect(shipmentStatus({'status': '登入'}, context), '登入');
+      expect(
+        shipmentStatus({'status': 'WAITING', 'waitingFor': '登入'}, context),
+        'Waiting · 登入',
+      );
+      expect(
+        invoiceProfileSummary({
+          'type': 'PERSONAL',
+          'carrierType': 'NONE',
+          'companyName': '登入',
+          'version': 2,
+        }, context),
+        contains('Company name: 登入'),
+      );
+      expect(
+        ui(context, '建立尾款模擬付款（{p0}）', ['NT\$ 100']),
+        'Create simulated balance payment (NT\$ 100)',
+      );
+    },
+  );
+
+  test('registration keeps server details outside the UI dictionary', () async {
+    final api = apiFor(
+      Adapter(
+        (_) async => ResponseBody.fromString(
+          jsonEncode({'code': 1, 'message': '等待付款'}),
+          409,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
+        ),
+      ),
+      MemoryStore(),
+    );
+    await expectLater(
+      api.register(
+        email: 'member@example.test',
+        phone: '0912345678',
+        password: 'fixture-only',
+      ),
+      throwsA(
+        isA<ShopError>()
+            .having((e) => e.message, 'server message', '等待付款')
+            .having((e) => e.translateMessage, 'translateMessage', isFalse),
+      ),
+    );
+  });
+
+  for (final language in ['en', 'ja']) {
+    testWidgets(
+      '$language order, invoice and support screens translate UI and preserve API text',
+      (tester) async {
+        final adapter = Adapter(
+          (r) async => switch (r.path) {
+            final p when p.startsWith('mobile/customer/order-center') =>
+              response(200, {
+                'items': [
+                  {
+                    'id': 'o1',
+                    'kind': 'STOCK',
+                    'stage': 'TO_SHIP',
+                    'title': '等待付款',
+                    'lineCount': 2,
+                    'quantity': 3,
+                    'totalTwd': 100,
+                    'createdAt': '2026-12-01',
+                  },
+                ],
+                'total': 1,
+                'pageSize': 10,
+              }),
+            'mobile/customer/invoices' => response(200, [
+              {
+                'number': '等待付款',
+                'status': 'ISSUED',
+                'orderKind': 'STOCK',
+                'orderId': 'o1',
+                'issuedAt': '2026-12-01',
+                'amountTwd': 100,
+                'taxTwd': 5,
+                'allowanceTwd': 0,
+              },
+            ]),
+            final p when p.startsWith('mobile/customer/support-tickets?') =>
+              response(200, {
+                'items': [
+                  {
+                    'id': 's1',
+                    'subject': '等待付款',
+                    'status': 'WAITING_STAFF',
+                    'category': 'RETURN_DEFECT',
+                    'updatedAt': '2026-12-01',
+                  },
+                ],
+                'total': 1,
+              }),
+            _ => response(200, []),
+          },
+        );
+        for (final screen in [
+          const OrdersScreen(),
+          const InvoicesScreen(),
+          const SupportTicketsScreen(),
+        ]) {
+          final api = apiFor(adapter, MemoryStore())
+            ..accessToken = 'test'
+            ..customer = {'id': 'owner'};
+          await tester.pumpWidget(
+            ProviderScope(
+              key: UniqueKey(),
+              overrides: [apiProvider.overrideWith((_) => api)],
+              child: localized(screen, locale: Locale(language)),
+            ),
+          );
+          await tester.pumpAndSettle();
+          if (screen is OrdersScreen) {
+            expect(
+              find.textContaining(language == 'en' ? 'To be shipped' : '発送待ち'),
+              findsWidgets,
+            );
+            expect(
+              find.textContaining(
+                language == 'en'
+                    ? '等待付款 and other styles (2 total) · 3 items'
+                    : '等待付款など2種 · 計3点',
+              ),
+              findsOneWidget,
+            );
+          } else if (screen is InvoicesScreen) {
+            expect(
+              find.text(
+                language == 'en'
+                    ? 'Simulated invoice, not a government-issued e-invoice'
+                    : '模擬発票です。政府発行の電子発票ではありません',
+              ),
+              findsOneWidget,
+            );
+            expect(
+              find.text(language == 'en' ? 'Issued' : '発行済み'),
+              findsOneWidget,
+            );
+            expect(find.text('等待付款'), findsOneWidget);
+          } else {
+            expect(
+              find.textContaining(
+                language == 'en'
+                    ? 'Awaiting support reply · Returns / defects'
+                    : 'サポートの返信待ち · 返品・交換／不良品',
+              ),
+              findsOneWidget,
+            );
+            expect(find.text('等待付款'), findsOneWidget);
+          }
+          expect(tester.takeException(), isNull);
+        }
+        expect(adapter.requests.every((r) => r.method == 'GET'), isTrue);
+      },
+    );
+  }
+
   test(
     'failed locale restore retries both reads and caches only success',
     () async {

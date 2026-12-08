@@ -52,11 +52,11 @@ class ProductEngagement extends ConsumerWidget {
         children: [
           IconButton(
             tooltip: ui(context, '加入收藏'),
-            onPressed: () => _loginPrompt(context, '登入後才能收藏'),
+            onPressed: () => _loginPrompt(context, ui(context, '登入後才能收藏')),
             icon: const Icon(Icons.favorite_border),
           ),
           TextButton.icon(
-            onPressed: () => _loginPrompt(context, '登入後才能設定商品提醒'),
+            onPressed: () => _loginPrompt(context, ui(context, '登入後才能設定商品提醒')),
             icon: const Icon(Icons.notifications_none),
             label: const UiText('到貨／開賣提醒'),
           ),
@@ -83,7 +83,7 @@ class ProductEngagement extends ConsumerWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 _ActionIcon(
-                  label: favorite ? '移除收藏' : '加入收藏',
+                  label: favorite ? ui(context, '移除收藏') : ui(context, '加入收藏'),
                   icon: favorite ? Icons.favorite : Icons.favorite_border,
                   action: () async {
                     await ref
@@ -117,7 +117,7 @@ class ProductEngagement extends ConsumerWidget {
                       kinds
                           .map(
                             (k) => alertLabels.containsKey(k)
-                                ? ui(context, alertLabels[k]!)
+                                ? uiLabel(context, alertLabels, k)!
                                 : k,
                           )
                           .join('、'),
@@ -198,7 +198,7 @@ class _AlertSheetState extends ConsumerState<_AlertSheet> {
               }),
             ),
           WriteButton(
-            label: '儲存提醒',
+            label: ui(context, '儲存提醒'),
             action: () async {
               await ref.read(writesProvider).run(
                 'PUT',
@@ -313,7 +313,7 @@ class _EngagementListState extends State<EngagementList> {
         if (error != null) ...[
           Text(
             error is ShopError
-                ? (error as ShopError).message
+                ? shopErrorText(context, error as ShopError)
                 : ui(context, '無法讀取資料'),
           ),
           TextButton(onPressed: load, child: const UiText('重新讀取')),
@@ -330,8 +330,8 @@ class FavoritesScreen extends ConsumerWidget {
   const FavoritesScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => EngagementList(
-    title: '我的收藏',
-    empty: '目前沒有收藏商品',
+    title: ui(context, '我的收藏'),
+    empty: ui(context, '目前沒有收藏商品'),
     load: (page) async => object(
       await ref
           .read(apiProvider)
@@ -347,11 +347,11 @@ class FavoritesScreen extends ConsumerWidget {
               title: Text(product['title']),
               subtitle: Text(
                 product['minPriceTwd'] == null
-                    ? '價格待確認'
+                    ? ui(context, '價格待確認')
                     : twd(product['minPriceTwd']),
               ),
               trailing: _ActionIcon(
-                label: '移除收藏',
+                label: ui(context, '移除收藏'),
                 icon: Icons.favorite,
                 action: () async {
                   await ref
@@ -416,10 +416,14 @@ List<Json> notificationPreferences(Json data) => [
       },
 ];
 
-String notificationPreferencesSummary(Json data) => [
+String notificationPreferencesSummary(Json data, [BuildContext? context]) => [
   for (final p in notificationPreferences(data))
-    '${notificationCategories[p['category']]}／${notificationChannels[p['channel']]}：${p['enabled'] == true ? '開' : '關'}',
-  '版本：${data['version']}',
+    ui(context, '{p0}／{p1}：{p2}', [
+      uiLabel(context, notificationCategories, p['category']) ?? p['category'],
+      uiLabel(context, notificationChannels, p['channel']) ?? p['channel'],
+      p['enabled'] == true ? ui(context, '開') : ui(context, '關'),
+    ]),
+  ui(context, '版本：{p0}', [data['version']]),
 ].join('\n');
 
 /// Preserve the exact server timestamp (including fractional seconds) in the write.
@@ -447,24 +451,24 @@ class NotificationPreferencesScreen extends ConsumerWidget {
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        infoCard('通知設定', [
-          const Text('可依類別設定通知管道；訂單及預購的站內通知固定開啟。優惠活動預設關閉。'),
+        infoCard(ui(context, '通知設定'), [
+          Text(ui(context, '可依類別設定通知管道；訂單及預購的站內通知固定開啟。優惠活動預設關閉。')),
           if (data['emailVerified'] != true)
-            const Text('需先驗證 Email 才能收到 Email 通知'),
+            Text(ui(context, '需先驗證 Email 才能收到 Email 通知')),
           if (data['emailDeliveryActive'] != true)
-            const Text('目前為測試環境，Email 不會實際寄出'),
-          const Text('此 App 版本尚未啟用推播；目前推播服務僅為模擬。'),
+            Text(ui(context, '目前為測試環境，Email 不會實際寄出')),
+          Text(ui(context, '此 App 版本尚未啟用推播；目前推播服務僅為模擬。')),
           for (final preference in notificationPreferences(object(data)))
             SwitchListTile(
               key: ValueKey(
                 '${preference['category']}/${preference['channel']}',
               ),
               title: Text(
-                '${notificationCategories[preference['category']]}／${notificationChannels[preference['channel']]}',
+                '${uiLabel(context, notificationCategories, preference['category'])}／${uiLabel(context, notificationChannels, preference['channel'])}',
               ),
               subtitle:
                   lockedInbox(preference['category'], preference['channel'])
-                  ? const Text('固定開啟')
+                  ? Text(ui(context, '固定開啟'))
                   : null,
               value: preference['enabled'] == true,
               onChanged:
@@ -495,7 +499,10 @@ class NotificationPreferencesScreen extends ConsumerWidget {
                         reload();
                       } on ShopError catch (e) {
                         if (!context.mounted) return;
-                        message(context, e.status == 409 ? '設定已在其他裝置變更' : e);
+                        message(
+                          context,
+                          e.status == 409 ? ui(context, '設定已在其他裝置變更') : e,
+                        );
                         // Never resend a versioned write after conflict or an unknown result.
                         reload();
                       } catch (e) {
@@ -541,8 +548,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) => EngagementList(
     key: ValueKey(ref.watch(writesProvider).revision),
-    title: '通知',
-    empty: '目前沒有通知',
+    title: ui(context, '通知'),
+    empty: ui(context, '目前沒有通知'),
     load: (page) async => object(
       await ref
           .read(apiProvider)
@@ -550,7 +557,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     ),
     actionsBuilder: (items, reload) => [
       WriteButton(
-        label: '全部標為已讀',
+        label: ui(context, '全部標為已讀'),
         enabled: newestNotificationTime(items) != null,
         action: () async {
           final before = newestNotificationTime(items);
@@ -581,7 +588,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
         ),
         subtitle: Text(
-          '${notice['message']}\n${dateLabel(notice['createdAt'])}',
+          '${notice['message']}\n${dateLabel(notice['createdAt'], context)}',
         ),
         isThreeLine: true,
         onTap:

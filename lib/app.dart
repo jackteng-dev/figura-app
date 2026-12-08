@@ -439,7 +439,7 @@ class PendingBanner extends ConsumerWidget {
                         try {
                           final result = await writes.retry();
                           if (context.mounted) {
-                            message(context, '已確認原操作');
+                            message(context, ui(context, '已確認原操作'));
                             if (p.path == 'support-tickets' ||
                                 p.path.startsWith('support-tickets/')) {
                               final ticket = object(
@@ -481,16 +481,16 @@ class PendingBanner extends ConsumerWidget {
                               p.path.startsWith('shipments/') &&
                                       e is ShopError &&
                                       e.status == 409
-                                  ? '出貨單已變更'
+                                  ? ui(context, '出貨單已變更')
                                   : p.path.startsWith('reviews/') &&
                                         e is ShopError &&
                                         e.status == 404
-                                  ? reviewsUnavailable
+                                  ? ui(context, reviewsUnavailable)
                                   : (p.path.startsWith('promotions/') ||
                                             p.path.startsWith('reviews/')) &&
                                         e is ShopError &&
                                         e.status == 409
-                                  ? e.detail ?? e.message
+                                  ? e.detail ?? shopErrorText(context, e)
                                   : e,
                             );
                           }
@@ -536,12 +536,17 @@ class PendingBanner extends ConsumerWidget {
                           final summary = resource == 'cart'
                               ? [
                                   ...objects(data['items']).map(
-                                    (i) =>
-                                        '現貨 ${i['title']} × ${i['quantity']}',
+                                    (i) => ui(context, '現貨 {p0} × {p1}', [
+                                      i['title'],
+                                      i['quantity'],
+                                    ]),
                                   ),
                                   ...objects(data['preorders']).map(
-                                    (i) =>
-                                        '預購 ${i['title']}（${i['batchName']}）× ${i['quantity']}',
+                                    (i) => ui(context, '預購 {p0}（{p1}）× {p2}', [
+                                      i['title'],
+                                      i['batchName'],
+                                      i['quantity'],
+                                    ]),
                                   ),
                                 ].join('\n')
                               : resource == 'addresses'
@@ -549,34 +554,67 @@ class PendingBanner extends ConsumerWidget {
                                     .map((a) => Address(a).label)
                                     .join('\n')
                               : resource == 'notification-preferences'
-                              ? notificationPreferencesSummary(object(data))
+                              ? notificationPreferencesSummary(
+                                  object(data),
+                                  context,
+                                )
                               : resource == 'push-devices'
-                              ? pushDevicesSummary(data)
+                              ? pushDevicesSummary(data, context)
                               : resource == 'identities'
-                              ? identitiesSummary(data)
+                              ? identitiesSummary(data, context)
                               : resource == 'invoice-profile'
-                              ? '$invoiceNotice\n${invoiceProfileSummary(object(data))}'
+                              ? '${ui(context, invoiceNotice)}\n${invoiceProfileSummary(object(data), context)}'
                               : resource == 'personalization'
-                              ? '個人化：${data['enabled'] == true ? '開' : '關'}'
+                              ? ui(context, '個人化：{p0}', [
+                                  data['enabled'] == true
+                                      ? ui(context, '開')
+                                      : ui(context, '關'),
+                                ])
                               : resource == 'browsing'
                               ? objects(data).map((p) => p['title']).join('\n')
                               : resource == 'loyalty'
-                              ? '生日：${dateLabel(data['birthday'])}\n我的推薦碼：${data['referralCode'] ?? '尚未產生'}\n可填寫推薦碼：${data['referralAvailable'] == true ? '是' : '否'}\n${p.path == 'referral' && p.method == 'POST' ? '原填寫推薦碼：${p.body['code']}\n若目前已無法填寫，請勿再送出；結果有疑問請聯絡客服。' : ''}'
+                              ? ui(
+                                  context,
+                                  '生日：{p0}\n我的推薦碼：{p1}\n可填寫推薦碼：{p2}\n{p3}',
+                                  [
+                                    dateLabel(data['birthday'], context),
+                                    data['referralCode'] ?? ui(context, '尚未產生'),
+                                    data['referralAvailable'] == true
+                                        ? ui(context, '是')
+                                        : ui(context, '否'),
+                                    p.path == 'referral' && p.method == 'POST'
+                                        ? ui(
+                                            context,
+                                            '原填寫推薦碼：{p0}\n若目前已無法填寫，請勿再送出；結果有疑問請聯絡客服。',
+                                            [p.body['code']],
+                                          )
+                                        : '',
+                                  ],
+                                )
                               : resource == 'favorites/ids'
-                              ? '目前收藏商品：${(data['productIds'] as List).join('、')}'
+                              ? ui(context, '目前收藏商品：{p0}', [
+                                  (data['productIds'] as List).join('、'),
+                                ])
                               : resource == 'product-alerts'
                               ? objects(data)
                                     .map(
                                       (a) =>
-                                          '${a['title']}：${(a['kinds'] as List).map((k) => alertLabels[k] ?? k).join('、')}',
+                                          '${a['title']}：${(a['kinds'] as List).map((k) => uiLabel(context, alertLabels, k) ?? k).join('、')}',
                                     )
                                     .join('\n')
                               : resource.startsWith('notifications?')
-                              ? '未讀通知：${data['unread']} 則'
+                              ? ui(context, '未讀通知：{p0} 則', [data['unread']])
                               : resource == 'me'
                               // 舊版 App 留下的「修改暱稱」待核對操作：暱稱已停用，顯示目前會員資料供核對後解除
-                              ? '暱稱功能已停用，這筆修改不會再送出。\nEmail：${data['email'] ?? '未設定'}\n手機：${data['phone'] ?? '未設定'}'
-                              : statusLabel(data['status']);
+                              ? ui(
+                                  context,
+                                  '暱稱功能已停用，這筆修改不會再送出。\nEmail：{p0}\n手機：{p1}',
+                                  [
+                                    data['email'] ?? ui(context, '未設定'),
+                                    data['phone'] ?? ui(context, '未設定'),
+                                  ],
+                                )
+                              : statusLabel(data['status'], context);
                           final confirmed = await showDialog<bool>(
                             context: context,
                             builder: (ctx) => AlertDialog(
