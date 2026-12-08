@@ -14,9 +14,11 @@ import 'discovery.dart';
 import 'finance.dart';
 import 'engagement.dart';
 import 'display_settings.dart';
+import 'oidc_buttons.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  final String? initialChallenge;
+  const LoginScreen({super.key, this.initialChallenge});
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
@@ -33,6 +35,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   /// P11：帳號已啟用雙因素驗證時，密碼正確後回傳的一次性 challenge。
   String? challenge;
+  @override
+  void initState() {
+    super.initState();
+    challenge = widget.initialChallenge;
+  }
+
+  @override
+  void didUpdateWidget(covariant LoginScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialChallenge != oldWidget.initialChallenge) {
+      challenge = widget.initialChallenge;
+    }
+  }
+
   @override
   void dispose() {
     mfaCode.dispose();
@@ -227,6 +243,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : () => setState(() => registering = !registering),
                     child: UiText(registering ? '已有帳號，登入' : '建立新帳號'),
                   ),
+                  if (!registering) OidcButtons(enabled: !busy),
                 ],
               ),
             ),

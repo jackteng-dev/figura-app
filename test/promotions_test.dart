@@ -672,23 +672,25 @@ void main() {
     },
   );
 
-  testWidgets('direct preorder explains coupons require cart checkout', (
+  testWidgets('direct preorder offers coupons through unified quote', (
     tester,
   ) async {
     final adapter = fixtureAdapter((r) async {
       if (r.path.endsWith('/addresses')) return checkoutRead(r)!;
-      return response(200, {
-        'productTitle': '商品',
-        'skuLabel': '標準',
-        'name': '批次',
-        'priceTwd': 1000,
-        'orderingEnabled': true,
-        'availableQuota': 5,
-      });
+      if (r.path.endsWith('/pickup-stores')) return response(200, []);
+      return response(200, quote());
     });
     await mount(tester, adapter, '/checkout/preorder/b1');
     expect(find.text(cartCouponNotice), findsOneWidget);
-    expect(find.text('加入優惠碼'), findsNothing);
+    expect(find.text('加入優惠碼'), findsOneWidget);
+    expect(
+      adapter.requests.any(
+        (r) =>
+            r.path.startsWith('mobile/customer/checkout/quote') &&
+            Uri.parse(r.path).queryParameters['batchId'] == 'b1',
+      ),
+      true,
+    );
     expect(adapter.requests.any((r) => r.path.contains('/coupons')), false);
   });
 }

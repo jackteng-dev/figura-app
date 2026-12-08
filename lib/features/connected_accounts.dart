@@ -7,8 +7,9 @@ import '../core/api.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'oidc_buttons.dart';
 
-const pushBuildNotice = '此 App 版本尚未啟用推播；目前推播服務僅為模擬，不會實際送出通知。';
+String pushBuildNotice(WidgetRef ref) => ref.watch(pushProvider).notice;
 
 /// Even if a response accidentally contains a full credential, only show its suffix.
 String maskedPushSuffix(Object? endpoint, [BuildContext? context]) {
@@ -51,7 +52,16 @@ class PushDevicesScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         infoCard(ui(context, '推播裝置'), [
-          const UiText(pushBuildNotice),
+          UiText(pushBuildNotice(ref)),
+          FilledButton(
+            onPressed: ref.watch(pushProvider).busy
+                ? null
+                : () async {
+                    await ref.read(pushProvider).enable();
+                    reload();
+                  },
+            child: const UiText('在此裝置啟用推播'),
+          ),
         ], translateTitle: true),
         if (objects(data).isEmpty) Text(ui(context, '目前沒有推播裝置')),
         for (final device in objects(data))
@@ -89,12 +99,15 @@ class LinkedAccountsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => RequestView(
-    key: ValueKey(ref.watch(writesProvider).revision),
+    key: ValueKey(
+      '${ref.watch(writesProvider).revision}:${ref.watch(oidcProvider).revision}',
+    ),
     load: () => ref.read(apiProvider).request('GET', 'identities'),
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
         infoCard(ui(context, '已綁定帳號'), [
+          const OidcButtons(link: true),
           Text(ui(context, '解除綁定前需重新驗證密碼，且至少保留一種登入方式。')),
           if (objects(data).isEmpty) Text(ui(context, '目前沒有綁定第三方帳號')),
           for (final identity in objects(data))

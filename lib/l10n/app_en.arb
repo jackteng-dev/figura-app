@@ -2040,5 +2040,38 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ui842": "Waiting for authorization in your browser. Return to the app when finished.",
+  "ui843": "Authorization timed out. Please try again.",
+  "ui844": "Could not open the authorization page. Please try again.",
+  "ui845": "This Google/LINE account is not linked. Sign in with your password, then link it in account settings.",
+  "ui846": "Account linked.",
+  "ui847": "Authorization canceled. You can try again.",
+  "ui848": "Account authorization failed. Please try again.",
+  "ui849": "Android push is not configured on this device, or this platform is unsupported.",
+  "ui850": "Push notifications are unavailable on the server. Please try again later.",
+  "ui851": "Push registration failed. Review any pending operation before retrying.",
+  "ui852": "Push is available on this device. Delivery depends on server settings and notification permission.",
+  "ui853": "Notifications are not allowed. Enable them in system settings and try again.",
+  "ui854": "Push enabled on this device.",
+  "ui855": "Link {p0}",
+  "@ui855": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui856": "Sign in with {p0}",
+  "@ui856": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui857": "Cancel authorization",
+  "ui858": "Verify your current password to link an account",
+  "ui859": "Continue to authorization",
+  "ui860": "Enable push on this device"
 }

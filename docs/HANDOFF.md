@@ -1,5 +1,36 @@
 # Shop_app 交接
 
+## 2026-12-08：直接預購改走統一結帳、Google／LINE 登入、FCM 推播（`feat/v3-app-auth-push`）
+
+- **實作者**：Codex 寫主體，額度用完後由 Claude 接手完成驗證與修正。
+- **直接預購（關閉 legacy-direct 的阻擋項）**：商品頁的直接預購不再呼叫舊的 `POST preorders`。報價改用 `GET checkout/quote?...&batchId=&quantity=`，下單改用 `POST checkout`，body 加 `direct:{batchId,quantity}`，不帶 cartVersion，`expectedTotalTwd` 取報價結果。之前留下、尚未確認的舊版 `preorders` 寫入，仍由通用的 `Writes.retry()` 以原路徑、原 body 重送。測試：`test/direct_checkout_test.dart`。
+- **OIDC（Google／LINE）**：
+  - `lib/core/oidc.dart`、`pkce.dart`、`features/oidc_buttons.dart`。
+  - PKCE：verifier 為 32 bytes 的 base64url，challenge 為 S256（43 字元，伺服器要求）。
+  - 授權頁用外部瀏覽器開啟（`LaunchMode.externalApplication`）。
+  - 回呼只接受 `https://<APP_LINK_HOST>/app/oidc/{google|line}/callback`，且 state 必須與送出的完全一致。
+  - 授權逾時 10 分鐘；同一個 code 只交換一次。
+  - UNLINKED 不會自動註冊；需要 MFA 時接到既有的驗證碼畫面；LINK 前先 reauth。
+  - 待完成的授權存在 secure storage（`oidc_pending`），冷啟動時可還原。
+- **FCM**：
+  - `lib/core/push.dart`、`features/native_integrations.dart`、`connected_accounts.dart`。
+  - 以 `--dart-define` 初始化 Firebase，不需要 google-services.json。
+  - 只有 Android，且伺服器 `push/config` 的 **`fcmEnabled` 為 true** 才可用；這是 API 同輪新增的欄位，`enabled` 仍只代表 Web Push。
+  - 啟用時先要求通知權限，取得 token 後 POST `push-devices`（kind FCM）；token 更新時重新註冊；登出時 best-effort DELETE 並刪除 token。
+  - 通知的 `data.url` 只接受 `/shop/` 開頭的相對路徑，並對應到 App 路由。
+  - 通知頻道 `figura_default` 由 MainActivity 建立。
+- **build 參數**：
+  - `--dart-define=APP_LINK_HOST=<網域>`（預設 figura.jackteng.dev）、`FIREBASE_API_KEY`、`FIREBASE_APP_ID`、`FIREBASE_MESSAGING_SENDER_ID`、`FIREBASE_PROJECT_ID`。
+  - Gradle 屬性 `figuraAppLinkHost`（manifest 的 App Links host，預設 figura.jackteng.dev）。
+  - 新增權限 `POST_NOTIFICATIONS`。
+- **新增文字**：`ui842` 以後，四個 ARB 都有英日譯文。
+- **驗證**：`dart format`、`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` **291 通過、2 項 opt-in 略過**；`flutter build web --release --no-pub` 成功（Web 上推播與 App Links 停用）。
+- **未驗證（需要真機與作者帳號）**：
+  - Android 真機上的 App Links 自動驗證：需要網站提供 `/.well-known/assetlinks.json`，並填入簽章 SHA-256。
+  - Google／LINE 實際授權往返。
+  - FCM 實際送達、前景與背景通知點擊導向、Android 13 權限對話框。
+  - 本機沒有 Android SDK，APK 由 CI 建置。
+
 ## 2026-12-08：App 介面英日文補齊（`feat/v3-i18n-app`）
 
 - 延續額度中斷前的修改，先核對 status／diff／log 與本機現有 `origin/main:docs/HANDOFF.md`。只修改此 worktree，依本輪指示僅本機 commit，不 push／開 PR。`git fetch origin` 因共用 Git 目錄的 `FETCH_HEAD` 寫入權限被拒，提升權限申請未能建立；未更新或合併遠端。

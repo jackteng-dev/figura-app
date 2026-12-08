@@ -5350,6 +5350,120 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'現貨訂單：{p0}'**
   String ui841(String p0);
+
+  /// No description provided for @ui842.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在等待外部瀏覽器授權。完成後請返回 App。'**
+  String get ui842;
+
+  /// No description provided for @ui843.
+  ///
+  /// In zh, this message translates to:
+  /// **'授權已逾時，請重試。'**
+  String get ui843;
+
+  /// No description provided for @ui844.
+  ///
+  /// In zh, this message translates to:
+  /// **'無法開啟授權頁面，請重試。'**
+  String get ui844;
+
+  /// No description provided for @ui845.
+  ///
+  /// In zh, this message translates to:
+  /// **'此 Google／LINE 帳號尚未綁定，請先用帳號密碼登入，再到帳號設定綁定'**
+  String get ui845;
+
+  /// No description provided for @ui846.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方帳號已綁定。'**
+  String get ui846;
+
+  /// No description provided for @ui847.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消授權，可以重試。'**
+  String get ui847;
+
+  /// No description provided for @ui848.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方授權失敗，請重試。'**
+  String get ui848;
+
+  /// No description provided for @ui849.
+  ///
+  /// In zh, this message translates to:
+  /// **'此裝置未設定 Android 推播，或目前平台不支援。'**
+  String get ui849;
+
+  /// No description provided for @ui850.
+  ///
+  /// In zh, this message translates to:
+  /// **'伺服器尚未開放推播，請稍後重試。'**
+  String get ui850;
+
+  /// No description provided for @ui851.
+  ///
+  /// In zh, this message translates to:
+  /// **'推播註冊失敗，請核對未完成操作後重試。'**
+  String get ui851;
+
+  /// No description provided for @ui852.
+  ///
+  /// In zh, this message translates to:
+  /// **'此裝置可啟用推播；實際送達依伺服器與通知權限設定。'**
+  String get ui852;
+
+  /// No description provided for @ui853.
+  ///
+  /// In zh, this message translates to:
+  /// **'通知權限未開啟，請到系統設定允許通知後重試。'**
+  String get ui853;
+
+  /// No description provided for @ui854.
+  ///
+  /// In zh, this message translates to:
+  /// **'已在此裝置啟用推播。'**
+  String get ui854;
+
+  /// No description provided for @ui855.
+  ///
+  /// In zh, this message translates to:
+  /// **'綁定 {p0}'**
+  String ui855(String p0);
+
+  /// No description provided for @ui856.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用 {p0} 登入'**
+  String ui856(String p0);
+
+  /// No description provided for @ui857.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消授權'**
+  String get ui857;
+
+  /// No description provided for @ui858.
+  ///
+  /// In zh, this message translates to:
+  /// **'綁定前請驗證目前密碼'**
+  String get ui858;
+
+  /// No description provided for @ui859.
+  ///
+  /// In zh, this message translates to:
+  /// **'繼續授權'**
+  String get ui859;
+
+  /// No description provided for @ui860.
+  ///
+  /// In zh, this message translates to:
+  /// **'在此裝置啟用推播'**
+  String get ui860;
 }
 
 class _AppLocalizationsDelegate

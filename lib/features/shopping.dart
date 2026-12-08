@@ -12,7 +12,6 @@ import '../core/providers.dart';
 import 'common.dart';
 import 'promotions.dart';
 import 'display_settings.dart';
-import 'translation_notice.dart';
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
@@ -425,6 +424,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     queryParameters: {
       'shippingMethod': method,
       'deliveryStrategy': strategy,
+      if (widget.batchId != null) 'batchId': widget.batchId!,
+      if (widget.batchId != null) 'quantity': '$quantity',
       'pointsToUse': '$pointsToUse',
       'creditToUse': '$creditToUse',
       if (couponCodes.isNotEmpty) 'couponCodes': couponCodes,
@@ -468,7 +469,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     super.initState();
     // 有未確認的統一結帳：畫面顯示原操作的配送選擇（重試送出的就是這份內容）
     final p = ref.read(writesProvider).pending;
-    if (widget.batchId == null && p != null && p.path == 'checkout') {
+    if (p != null && p.path == 'checkout') {
       method = p.body['shippingMethod'] ?? 'HOME';
       strategy = p.body['deliveryStrategy'] ?? 'SPLIT';
       store = p.body['pickupStoreId'];
@@ -491,11 +492,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       final api = ref.read(apiProvider);
       final values = await Future.wait([
         api.request('GET', 'addresses'),
-        widget.batchId == null
-            ? api.request('GET', quotePath)
-            : api.publicGet('preorders/${widget.batchId}'),
-        if (widget.batchId == null)
-          api.request('GET', 'checkout/pickup-stores'),
+        api.request('GET', quotePath),
+        api.request('GET', 'checkout/pickup-stores'),
       ]);
       return {
         'addresses': values[0],
@@ -510,24 +508,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       final selectedAddress =
           addresses.where((a) => a.id == selected).firstOrNull ??
           addresses.firstOrNull;
-      final groups = preorder ? <Json>[] : objects(purchase['groups']);
-      final subtotal = preorder
-          ? (purchase['priceTwd'] as num) * quantity
-          : purchase['totalTwd'] as num;
-      final valid = preorder
-          ? purchase['orderingEnabled'] == true &&
-                quantity <= (purchase['availableQuota'] as int)
-          : purchase['ready'] == true &&
-                groups.isNotEmpty &&
-                (method != 'CVS' || store != null);
+      final groups = objects(purchase['groups']);
+      final subtotal = purchase['totalTwd'] as num;
+      final valid =
+          purchase['ready'] == true &&
+          groups.isNotEmpty &&
+          (method != 'CVS' || store != null);
       final stores = objects(data['stores']);
       // 有任何未確認寫入時凍結配送選擇；未確認的結帳顯示原操作金額
       final pendingCheckout = ref.watch(writesProvider).pending;
       final locked = pendingCheckout != null;
       final restoring =
-          !preorder &&
-          pendingCheckout != null &&
-          pendingCheckout.path == 'checkout';
+          pendingCheckout != null && pendingCheckout.path == 'checkout';
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -545,13 +537,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           ], translateTitle: true),
           infoCard(ui(context, '確認商品'), [
             if (preorder) ...[
-              TranslationNotice(
-                data: purchase,
-                fields: const ['name', 'productTitle'],
-              ),
-              const UiText(cartCouponNotice),
-              Text('${purchase['productTitle']} · ${purchase['skuLabel']}'),
-              Text('${purchase['name']}'),
               DropdownButtonFormField<int>(
                 initialValue: quantity,
                 decoration: InputDecoration(labelText: ui(context, '數量')),
@@ -566,264 +551,244 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     ? null
                     : (v) => setState(() => quantity = v!),
               ),
+            ],
+            if (groups.length > 1)
               Text(
-                ui(context, '預估到貨 {p0} ～ {p1}', [
-                  dateLabel(purchase['arrivalFrom'], context),
-                  dateLabel(purchase['arrivalTo'], context),
+                ui(context, '這次結帳會拆成 {p0} 張訂單：現貨一張、每個預購批次各一張，各自付款，依所選寄送方式出貨。', [
+                  groups.length,
                 ]),
               ),
-              if (purchase['paymentMode'] == 'DEPOSIT')
+            for (final g in groups) ...[
+              const SizedBox(height: 8),
+              Text(
+                g['kind'] == 'PREORDER'
+                    ? ui(context, '預購 · {p0}', [g['title']])
+                    : ui(context, '現貨訂單'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                g['arrivalFrom'] != null
+                    ? ui(context, '預估到貨 {p0} ～ {p1}', [
+                        dateLabel(g['arrivalFrom'], context),
+                        dateLabel(g['arrivalTo'], context),
+                      ])
+                    : (purchase['deliveryStrategy'] ?? strategy) ==
+                              'COMBINED' &&
+                          groups.length > 1
+                    ? ui(context, '付款後等預購到齊一起寄出')
+                    : ui(context, '付款後出貨'),
+              ),
+              ...objects(g['lines']).map(
+                (j) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    '${j['title']} · ${j['label']} × ${j['quantity']} — ${twd(j['lineTotalTwd'])}${j['issue'] != null ? ui(context, '（無法下單）') : ''}',
+                  ),
+                ),
+              ),
+              if (!restoring && (g['discountTwd'] as num? ?? 0) > 0)
+                moneyRow(
+                  ui(context, '優惠折抵'),
+                  -(g['discountTwd'] as num),
+                  reference: true,
+                ),
+              if (!restoring && (g['pointsTwd'] as num? ?? 0) > 0)
+                moneyRow(
+                  ui(context, '點數折抵'),
+                  -(g['pointsTwd'] as num),
+                  reference: true,
+                ),
+              if (!restoring && (g['creditTwd'] as num? ?? 0) > 0)
+                moneyRow(
+                  ui(context, '購物金折抵'),
+                  -(g['creditTwd'] as num),
+                  reference: true,
+                ),
+              moneyRow(ui(context, '這張訂單'), g['totalTwd'], reference: true),
+              if ((g['payLaterTwd'] as num? ?? 0) > 0)
                 Text(
-                  ui(context, '訂金制：現在付訂金 {p0}，尾款到貨通知後 {p1} 天內支付', [
-                    twd((purchase['depositTwd'] as num) * quantity),
-                    purchase['balanceDays'],
+                  ui(context, '訂金制：現在付 {p0}，尾款 {p1} 到貨通知後支付', [
+                    twd(g['payNowTwd']),
+                    twd(g['payLaterTwd']),
                   ]),
                 ),
-            ] else ...[
-              if (groups.length > 1)
-                Text(
-                  ui(
-                    context,
-                    '這次結帳會拆成 {p0} 張訂單：現貨一張、每個預購批次各一張，各自付款，依所選寄送方式出貨。',
-                    [groups.length],
-                  ),
-                ),
-              for (final g in groups) ...[
-                const SizedBox(height: 8),
-                Text(
-                  g['kind'] == 'PREORDER'
-                      ? ui(context, '預購 · {p0}', [g['title']])
-                      : ui(context, '現貨訂單'),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  g['arrivalFrom'] != null
-                      ? ui(context, '預估到貨 {p0} ～ {p1}', [
-                          dateLabel(g['arrivalFrom'], context),
-                          dateLabel(g['arrivalTo'], context),
-                        ])
-                      : (purchase['deliveryStrategy'] ?? strategy) ==
-                                'COMBINED' &&
-                            groups.length > 1
-                      ? ui(context, '付款後等預購到齊一起寄出')
-                      : ui(context, '付款後出貨'),
-                ),
-                ...objects(g['lines']).map(
-                  (j) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
-                      '${j['title']} · ${j['label']} × ${j['quantity']} — ${twd(j['lineTotalTwd'])}${j['issue'] != null ? ui(context, '（無法下單）') : ''}',
-                    ),
-                  ),
-                ),
-                if (!restoring && (g['discountTwd'] as num? ?? 0) > 0)
-                  moneyRow(
-                    ui(context, '優惠折抵'),
-                    -(g['discountTwd'] as num),
-                    reference: true,
-                  ),
-                if (!restoring && (g['pointsTwd'] as num? ?? 0) > 0)
-                  moneyRow(
-                    ui(context, '點數折抵'),
-                    -(g['pointsTwd'] as num),
-                    reference: true,
-                  ),
-                if (!restoring && (g['creditTwd'] as num? ?? 0) > 0)
-                  moneyRow(
-                    ui(context, '購物金折抵'),
-                    -(g['creditTwd'] as num),
-                    reference: true,
-                  ),
-                moneyRow(ui(context, '這張訂單'), g['totalTwd'], reference: true),
-                if ((g['payLaterTwd'] as num? ?? 0) > 0)
-                  Text(
-                    ui(context, '訂金制：現在付 {p0}，尾款 {p1} 到貨通知後支付', [
-                      twd(g['payNowTwd']),
-                      twd(g['payLaterTwd']),
-                    ]),
-                  ),
-              ],
             ],
           ], translateTitle: true),
-          if (!preorder)
-            infoCard(ui(context, '優惠券與優惠碼'), [
-              const UiText('優惠碼與會員券各最多 3 個，折抵以伺服器報價為準。'),
+          infoCard(ui(context, '優惠券與優惠碼'), [
+            const UiText('優惠碼與會員券各最多 3 個，折抵以伺服器報價為準。'),
+            TextField(
+              controller: codeInput,
+              enabled: !locked && couponCodes.length < 3,
+              decoration: InputDecoration(
+                labelText: ui(context, '優惠碼'),
+                errorText: codeError == null ? null : ui(context, codeError!),
+              ),
+              onSubmitted: locked ? null : (_) => addCode(),
+            ),
+            OutlinedButton(
+              onPressed: locked || couponCodes.length >= 3 ? null : addCode,
+              child: const UiText('加入優惠碼'),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final code in couponCodes)
+                  InputChip(
+                    label: Text(code),
+                    onDeleted: locked
+                        ? null
+                        : () => setState(
+                            () => couponCodes = couponCodes
+                                .where((c) => c != code)
+                                .toList(),
+                          ),
+                  ),
+              ],
+            ),
+            OutlinedButton(
+              onPressed: locked
+                  ? null
+                  : () async {
+                      final values = await pickCoupons(context, coupons);
+                      if (!mounted ||
+                          values == null ||
+                          ref.read(writesProvider).pending != null) {
+                        return;
+                      }
+                      setState(() => coupons = values);
+                    },
+              child: const UiText('選擇優惠券'),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final coupon in coupons)
+                  InputChip(
+                    label: Text(coupon['name']),
+                    onDeleted: locked
+                        ? null
+                        : () => setState(
+                            () => coupons = coupons
+                                .where((c) => c['id'] != coupon['id'])
+                                .toList(),
+                          ),
+                  ),
+              ],
+            ),
+            if (!restoring) ...[
+              for (final p in objects(
+                object(purchase['promotions'] ?? {})['applied'] ?? [],
+              )) ...[
+                Text(
+                  ui(context, '已套用：{p0}{p1}', [
+                    p['name'],
+                    p['code'] != null ? '（${p['code']}）' : '',
+                  ]),
+                ),
+                moneyRow(
+                  ui(context, '商品折抵'),
+                  p['goodsDiscountTwd'],
+                  reference: true,
+                ),
+                moneyRow(
+                  ui(context, '運費折抵'),
+                  p['shippingDiscountTwd'],
+                  reference: true,
+                ),
+              ],
+              for (final p in objects(
+                object(purchase['promotions'] ?? {})['rejected'] ?? [],
+              ))
+                Text(
+                  ui(context, '未套用：{p0}：{p1}', [
+                    p['name'] ?? p['code'] ?? ui(context, '優惠券'),
+                    p['reason'],
+                  ]),
+                ),
+            ],
+          ], translateTitle: true),
+          infoCard(ui(context, '點數與購物金'), [
+            const UiText('1 點折 1 元；先折點數再折購物金。實際可用量以報價為準，訂金制僅折尾款，每張訂單至少應付 1 元。'),
+            for (final isPoints in [true, false]) ...[
+              UiText(
+                isPoints
+                    ? ui(context, '點數餘額：{p0} 點', [
+                        purchase['pointsBalance'] ?? 0,
+                      ])
+                    : ui(context, '購物金餘額：{p0}', [
+                        twd(purchase['creditBalance']),
+                      ]),
+              ),
               TextField(
-                controller: codeInput,
-                enabled: !locked && couponCodes.length < 3,
+                controller: isPoints ? pointsInput : creditInput,
+                enabled: !locked,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
-                  labelText: ui(context, '優惠碼'),
-                  errorText: codeError == null ? null : ui(context, codeError!),
+                  labelText: ui(context, isPoints ? '使用點數' : '使用購物金'),
                 ),
-                onSubmitted: locked ? null : (_) => addCode(),
+                onChanged: (_) => setState(() {}),
               ),
-              OutlinedButton(
-                onPressed: locked || couponCodes.length >= 3 ? null : addCode,
-                child: const UiText('加入優惠碼'),
-              ),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final code in couponCodes)
-                    InputChip(
-                      label: Text(code),
-                      onDeleted: locked
-                          ? null
-                          : () => setState(
-                              () => couponCodes = couponCodes
-                                  .where((c) => c != code)
-                                  .toList(),
-                            ),
-                    ),
-                ],
-              ),
-              OutlinedButton(
-                onPressed: locked
-                    ? null
-                    : () async {
-                        final values = await pickCoupons(context, coupons);
-                        if (!mounted ||
-                            values == null ||
-                            ref.read(writesProvider).pending != null) {
-                          return;
-                        }
-                        setState(() => coupons = values);
-                      },
-                child: const UiText('選擇優惠券'),
-              ),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final coupon in coupons)
-                    InputChip(
-                      label: Text(coupon['name']),
-                      onDeleted: locked
-                          ? null
-                          : () => setState(
-                              () => coupons = coupons
-                                  .where((c) => c['id'] != coupon['id'])
-                                  .toList(),
-                            ),
-                    ),
-                ],
-              ),
-              if (!restoring) ...[
-                for (final p in objects(
-                  object(purchase['promotions'] ?? {})['applied'] ?? [],
-                )) ...[
-                  Text(
-                    ui(context, '已套用：{p0}{p1}', [
-                      p['name'],
-                      p['code'] != null ? '（${p['code']}）' : '',
-                    ]),
-                  ),
-                  moneyRow(
-                    ui(context, '商品折抵'),
-                    p['goodsDiscountTwd'],
-                    reference: true,
-                  ),
-                  moneyRow(
-                    ui(context, '運費折抵'),
-                    p['shippingDiscountTwd'],
-                    reference: true,
-                  ),
-                ],
-                for (final p in objects(
-                  object(purchase['promotions'] ?? {})['rejected'] ?? [],
-                ))
-                  Text(
-                    ui(context, '未套用：{p0}：{p1}', [
-                      p['name'] ?? p['code'] ?? ui(context, '優惠券'),
-                      p['reason'],
-                    ]),
-                  ),
-              ],
-            ], translateTitle: true),
-          if (!preorder)
-            infoCard(ui(context, '點數與購物金'), [
-              const UiText(
-                '1 點折 1 元；先折點數再折購物金。實際可用量以報價為準，訂金制僅折尾款，每張訂單至少應付 1 元。',
-              ),
-              for (final isPoints in [true, false]) ...[
-                UiText(
-                  isPoints
-                      ? ui(context, '點數餘額：{p0} 點', [
-                          purchase['pointsBalance'] ?? 0,
-                        ])
-                      : ui(context, '購物金餘額：{p0}', [
-                          twd(purchase['creditBalance']),
-                        ]),
-                ),
-                TextField(
-                  controller: isPoints ? pointsInput : creditInput,
-                  enabled: !locked,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(
-                    labelText: ui(context, isPoints ? '使用點數' : '使用購物金'),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-                TextButton(
-                  onPressed: locked
-                      ? null
-                      : () {
-                          final balance =
-                              (purchase[isPoints
-                                              ? 'pointsBalance'
-                                              : 'creditBalance']
-                                          as num? ??
-                                      0)
-                                  .toInt()
-                                  .clamp(0, 99999999);
-                          setState(() {
-                            (isPoints ? pointsInput : creditInput).text =
-                                '$balance';
-                            if (isPoints) {
-                              pointsToUse = balance;
-                            } else {
-                              creditToUse = balance;
-                            }
-                            tenderError = null;
-                          });
-                        },
-                  child: Text(
-                    ui(context, '全部使用{p0}', [
-                      ui(context, isPoints ? '點數' : '購物金'),
-                    ]),
-                  ),
-                ),
-              ],
-              if (tenderError != null) UiText(tenderError!),
-              OutlinedButton(
+              TextButton(
                 onPressed: locked
                     ? null
                     : () {
-                        final points = int.tryParse(pointsInput.text.trim());
-                        final credit = int.tryParse(creditInput.text.trim());
+                        final balance =
+                            (purchase[isPoints
+                                            ? 'pointsBalance'
+                                            : 'creditBalance']
+                                        as num? ??
+                                    0)
+                                .toInt()
+                                .clamp(0, 99999999);
                         setState(() {
-                          if (points == null ||
-                              credit == null ||
-                              points < 0 ||
-                              credit < 0 ||
-                              points > 99999999 ||
-                              credit > 99999999) {
-                            tenderError = ui(context, '請輸入 0–99999999 的整數');
-                            return;
+                          (isPoints ? pointsInput : creditInput).text =
+                              '$balance';
+                          if (isPoints) {
+                            pointsToUse = balance;
+                          } else {
+                            creditToUse = balance;
                           }
                           tenderError = null;
-                          pointsToUse = points;
-                          creditToUse = credit;
-                          pointsInput.text = '$points';
-                          creditInput.text = '$credit';
                         });
                       },
-                child: const UiText('更新折抵報價'),
+                child: Text(
+                  ui(context, '全部使用{p0}', [
+                    ui(context, isPoints ? '點數' : '購物金'),
+                  ]),
+                ),
               ),
-              if (pointsInput.text != '$pointsToUse' ||
-                  creditInput.text != '$creditToUse')
-                const UiText('折抵輸入已變更，請先更新折抵報價。'),
-            ], translateTitle: true),
+            ],
+            if (tenderError != null) UiText(tenderError!),
+            OutlinedButton(
+              onPressed: locked
+                  ? null
+                  : () {
+                      final points = int.tryParse(pointsInput.text.trim());
+                      final credit = int.tryParse(creditInput.text.trim());
+                      setState(() {
+                        if (points == null ||
+                            credit == null ||
+                            points < 0 ||
+                            credit < 0 ||
+                            points > 99999999 ||
+                            credit > 99999999) {
+                          tenderError = ui(context, '請輸入 0–99999999 的整數');
+                          return;
+                        }
+                        tenderError = null;
+                        pointsToUse = points;
+                        creditToUse = credit;
+                        pointsInput.text = '$points';
+                        creditInput.text = '$credit';
+                      });
+                    },
+              child: const UiText('更新折抵報價'),
+            ),
+            if (pointsInput.text != '$pointsToUse' ||
+                creditInput.text != '$creditToUse')
+              const UiText('折抵輸入已變更，請先更新折抵報價。'),
+          ], translateTitle: true),
           infoCard(ui(context, '收件地址'), [
             if (selectedAddress != null)
               DropdownButtonFormField<String>(
@@ -850,93 +815,90 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               child: const UiText('管理收件地址'),
             ),
           ], translateTitle: true),
-          if (!preorder)
-            infoCard(ui(context, '配送方式'), [
-              for (final m in objects(purchase['methods']))
+          infoCard(ui(context, '配送方式'), [
+            for (final m in objects(purchase['methods']))
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  method == m['code']
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                ),
+                title: Text('${m['name']}'),
+                subtitle: Text(
+                  m['enabled'] == true
+                      ? m['freeThresholdTwd'] != null
+                            ? ui(context, '運費 {p0}，滿 {p1} 免運', [
+                                twd(m['feeTwd']),
+                                twd(m['freeThresholdTwd']),
+                              ])
+                            : ui(context, '運費 {p0}', [twd(m['feeTwd'])])
+                      : ui(context, '暫停使用'),
+                ),
+                enabled: m['enabled'] == true,
+                onTap: locked
+                    ? null
+                    : () => setState(() {
+                        method = m['code'];
+                        if (method != 'CVS') store = null;
+                      }),
+              ),
+            if (method == 'CVS')
+              DropdownButtonFormField<String>(
+                initialValue: store,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: ui(context, '取貨門市（測試門市）'),
+                ),
+                items: stores
+                    .map(
+                      (s) => DropdownMenuItem(
+                        value: s['storeId'] as String,
+                        child: Text(
+                          '${s['brandName']} ${s['storeName']}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: locked ? null : (v) => setState(() => store = v),
+              ),
+            if (groups.length > 1) ...[
+              const SizedBox(height: 8),
+              const UiText(
+                '寄送方式',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              for (final s in [
+                [
+                  'SPLIT',
+                  ui(context, '分開寄'),
+                  ui(context, '現貨先寄，預購到貨再各自寄出（各自計運費）'),
+                ],
+                [
+                  'COMBINED',
+                  ui(context, '一起寄'),
+                  ui(context, '全部到齊後一次寄出（只算一次運費）'),
+                ],
+              ])
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
-                    method == m['code']
+                    strategy == s[0]
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
                   ),
-                  title: Text('${m['name']}'),
-                  subtitle: Text(
-                    m['enabled'] == true
-                        ? m['freeThresholdTwd'] != null
-                              ? ui(context, '運費 {p0}，滿 {p1} 免運', [
-                                  twd(m['feeTwd']),
-                                  twd(m['freeThresholdTwd']),
-                                ])
-                              : ui(context, '運費 {p0}', [twd(m['feeTwd'])])
-                        : ui(context, '暫停使用'),
-                  ),
-                  enabled: m['enabled'] == true,
-                  onTap: locked
-                      ? null
-                      : () => setState(() {
-                          method = m['code'];
-                          if (method != 'CVS') store = null;
-                        }),
+                  title: UiText(s[1]),
+                  subtitle: UiText(s[2]),
+                  onTap: locked ? null : () => setState(() => strategy = s[0]),
                 ),
-              if (method == 'CVS')
-                DropdownButtonFormField<String>(
-                  initialValue: store,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: ui(context, '取貨門市（測試門市）'),
-                  ),
-                  items: stores
-                      .map(
-                        (s) => DropdownMenuItem(
-                          value: s['storeId'] as String,
-                          child: Text(
-                            '${s['brandName']} ${s['storeName']}',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: locked ? null : (v) => setState(() => store = v),
-                ),
-              if (groups.length > 1) ...[
-                const SizedBox(height: 8),
-                const UiText(
-                  '寄送方式',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                for (final s in [
-                  [
-                    'SPLIT',
-                    ui(context, '分開寄'),
-                    ui(context, '現貨先寄，預購到貨再各自寄出（各自計運費）'),
-                  ],
-                  [
-                    'COMBINED',
-                    ui(context, '一起寄'),
-                    ui(context, '全部到齊後一次寄出（只算一次運費）'),
-                  ],
-                ])
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      strategy == s[0]
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked,
-                    ),
-                    title: UiText(s[1]),
-                    subtitle: UiText(s[2]),
-                    onTap: locked
-                        ? null
-                        : () => setState(() => strategy = s[0]),
-                  ),
-              ],
-              Text(
-                ui(context, '共 {p0} 個包裹。出貨與配送為測試物流，不會實際寄送。', [
-                  objects(purchase['shipments']).length,
-                ]),
-              ),
-            ], translateTitle: true),
+            ],
+            Text(
+              ui(context, '共 {p0} 個包裹。出貨與配送為測試物流，不會實際寄送。', [
+                objects(purchase['shipments']).length,
+              ]),
+            ),
+          ], translateTitle: true),
           infoCard(ui(context, '金額確認'), [
             const ReferenceNotice(),
             if (groups.length > 1)
@@ -945,21 +907,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             if (!restoring) ...[
               moneyRow(
                 ui(context, '商品小計'),
-                preorder ? subtotal : purchase['subtotalTwd'],
+                purchase['subtotalTwd'],
                 reference: true,
               ),
               moneyRow(
                 ui(context, '運費'),
-                preorder ? 0 : purchase['shippingTwd'],
+                purchase['shippingTwd'],
                 reference: true,
               ),
-              if (!preorder)
-                moneyRow(
-                  ui(context, '優惠折抵'),
-                  -(purchase['discountTwd'] as num? ?? 0),
-                  reference: true,
-                ),
-              if (!preorder) ...[
+              moneyRow(
+                ui(context, '優惠折抵'),
+                -(purchase['discountTwd'] as num? ?? 0),
+                reference: true,
+              ),
+              ...[
                 moneyRow(
                   ui(context, '點數折抵'),
                   -(purchase['pointsTwd'] as num? ?? 0),
@@ -971,13 +932,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   reference: true,
                 ),
               ],
-              if (!preorder && purchase['payNowTwd'] != null)
+              if (purchase['payNowTwd'] != null)
                 moneyRow(
                   ui(context, '現在應付'),
                   purchase['payNowTwd'],
                   reference: true,
                 ),
-              if (!preorder && (purchase['payLaterTwd'] as num? ?? 0) > 0)
+              if ((purchase['payLaterTwd'] as num? ?? 0) > 0)
                 moneyRow(
                   ui(context, '之後應付尾款'),
                   purchase['payLaterTwd'],
@@ -1021,47 +982,38 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             enabled:
                 valid &&
                 selectedAddress != null &&
-                (preorder ||
-                    (pointsInput.text == '$pointsToUse' &&
-                        creditInput.text == '$creditToUse')),
+                (pointsInput.text == '$pointsToUse' &&
+                    creditInput.text == '$creditToUse'),
             action: () async {
               final body = <String, dynamic>{
                 'requestId': const Uuid().v4(),
                 'addressId': selectedAddress!.id,
                 'addressVersion': selectedAddress.version,
-                if (preorder) ...{
-                  'expectedSubtotalTwd': subtotal,
-                  'batchId': widget.batchId,
-                  'quantity': quantity,
-                } else ...{
+                if (preorder)
+                  'direct': {'batchId': widget.batchId, 'quantity': quantity}
+                else
                   'cartVersion': purchase['cartVersion'],
-                  'expectedTotalTwd': subtotal,
-                  'shippingMethod': method,
-                  'deliveryStrategy': purchase['deliveryStrategy'] ?? strategy,
-                  // Always submit the server's capped values, never the raw inputs.
-                  'pointsToUse': purchase['pointsTwd'] ?? 0,
-                  'creditToUse': purchase['creditTwd'] ?? 0,
-                  if (method == 'CVS') 'pickupStoreId': store,
-                  if (couponCodes.isNotEmpty)
-                    'couponCodes': List<String>.of(couponCodes),
-                  if (coupons.isNotEmpty)
-                    'couponIds': coupons.map((j) => j['id']).toList(),
-                },
+                'expectedTotalTwd': subtotal,
+                'shippingMethod': method,
+                'deliveryStrategy': purchase['deliveryStrategy'] ?? strategy,
+                // Always submit the server's capped values, never the raw inputs.
+                'pointsToUse': purchase['pointsTwd'] ?? 0,
+                'creditToUse': purchase['creditTwd'] ?? 0,
+                if (method == 'CVS') 'pickupStoreId': store,
+                if (couponCodes.isNotEmpty)
+                  'couponCodes': List<String>.of(couponCodes),
+                if (coupons.isNotEmpty)
+                  'couponIds': coupons.map((j) => j['id']).toList(),
               };
               final Json result;
               try {
                 result = object(
                   await ref
                       .read(writesProvider)
-                      .run(
-                        'POST',
-                        preorder ? 'preorders' : 'checkout',
-                        body,
-                        replayable: true,
-                      ),
+                      .run('POST', 'checkout', body, replayable: true),
                 );
               } on ShopError catch (e) {
-                if (!preorder && e.status == 409) {
+                if (e.status == 409) {
                   // 已知未成立，重讀含原優惠選擇的報價；不自動重新下單。
                   reload();
                   throw ShopError(
@@ -1073,13 +1025,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 rethrow;
               }
               if (!context.mounted) return;
-              if (preorder) {
-                context.go('/orders/preorder/${object(result['order'])['id']}');
-                return;
-              }
               final placed = objects(result['orders']);
               // 一張訂單直接到詳情付款；拆成多張時到統一訂單中心的待付款
-              if (placed.length == 1) {
+              if (placed.length == 1 || (preorder && placed.isNotEmpty)) {
                 context.go(
                   '/orders/${placed.first['kind'] == 'PREORDER' ? 'preorder' : 'stock'}/${placed.first['id']}',
                 );

@@ -9,7 +9,7 @@ import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
 
-const cartCouponNotice = '優惠僅適用於購物車結帳；直接購買／直接預購不適用優惠，請先加入購物車。';
+const cartCouponNotice = '優惠碼與會員券各最多 3 個，折抵以伺服器報價為準。';
 const couponStatuses = {
   'AVAILABLE': '可使用',
   'RESERVED': '訂單保留中',
