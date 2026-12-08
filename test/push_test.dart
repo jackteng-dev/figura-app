@@ -395,14 +395,58 @@ void main() {
       await store.read('push_token_pending_owner'),
       'rotated-while-pending',
     );
-    writes.pending = null;
-    await push.check();
+    // Resolving the other write (no manual check) must trigger the sync by itself.
+    await writes.retry();
     await settle();
-    final post = adapter.requests.lastWhere((r) => r.method == 'POST');
+    final post = adapter.requests.lastWhere(
+      (r) => r.method == 'POST' && r.path.endsWith('push-devices'),
+    );
     expect((post.data as Map)['token'], 'rotated-while-pending');
     expect(await store.read('push_device_owner'), 'device-2');
     expect(await store.read('push_token_pending_owner'), null);
     push.dispose();
     await transport.dispose();
   });
+  test(
+    'a lost DELETE response during rotation is not mistaken for user removal',
+    () async {
+      final transport = FakePush();
+      final adapter = Adapter((r) async {
+        if (r.path.endsWith('push/config')) {
+          return response(200, {'enabled': false, 'fcmEnabled': true});
+        }
+        if (r.method == 'GET' && r.path.endsWith('push-devices')) {
+          // The server already retired device-1 (its DELETE response never arrived).
+          return response(200, [
+            {'id': 'device-1', 'enabled': false},
+          ]);
+        }
+        if (r.method == 'POST') return response(200, {'id': 'device-2'});
+        return response(200, null);
+      });
+      final store = MemoryStore();
+      await store.write('push_device_owner', 'device-1');
+      await store.write('push_retiring_owner', 'device-1');
+      await store.write('push_token_pending_owner', 'rotated-token');
+      final api = apiFor(adapter, store)
+        ..accessToken = 'test-access'
+        ..customer = {'id': 'owner'};
+      final push = PushService(
+        api,
+        Writes(api),
+        native: true,
+        settings: configured,
+        transport: transport,
+      );
+      await push.check();
+      await settle();
+      final post = adapter.requests.lastWhere((r) => r.method == 'POST');
+      expect((post.data as Map)['token'], 'rotated-token');
+      expect(await store.read('push_device_owner'), 'device-2');
+      expect(await store.read('push_retiring_owner'), null);
+      expect(await store.read('push_token_pending_owner'), null);
+      push.dispose();
+      await transport.dispose();
+    },
+  );
 }

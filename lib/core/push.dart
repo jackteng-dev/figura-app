@@ -157,6 +157,7 @@ class PushService extends ChangeNotifier {
     PushTransport? transport,
   }) : transport = transport ?? FirebasePushTransport() {
     api.beforeLogout = cleanup;
+    writes.addListener(_writesChanged);
   }
   final messages = StreamController<PushMessage>.broadcast();
   final routes = StreamController<String>.broadcast();
@@ -208,8 +209,7 @@ class PushService extends ChangeNotifier {
         if (_disposed || generation != api.sessionGeneration) return;
         available = true;
         notice = '此裝置可啟用推播；實際送達依伺服器與通知權限設定。';
-        final pending = await api.store.read(_pendingTokenKey);
-        if (pending != null) unawaited(_rotate(pending));
+        unawaited(_syncPending().catchError((Object _) {}));
       }
     } catch (_) {
       if (_disposed || generation != api.sessionGeneration) return;
@@ -221,17 +221,47 @@ class PushService extends ChangeNotifier {
 
   String get _pendingTokenKey => 'push_token_pending_${api.customer!['id']}';
 
-  /// FCM token rotation (also replays a rotation that could not finish earlier).
-  /// - Only a device the server still lists as enabled is re-registered: the user may have removed it here or on the Web.
-  /// - The newest token is recorded first, so a pending write elsewhere or a failure only delays the sync.
+  String get _retiringKey => 'push_retiring_${api.customer!['id']}';
+  Future<void> _rotationQueue = Future.value();
+
+  /// Rotations run one at a time: two refreshes must not both retire the same row and register twice.
+  Future<void> _enqueue(Future<void> Function() action) {
+    final next = _rotationQueue.then((_) => action());
+    _rotationQueue = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<void> _rotate(String token) => _enqueue(() => _rotateOnce(token));
+
+  /// Replays a recorded token once nothing else blocks it (read at run time, so a finished rotation is a no-op).
+  Future<void> _syncPending() => _enqueue(() async {
+    if (!api.signedIn) return;
+    final pending = await api.store.read(_pendingTokenKey);
+    if (pending != null) await _rotateOnce(pending);
+  });
+
+  void _writesChanged() {
+    if (writes.pending == null && !writes.busy && available && !_loggingOut) {
+      unawaited(_syncPending().catchError((Object _) {}));
+    }
+  }
+
+  /// FCM token rotation.
+  /// - The newest token is recorded before any network call, so a failure or another pending write only delays it.
+  /// - Only a device the server still lists as enabled is replaced: a row disabled without our own retirement marker
+  ///   was removed by the user (here or on the Web), so rotation stops instead of re-enabling it.
   /// - The old row is retired before registering, so rotation never consumes the 10-device limit.
-  Future<void> _rotate(String token) async {
+  Future<void> _rotateOnce(String token) async {
     final generation = api.sessionGeneration;
     if (!api.signedIn || _loggingOut || !available) return;
     try {
-      final key = _deviceKey, pendingKey = _pendingTokenKey;
+      final key = _deviceKey,
+          pendingKey = _pendingTokenKey,
+          retiringKey = _retiringKey;
       final old = await api.store.read(key);
       if (old == null && await api.store.read(pendingKey) == null) return;
+      await api.store.write(pendingKey, token);
+      if (writes.pending != null || writes.busy) return;
       if (old != null) {
         final devices = await api.request('GET', 'push-devices');
         if (generation != api.sessionGeneration) return;
@@ -240,20 +270,26 @@ class PushService extends ChangeNotifier {
             devices.any(
               (d) => d is Map && d['id'] == old && d['enabled'] == true,
             );
-        if (!active) {
+        if (!active && await api.store.read(retiringKey) != old) {
           await forgetLocal();
           return;
         }
-      }
-      await api.store.write(pendingKey, token);
-      if (writes.pending != null || writes.busy) return;
-      if (old != null) {
-        await api.request('DELETE', 'push-devices/${Uri.encodeComponent(old)}');
+        if (active) {
+          // Marker first: if the DELETE response is lost, the next attempt knows the row was retired by us.
+          await api.store.write(retiringKey, old);
+          await api.request(
+            'DELETE',
+            'push-devices/${Uri.encodeComponent(old)}',
+          );
+        }
         await api.store.delete(key);
+        await api.store.delete(retiringKey);
       }
       if (generation != api.sessionGeneration || _loggingOut) return;
       await registerToken(token);
-      await api.store.delete(pendingKey);
+      if (await api.store.read(pendingKey) == token) {
+        await api.store.delete(pendingKey);
+      }
     } catch (_) {
       _setNotice('推播註冊失敗，請核對未完成操作後重試。');
     }
@@ -266,6 +302,7 @@ class PushService extends ChangeNotifier {
     if (removedId != null && await api.store.read(key) != removedId) return;
     await api.store.delete(key);
     await api.store.delete(_pendingTokenKey);
+    await api.store.delete(_retiringKey);
   }
 
   void _setNotice(String value) {
@@ -376,6 +413,7 @@ class PushService extends ChangeNotifier {
         try {
           await api.store.delete(key);
           await api.store.delete(_pendingTokenKey);
+          await api.store.delete(_retiringKey);
         } catch (_) {
           /* Still delete FCM token. */
         }
@@ -398,6 +436,7 @@ class PushService extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     api.beforeLogout = null;
+    writes.removeListener(_writesChanged);
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }

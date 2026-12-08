@@ -424,8 +424,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     queryParameters: {
       'shippingMethod': method,
       'deliveryStrategy': strategy,
-      if (widget.batchId != null) 'batchId': widget.batchId!,
-      if (widget.batchId != null) 'quantity': '$quantity',
+      'batchId': ?batchId,
+      if (batchId != null) 'quantity': '$quantity',
       'pointsToUse': '$pointsToUse',
       'creditToUse': '$creditToUse',
       if (couponCodes.isNotEmpty) 'couponCodes': couponCodes,
@@ -461,6 +461,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   String? selected;
   int quantity = 1;
+  // The order actually being quoted: the route's batch, or the pending operation's own target.
+  late String? batchId = widget.batchId;
   // 配送（Phase 5，只用於購物車結帳）：方式、合併／分開寄、超商測試門市
   String method = 'HOME', strategy = 'SPLIT';
   String? store;
@@ -477,12 +479,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       creditToUse = (p.body['creditToUse'] as num? ?? 0).toInt();
       pointsInput.text = '$pointsToUse';
       creditInput.text = '$creditToUse';
-      // A direct preorder retry resends the original batch and quantity, so the quote must use them too.
+      // A retry resends the original operation, so quote exactly it: its own batch and quantity, or the cart
+      // when the pending checkout was a cart checkout, whatever page the user re-entered from.
       final direct = p.body['direct'];
       if (direct is Map &&
-          direct['batchId'] == widget.batchId &&
+          direct['batchId'] is String &&
           direct['quantity'] is int) {
+        batchId = direct['batchId'] as String;
         quantity = direct['quantity'] as int;
+      } else {
+        batchId = null;
       }
       couponCodes = List<String>.from(p.body['couponCodes'] ?? []);
       coupons = [
@@ -511,7 +517,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     render: (data, reload) {
       final addresses = objects(data['addresses']).map(Address.new).toList(),
           purchase = object(data['purchase']);
-      final preorder = widget.batchId != null;
+      final preorder = batchId != null;
       final selectedAddress =
           addresses.where((a) => a.id == selected).firstOrNull ??
           addresses.firstOrNull;
@@ -997,7 +1003,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 'addressId': selectedAddress!.id,
                 'addressVersion': selectedAddress.version,
                 if (preorder)
-                  'direct': {'batchId': widget.batchId, 'quantity': quantity}
+                  'direct': {'batchId': batchId, 'quantity': quantity}
                 else
                   'cartVersion': purchase['cartVersion'],
                 'expectedTotalTwd': subtotal,
