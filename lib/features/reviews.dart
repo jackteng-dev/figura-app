@@ -99,6 +99,7 @@ Future<void> reviewWrite(
       e.detail ?? e.message,
       status: e.status,
       uncertain: e.uncertain,
+      translateMessage: e.detail == null && e.translateMessage,
     );
   }
   reload();
@@ -120,11 +121,11 @@ class _ProductReviewsState extends ConsumerState<ProductReviews> {
     final product = widget.product;
     final summary = RatingSummary(object(product['ratingSummary'] ?? {}));
     if (!canReviewProduct(product)) {
-      return infoCard('商品評價', [
+      return infoCard(ui(context, '商品評價'), [
         const UiText('概念展示商品不開放評價'),
       ], translateTitle: true);
     }
-    return infoCard('商品評價', [
+    return infoCard(ui(context, '商品評價'), [
       UiText(
         summary.total == 0
             ? '尚無評價'
@@ -276,7 +277,7 @@ class PublicReviewCard extends ConsumerWidget {
         children: [
           for (final helpful in [true, false])
             WriteButton(
-              label: helpful ? '有幫助' : '撤回有幫助',
+              label: helpful ? ui(context, '有幫助') : ui(context, '撤回有幫助'),
               action: () => reviewWrite(
                 ref,
                 'PUT',
@@ -286,7 +287,10 @@ class PublicReviewCard extends ConsumerWidget {
                 unavailable,
               ),
             ),
-          WriteButton(label: '檢舉', action: () => report(context, ref)),
+          WriteButton(
+            label: ui(context, '檢舉'),
+            action: () => report(context, ref),
+          ),
         ],
       ),
   ], translateTitle: false);
@@ -365,9 +369,12 @@ class MyReviewsScreen extends ConsumerWidget {
           const UiText('需有已出貨且未全額退款的本人訂單才能評價；請從商品詳情撰寫評價。'),
           for (final r in reviews)
             infoCard(r.title.isEmpty ? ui(context, '商品評價') : r.title, [
-              UiText(r.stateLabel),
+              Text(
+                uiLabel(context, reviewStates, r.status) ??
+                    ui(context, '狀態待確認'),
+              ),
               if (r.status != 'DELETED') ...[
-                Text('${r.rating} 星'),
+                Text(ui(context, '{p0} 星', [r.rating])),
                 Text(r.body),
                 OutlinedButton(
                   onPressed: () => context
@@ -421,12 +428,12 @@ class ReviewEditorScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            product?['title'] as String? ?? '商品目前未公開',
+            product?['title'] as String? ?? ui(context, '商品目前未公開'),
             style: const TextStyle(fontSize: 24),
           ),
           if (product == null)
             own.isEmpty || own.first.status == 'DELETED'
-                ? const Text('此商品目前未公開，無法撰寫評價')
+                ? Text(ui(context, '此商品目前未公開，無法撰寫評價'))
                 : ReviewForm(
                     key: ValueKey('${own.first.id}/${own.first.version}'),
                     productId: productId,
@@ -435,9 +442,9 @@ class ReviewEditorScreen extends ConsumerWidget {
                     deleteOnly: true,
                   )
           else if (!canReviewProduct(product))
-            const Text('概念展示商品不開放評價')
+            Text(ui(context, '概念展示商品不開放評價'))
           else if (own.isNotEmpty && own.first.status == 'DELETED')
-            const Text('評價已刪除，不能復原或重新建立')
+            Text(ui(context, '評價已刪除，不能復原或重新建立'))
           else
             ReviewForm(
               key: ValueKey(
@@ -496,7 +503,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
 
   @override
   Widget build(BuildContext context) {
-    if (unavailable) return const Text(reviewsUnavailable);
+    if (unavailable) return const UiText(reviewsUnavailable);
     final writes = ref.watch(writesProvider);
     final locked = writes.busy || writes.pending != null;
     final review = widget.review;
@@ -505,21 +512,30 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('需有已出貨且未全額退款的本人訂單才能評價。送出或編輯後須重新審核。'),
-          if (review != null) Text(review.stateLabel),
+          Text(ui(context, '需有已出貨且未全額退款的本人訂單才能評價。送出或編輯後須重新審核。')),
+          if (review != null)
+            Text(
+              uiLabel(context, reviewStates, review.status) ??
+                  ui(context, '狀態待確認'),
+            ),
           if (widget.deleteOnly) ...[
-            Text('${review!.title}（${review.rating} 星）'),
-            const Text('商品已下架或未公開，只能刪除這則評價。'),
+            Text(ui(context, '{p0}（{p1} 星）', [review!.title, review.rating])),
+            Text(ui(context, '商品已下架或未公開，只能刪除這則評價。')),
           ] else ...[
-            const Text('目前 App 提供文字評價，圖片上傳將於後續提供。'),
+            Text(ui(context, '目前 App 提供文字評價，圖片上傳將於後續提供。')),
             if (review != null && review.images.isNotEmpty)
-              Text('已附 ${review.images.length} 張圖片，編輯文字會保留圖片。'),
+              Text(
+                ui(context, '已附 {p0} 張圖片，編輯文字會保留圖片。', [review.images.length]),
+              ),
             DropdownButtonFormField<int>(
               initialValue: rating,
-              decoration: const InputDecoration(labelText: '評分'),
+              decoration: InputDecoration(labelText: ui(context, '評分')),
               items: [
                 for (var i = 1; i <= 5; i++)
-                  DropdownMenuItem(value: i, child: Text('$i 星')),
+                  DropdownMenuItem(
+                    value: i,
+                    child: Text(ui(context, '{p0} 星', [i])),
+                  ),
               ],
               onChanged: locked ? null : (v) => setState(() => rating = v!),
             ),
@@ -527,9 +543,10 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
               controller: title,
               enabled: !locked,
               maxLength: 60,
-              decoration: const InputDecoration(labelText: '評價標題（選填）'),
-              validator: (v) =>
-                  (v?.trim().length ?? 0) > 60 ? '標題最多 60 字' : null,
+              decoration: InputDecoration(labelText: ui(context, '評價標題（選填）')),
+              validator: (v) => (v?.trim().length ?? 0) > 60
+                  ? ui(context, '標題最多 60 字')
+                  : null,
             ),
             TextFormField(
               controller: body,
@@ -537,14 +554,14 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
               maxLength: 2000,
               minLines: 4,
               maxLines: 8,
-              decoration: const InputDecoration(labelText: '評價內容'),
+              decoration: InputDecoration(labelText: ui(context, '評價內容')),
               validator: (v) =>
                   (v?.trim().length ?? 0) < 10 || (v?.trim().length ?? 0) > 2000
-                  ? '評價內容須為 10–2000 字'
+                  ? ui(context, '評價內容須為 10–2000 字')
                   : null,
             ),
             WriteButton(
-              label: '送出評價',
+              label: ui(context, '送出評價'),
               action: () async {
                 if (!form.currentState!.validate()) return;
                 await reviewWrite(
@@ -565,21 +582,21 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
           ],
           if (review != null)
             WriteButton(
-              label: '刪除評價',
+              label: ui(context, '刪除評價'),
               action: () async {
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('刪除這則評價？'),
-                    content: const Text('刪除後不能復原或重新建立，文字及圖片將移除。'),
+                    title: Text(ui(context, '刪除這則評價？')),
+                    content: Text(ui(context, '刪除後不能復原或重新建立，文字及圖片將移除。')),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('取消'),
+                        child: Text(ui(context, '取消')),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        child: const Text('確認刪除'),
+                        child: Text(ui(context, '確認刪除')),
                       ),
                     ],
                   ),

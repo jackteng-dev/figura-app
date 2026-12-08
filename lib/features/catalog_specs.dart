@@ -70,13 +70,17 @@ class ProductAvailability extends StatelessWidget {
         ),
         if (product['availability'] == 'PREORDER' && preorder != null) ...[
           if (_value(preorder['deadlineAt']) != null)
-            Text(ui(context, '預購截止 {p0}', [dateLabel(preorder['deadlineAt'])])),
+            Text(
+              ui(context, '預購截止 {p0}', [
+                dateLabel(preorder['deadlineAt'], context),
+              ]),
+            ),
           if (_value(preorder['arrivalFrom']) != null ||
               _value(preorder['arrivalTo']) != null)
             Text(
               ui(context, '預計到貨 {p0} ～ {p1}', [
-                dateLabel(preorder['arrivalFrom']),
-                dateLabel(preorder['arrivalTo']),
+                dateLabel(preorder['arrivalFrom'], context),
+                dateLabel(preorder['arrivalTo'], context),
               ]),
             ),
         ],
@@ -117,43 +121,43 @@ class ProductSpecs extends StatelessWidget {
       );
     }
 
-    add('角色', specs['characterName']);
-    add('作品', product['work']);
-    add('品牌', product['brand']);
-    add('製造商', specs['manufacturer']);
+    add(ui(context, '角色'), specs['characterName']);
+    add(ui(context, '作品'), product['work']);
+    add(ui(context, '品牌'), product['brand']);
+    add(ui(context, '製造商'), specs['manufacturer']);
     if (_value(specs['scale']) case final String value) {
-      add('比例', value == 'NON_SCALE' ? ui(context, '無比例') : value);
+      add(ui(context, '比例'), value == 'NON_SCALE' ? ui(context, '無比例') : value);
     }
-    add('全高（mm）', specs['heightMm']);
-    add('尺寸', specs['dimensions']);
+    add(ui(context, '全高（mm）'), specs['heightMm']);
+    add(ui(context, '尺寸'), specs['dimensions']);
     final materials = _values(
       specs[isConcept(product) ? 'conceptMaterials' : 'materials'],
     );
     add(
-      isConcept(product) ? '設定材質（概念）' : '材質',
+      isConcept(product) ? ui(context, '設定材質（概念）') : ui(context, '材質'),
       materials.map((v) => ui(context, materialLabels[v] ?? '未知')).join('、'),
     );
     if (_value(specs['productType']) case final String value) {
-      add('商品類型', ui(context, productTypeLabels[value] ?? '未知'));
+      add(ui(context, '商品類型'), ui(context, productTypeLabels[value] ?? '未知'));
     }
     if (_value(specs['edition']) case final String value) {
-      add('版本', ui(context, editionLabels[value] ?? '未知'));
+      add(ui(context, '版本'), ui(context, editionLabels[value] ?? '未知'));
     }
     if (specs['limited'] is bool) {
-      add('限定', ui(context, specs['limited'] == true ? '是' : '否'));
+      add(ui(context, '限定'), ui(context, specs['limited'] == true ? '是' : '否'));
     }
     final accessories = _values(specs['accessories']);
     for (var i = 0; i < accessories.length; i++) {
       add(ui(context, '配件 {p0}', [i + 1]), accessories[i]);
     }
     if (_value(specs['releaseDate']) case final String value) {
-      add('預計發售日', dateLabel(value));
+      add(ui(context, '預計發售日'), dateLabel(value, context));
     } else {
-      add('預計發售月份', specs['releaseMonth']);
+      add(ui(context, '預計發售月份'), specs['releaseMonth']);
     }
-    add('規格補充', specs['specNote']);
+    add(ui(context, '規格補充'), specs['specNote']);
     if (rows.isEmpty) return const SizedBox.shrink();
-    return infoCard('商品規格', [
+    return infoCard(ui(context, '商品規格'), [
       Table(
         columnWidths: const {0: FlexColumnWidth(2), 1: FlexColumnWidth(3)},
         defaultVerticalAlignment: TableCellVerticalAlignment.top,

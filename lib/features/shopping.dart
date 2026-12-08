@@ -44,7 +44,11 @@ class CartScreen extends ConsumerWidget {
           ...items.map(
             (line) => infoCard(line['title'], [
               Text(line['label']),
-              moneyRow('單價', line['unitPriceTwd'], reference: true),
+              moneyRow(
+                ui(context, '單價'),
+                line['unitPriceTwd'],
+                reference: true,
+              ),
               Text(ui(context, '數量 {p0}', [line['quantity']])),
               if (line['issue'] != null)
                 UiText(
@@ -62,7 +66,9 @@ class CartScreen extends ConsumerWidget {
                 children: [
                   for (final delta in [-1, 1])
                     WriteButton(
-                      label: delta == -1 ? '減少一件' : '增加一件',
+                      label: delta == -1
+                          ? ui(context, '減少一件')
+                          : ui(context, '增加一件'),
                       enabled:
                           (line['quantity'] as int) + delta >= 1 &&
                           (line['quantity'] as int) + delta <= 99,
@@ -79,7 +85,7 @@ class CartScreen extends ConsumerWidget {
                       },
                     ),
                   WriteButton(
-                    label: '移除',
+                    label: ui(context, '移除'),
                     action: () async {
                       await ref
                           .read(writesProvider)
@@ -93,7 +99,11 @@ class CartScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              moneyRow('小計', line['lineTotalTwd'], reference: true),
+              moneyRow(
+                ui(context, '小計'),
+                line['lineTotalTwd'],
+                reference: true,
+              ),
             ], translateTitle: false),
           ),
           if (preorders.isNotEmpty)
@@ -114,11 +124,15 @@ class CartScreen extends ConsumerWidget {
               ),
               Text(
                 ui(context, '預估到貨 {p0} ～ {p1}', [
-                  dateLabel(line['arrivalFrom']),
-                  dateLabel(line['arrivalTo']),
+                  dateLabel(line['arrivalFrom'], context),
+                  dateLabel(line['arrivalTo'], context),
                 ]),
               ),
-              moneyRow('單價', line['unitPriceTwd'], reference: true),
+              moneyRow(
+                ui(context, '單價'),
+                line['unitPriceTwd'],
+                reference: true,
+              ),
               Text(
                 ui(context, '數量 {p0} · 剩餘名額 {p1}', [
                   line['quantity'],
@@ -142,7 +156,9 @@ class CartScreen extends ConsumerWidget {
                 children: [
                   for (final delta in [-1, 1])
                     WriteButton(
-                      label: delta == -1 ? '減少一件' : '增加一件',
+                      label: delta == -1
+                          ? ui(context, '減少一件')
+                          : ui(context, '增加一件'),
                       enabled:
                           (line['quantity'] as int) + delta >= 1 &&
                           (line['quantity'] as int) + delta <= 100,
@@ -159,7 +175,7 @@ class CartScreen extends ConsumerWidget {
                       },
                     ),
                   WriteButton(
-                    label: '移除',
+                    label: ui(context, '移除'),
                     action: () async {
                       await ref
                           .read(writesProvider)
@@ -173,15 +189,23 @@ class CartScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              moneyRow('小計', line['lineTotalTwd'], reference: true),
+              moneyRow(
+                ui(context, '小計'),
+                line['lineTotalTwd'],
+                reference: true,
+              ),
             ]),
           ),
           if (preorders.isNotEmpty) ...[
-            moneyRow('現貨小計', cart['subtotalTwd'], reference: true),
-            moneyRow('預購小計', cart['preorderSubtotalTwd'], reference: true),
+            moneyRow(ui(context, '現貨小計'), cart['subtotalTwd'], reference: true),
+            moneyRow(
+              ui(context, '預購小計'),
+              cart['preorderSubtotalTwd'],
+              reference: true,
+            ),
           ],
           moneyRow(
-            '商品合計',
+            ui(context, '商品合計'),
             cart['totalTwd'] ?? cart['subtotalTwd'],
             emphasis: true,
             reference: true,
@@ -255,7 +279,7 @@ class AddressesScreen extends ConsumerWidget {
                     child: const UiText('編輯'),
                   ),
                   WriteButton(
-                    label: '刪除',
+                    label: ui(context, '刪除'),
                     action: () async {
                       await ref
                           .read(writesProvider)
@@ -335,19 +359,19 @@ class _AddressEditorState extends ConsumerState<AddressEditor> {
                       if (s.isEmpty) return ui(context, '請填寫{p0}', [e.value]);
                       if (e.key == 'phone' &&
                           !RegExp(r'^\+?[0-9]{8,15}$').hasMatch(s)) {
-                        return '電話需為 8–15 位數字';
+                        return ui(context, '電話需為 8–15 位數字');
                       }
                       if (e.key == 'postalCode' &&
                           !RegExp(r'^[0-9]{3}([0-9]{2}|[0-9]{3})?$')
                               .hasMatch(s)) {
-                        return '郵遞區號需為 3、5 或 6 位數';
+                        return ui(context, '郵遞區號需為 3、5 或 6 位數');
                       }
                       final max = e.key == 'street'
                           ? 200
                           : e.key == 'recipientName'
                           ? 80
                           : 40;
-                      return s.length > max ? '內容過長' : null;
+                      return s.length > max ? ui(context, '內容過長') : null;
                     },
                   ),
                 )
@@ -364,7 +388,7 @@ class _AddressEditorState extends ConsumerState<AddressEditor> {
         child: const UiText('返回'),
       ),
       WriteButton(
-        label: '儲存地址',
+        label: ui(context, '儲存地址'),
         action: () async {
           if (!form.currentState!.validate()) return;
           final id = widget.initial?['id'] ?? const Uuid().v4();
@@ -413,11 +437,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final code = codeInput.text.trim().toUpperCase();
     setState(() {
       codeError = couponCodes.length >= 3
-          ? '最多加入 3 個優惠碼'
+          ? ui(context, '最多加入 3 個優惠碼')
           : !RegExp(r'^[A-Z0-9][A-Z0-9_-]{2,31}$').hasMatch(code)
-          ? '優惠碼需為 3–32 位英數字、底線或連字號'
+          ? ui(context, '優惠碼需為 3–32 位英數字、底線或連字號')
           : couponCodes.contains(code)
-          ? '已加入此優惠碼'
+          ? ui(context, '已加入此優惠碼')
           : null;
       if (codeError == null) {
         couponCodes = [...couponCodes, code];
@@ -512,14 +536,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
-          infoCard('發票', [
+          infoCard(ui(context, '發票'), [
             const UiText('若啟用模擬發票自動開立，將使用付款完成時的發票設定；預購訂金制於付清尾款時開立。'),
             OutlinedButton(
               onPressed: () => context.push('/account/invoice-profile'),
               child: const UiText('發票設定'),
             ),
           ], translateTitle: true),
-          infoCard('確認商品', [
+          infoCard(ui(context, '確認商品'), [
             if (preorder) ...[
               TranslationNotice(
                 data: purchase,
@@ -544,8 +568,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
               Text(
                 ui(context, '預估到貨 {p0} ～ {p1}', [
-                  dateLabel(purchase['arrivalFrom']),
-                  dateLabel(purchase['arrivalTo']),
+                  dateLabel(purchase['arrivalFrom'], context),
+                  dateLabel(purchase['arrivalTo'], context),
                 ]),
               ),
               if (purchase['paymentMode'] == 'DEPOSIT')
@@ -575,8 +599,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 Text(
                   g['arrivalFrom'] != null
                       ? ui(context, '預估到貨 {p0} ～ {p1}', [
-                          dateLabel(g['arrivalFrom']),
-                          dateLabel(g['arrivalTo']),
+                          dateLabel(g['arrivalFrom'], context),
+                          dateLabel(g['arrivalTo'], context),
                         ])
                       : (purchase['deliveryStrategy'] ?? strategy) ==
                                 'COMBINED' &&
@@ -593,12 +617,24 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   ),
                 ),
                 if (!restoring && (g['discountTwd'] as num? ?? 0) > 0)
-                  moneyRow('優惠折抵', -(g['discountTwd'] as num), reference: true),
+                  moneyRow(
+                    ui(context, '優惠折抵'),
+                    -(g['discountTwd'] as num),
+                    reference: true,
+                  ),
                 if (!restoring && (g['pointsTwd'] as num? ?? 0) > 0)
-                  moneyRow('點數折抵', -(g['pointsTwd'] as num), reference: true),
+                  moneyRow(
+                    ui(context, '點數折抵'),
+                    -(g['pointsTwd'] as num),
+                    reference: true,
+                  ),
                 if (!restoring && (g['creditTwd'] as num? ?? 0) > 0)
-                  moneyRow('購物金折抵', -(g['creditTwd'] as num), reference: true),
-                moneyRow('這張訂單', g['totalTwd'], reference: true),
+                  moneyRow(
+                    ui(context, '購物金折抵'),
+                    -(g['creditTwd'] as num),
+                    reference: true,
+                  ),
+                moneyRow(ui(context, '這張訂單'), g['totalTwd'], reference: true),
                 if ((g['payLaterTwd'] as num? ?? 0) > 0)
                   Text(
                     ui(context, '訂金制：現在付 {p0}，尾款 {p1} 到貨通知後支付', [
@@ -610,7 +646,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ],
           ], translateTitle: true),
           if (!preorder)
-            infoCard('優惠券與優惠碼', [
+            infoCard(ui(context, '優惠券與優惠碼'), [
               const UiText('優惠碼與會員券各最多 3 個，折抵以伺服器報價為準。'),
               TextField(
                 controller: codeInput,
@@ -681,8 +717,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       p['code'] != null ? '（${p['code']}）' : '',
                     ]),
                   ),
-                  moneyRow('商品折抵', p['goodsDiscountTwd'], reference: true),
-                  moneyRow('運費折抵', p['shippingDiscountTwd'], reference: true),
+                  moneyRow(
+                    ui(context, '商品折抵'),
+                    p['goodsDiscountTwd'],
+                    reference: true,
+                  ),
+                  moneyRow(
+                    ui(context, '運費折抵'),
+                    p['shippingDiscountTwd'],
+                    reference: true,
+                  ),
                 ],
                 for (final p in objects(
                   object(purchase['promotions'] ?? {})['rejected'] ?? [],
@@ -696,7 +740,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ],
             ], translateTitle: true),
           if (!preorder)
-            infoCard('點數與購物金', [
+            infoCard(ui(context, '點數與購物金'), [
               const UiText(
                 '1 點折 1 元；先折點數再折購物金。實際可用量以報價為準，訂金制僅折尾款，每張訂單至少應付 1 元。',
               ),
@@ -764,7 +808,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               credit < 0 ||
                               points > 99999999 ||
                               credit > 99999999) {
-                            tenderError = '請輸入 0–99999999 的整數';
+                            tenderError = ui(context, '請輸入 0–99999999 的整數');
                             return;
                           }
                           tenderError = null;
@@ -780,7 +824,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   creditInput.text != '$creditToUse')
                 const UiText('折抵輸入已變更，請先更新折抵報價。'),
             ], translateTitle: true),
-          infoCard('收件地址', [
+          infoCard(ui(context, '收件地址'), [
             if (selectedAddress != null)
               DropdownButtonFormField<String>(
                 initialValue: selectedAddress.id,
@@ -807,7 +851,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ], translateTitle: true),
           if (!preorder)
-            infoCard('配送方式', [
+            infoCard(ui(context, '配送方式'), [
               for (final m in objects(purchase['methods']))
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -816,26 +860,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
                   ),
-                  title: Text(
-                    Localizations.localeOf(context).languageCode == 'zh'
-                        ? '${m['name']}'
-                        : switch (m['code']) {
-                            'HOME' => ui(context, '宅配'),
-                            'CVS' => ui(context, '超商取貨'),
-                            _ => '${m['name']}',
-                          },
-                  ),
-                  subtitle: UiText(
+                  title: Text('${m['name']}'),
+                  subtitle: Text(
                     m['enabled'] == true
-                        ? ui(context, '運費 {p0}{p1}', [
-                            twd(m['feeTwd']),
-                            m['freeThresholdTwd'] != null
-                                ? ui(context, '，滿 {p0} 免運', [
-                                    twd(m['freeThresholdTwd']),
-                                  ])
-                                : '',
-                          ])
-                        : '暫停使用',
+                        ? m['freeThresholdTwd'] != null
+                              ? ui(context, '運費 {p0}，滿 {p1} 免運', [
+                                  twd(m['feeTwd']),
+                                  twd(m['freeThresholdTwd']),
+                                ])
+                              : ui(context, '運費 {p0}', [twd(m['feeTwd'])])
+                        : ui(context, '暫停使用'),
                   ),
                   enabled: m['enabled'] == true,
                   onTap: locked
@@ -871,9 +905,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   '寄送方式',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                for (final s in const [
-                  ['SPLIT', '分開寄', '現貨先寄，預購到貨再各自寄出（各自計運費）'],
-                  ['COMBINED', '一起寄', '全部到齊後一次寄出（只算一次運費）'],
+                for (final s in [
+                  [
+                    'SPLIT',
+                    ui(context, '分開寄'),
+                    ui(context, '現貨先寄，預購到貨再各自寄出（各自計運費）'),
+                  ],
+                  [
+                    'COMBINED',
+                    ui(context, '一起寄'),
+                    ui(context, '全部到齊後一次寄出（只算一次運費）'),
+                  ],
                 ])
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -895,74 +937,87 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ]),
               ),
             ], translateTitle: true),
-          infoCard('金額確認', [
+          infoCard(ui(context, '金額確認'), [
             const ReferenceNotice(),
             if (groups.length > 1)
               Text(ui(context, '訂單數 {p0} 張', [groups.length])),
             // 未確認的結帳：購物車可能已被原操作清空，只顯示原操作金額，不混用即時明細
             if (!restoring) ...[
               moneyRow(
-                '商品小計',
+                ui(context, '商品小計'),
                 preorder ? subtotal : purchase['subtotalTwd'],
                 reference: true,
               ),
               moneyRow(
-                '運費',
+                ui(context, '運費'),
                 preorder ? 0 : purchase['shippingTwd'],
                 reference: true,
               ),
               if (!preorder)
                 moneyRow(
-                  '優惠折抵',
+                  ui(context, '優惠折抵'),
                   -(purchase['discountTwd'] as num? ?? 0),
                   reference: true,
                 ),
               if (!preorder) ...[
                 moneyRow(
-                  '點數折抵',
+                  ui(context, '點數折抵'),
                   -(purchase['pointsTwd'] as num? ?? 0),
                   reference: true,
                 ),
                 moneyRow(
-                  '購物金折抵',
+                  ui(context, '購物金折抵'),
                   -(purchase['creditTwd'] as num? ?? 0),
                   reference: true,
                 ),
               ],
               if (!preorder && purchase['payNowTwd'] != null)
-                moneyRow('現在應付', purchase['payNowTwd'], reference: true),
+                moneyRow(
+                  ui(context, '現在應付'),
+                  purchase['payNowTwd'],
+                  reference: true,
+                ),
               if (!preorder && (purchase['payLaterTwd'] as num? ?? 0) > 0)
-                moneyRow('之後應付尾款', purchase['payLaterTwd'], reference: true),
+                moneyRow(
+                  ui(context, '之後應付尾款'),
+                  purchase['payLaterTwd'],
+                  reference: true,
+                ),
             ],
             if (restoring) const UiText('上一筆結帳結果未確認：請用原編號核對／重試，金額與配送以原操作為準。'),
             if (restoring) ...[
               moneyRow(
-                '原操作點數折抵',
+                ui(context, '原操作點數折抵'),
                 -(pendingCheckout.body['pointsToUse'] as num? ?? 0),
                 reference: true,
               ),
               moneyRow(
-                '原操作購物金折抵',
+                ui(context, '原操作購物金折抵'),
                 -(pendingCheckout.body['creditToUse'] as num? ?? 0),
                 reference: true,
               ),
             ],
             if (restoring)
               moneyRow(
-                '原操作應付金額',
+                ui(context, '原操作應付金額'),
                 pendingCheckout.body['expectedTotalTwd'],
                 emphasis: true,
                 reference: true,
               )
             else
-              moneyRow('合計', subtotal, emphasis: true, reference: true),
+              moneyRow(
+                ui(context, '合計'),
+                subtotal,
+                emphasis: true,
+                reference: true,
+              ),
           ], translateTitle: true),
           const UiText(
             '付款為模擬流程（訂金制預購先付訂金，到貨通知後付尾款）。訂單建立後保留 30 分鐘，預購不晚於截單時間；多張訂單會一起建立，任一張無法建立就全部不建立。',
           ),
           const SizedBox(height: 16),
           WriteButton(
-            label: '建立訂單',
+            label: ui(context, '建立訂單'),
             enabled:
                 valid &&
                 selectedAddress != null &&
@@ -1009,7 +1064,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 if (!preorder && e.status == 409) {
                   // 已知未成立，重讀含原優惠選擇的報價；不自動重新下單。
                   reload();
-                  throw ShopError(e.detail ?? e.message, status: e.status);
+                  throw ShopError(
+                    e.detail ?? e.message,
+                    status: e.status,
+                    translateMessage: e.detail == null && e.translateMessage,
+                  );
                 }
                 rethrow;
               }

@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +55,7 @@ class _MemberCenterScreenState extends ConsumerState<MemberCenterScreen> {
         e.detail ?? e.message,
         status: e.status,
         uncertain: e.uncertain,
+        translateMessage: e.detail == null && e.translateMessage,
       );
     }
     if (!mounted) return;
@@ -77,50 +80,75 @@ class _MemberCenterScreenState extends ConsumerState<MemberCenterScreen> {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('會員權益中心', style: TextStyle(fontSize: 28)),
+          Text(ui(context, '會員權益中心'), style: TextStyle(fontSize: 28)),
           const InvoiceAccountLinks(),
-          if (j['enabled'] != true) const Text('會員點數功能尚未啟用，目前無法使用點數與購物金折抵。'),
-          infoCard('會員等級', [
-            Text(tier['name'] ?? '未分級', style: const TextStyle(fontSize: 24)),
+          if (j['enabled'] != true)
+            Text(ui(context, '會員點數功能尚未啟用，目前無法使用點數與購物金折抵。')),
+          infoCard(ui(context, '會員等級'), [
+            Text(
+              tier['name'] ?? ui(context, '未分級'),
+              style: const TextStyle(fontSize: 24),
+            ),
             if (j['tierValidUntil'] != null)
-              Text('等級有效至 ${dateLabel(j['tierValidUntil'])}'),
-            Text('近 365 天淨消費：${twd(spend)}'),
+              Text(
+                ui(context, '等級有效至 {p0}', [
+                  dateLabel(j['tierValidUntil'], context),
+                ]),
+              ),
+            Text(ui(context, '近 365 天淨消費：{p0}', [twd(spend)])),
             if (tier.isNotEmpty) ...[
-              Text('消費回饋 ${(tier['pointRateBp'] as num? ?? 0) / 100}% 點數'),
-              Text('生日禮 ${tier['birthdayPoints'] ?? 0} 點'),
+              Text(
+                ui(context, '消費回饋 {p0}% 點數', [
+                  (tier['pointRateBp'] as num? ?? 0) / 100,
+                ]),
+              ),
+              Text(ui(context, '生日禮 {p0} 點', [tier['birthdayPoints'] ?? 0])),
               if (tier['benefits'] != null) Text(tier['benefits']),
             ],
             if (next.isNotEmpty) ...[
-              Text('距離 ${next['name']} 尚差 ${twd(j['nextTierGapTwd'])}'),
+              Text(
+                ui(context, '距離 {p0} 尚差 {p1}', [
+                  next['name'],
+                  twd(j['nextTierGapTwd']),
+                ]),
+              ),
               const SizedBox(height: 8),
               LinearProgressIndicator(
                 value: threshold > 0 ? (spend / threshold).clamp(0.0, 1.0) : 1,
               ),
             ] else if (tier.isNotEmpty)
-              const Text('目前已達最高等級'),
+              Text(ui(context, '目前已達最高等級')),
           ], translateTitle: true),
-          infoCard('點數與購物金', [
-            Text('點數餘額：${j['pointsBalance']} 點'),
-            const Text('1 點折 1 元'),
+          infoCard(ui(context, '點數與購物金'), [
+            Text(ui(context, '點數餘額：{p0} 點', [j['pointsBalance']])),
+            Text(ui(context, '1 點折 1 元')),
             if ((j['pointsExpiringSoon'] as num? ?? 0) > 0)
-              Text('30 天內將到期：${j['pointsExpiringSoon']} 點'),
+              Text(ui(context, '30 天內將到期：{p0} 點', [j['pointsExpiringSoon']])),
             if (j['nextExpiryAt'] != null)
-              Text('最近到期日：${dateLabel(j['nextExpiryAt'])}'),
-            moneyRow('購物金餘額', j['creditBalance']),
-            const Text('購物金不會到期，不能儲值、提領或轉讓。'),
+              Text(
+                ui(context, '最近到期日：{p0}', [
+                  dateLabel(j['nextExpiryAt'], context),
+                ]),
+              ),
+            moneyRow(ui(context, '購物金餘額'), j['creditBalance']),
+            Text(ui(context, '購物金不會到期，不能儲值、提領或轉讓。')),
           ], translateTitle: true),
-          infoCard('生日', [
-            const Text('生日只能設定一次，如需更正請聯絡客服。'),
+          infoCard(ui(context, '生日'), [
+            Text(ui(context, '生日只能設定一次，如需更正請聯絡客服。')),
             if (j['birthday'] != null)
-              Text('已設定生日：${dateLabel(j['birthday'])}'),
+              Text(
+                ui(context, '已設定生日：{p0}', [dateLabel(j['birthday'], context)]),
+              ),
             TextField(
               controller: birthday,
               enabled: editable && !locked,
               keyboardType: TextInputType.datetime,
-              decoration: const InputDecoration(labelText: '生日（YYYY-MM-DD）'),
+              decoration: InputDecoration(
+                labelText: ui(context, '生日（YYYY-MM-DD）'),
+              ),
             ),
             WriteButton(
-              label: editable ? '設定生日' : '生日已設定',
+              label: editable ? ui(context, '設定生日') : ui(context, '生日已設定'),
               enabled: editable,
               action: () async {
                 final value = birthday.text.trim();
@@ -128,50 +156,52 @@ class _MemberCenterScreenState extends ConsumerState<MemberCenterScreen> {
                 if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) ||
                     parsed == null ||
                     parsed.toIso8601String().substring(0, 10) != value) {
-                  throw ShopError('請輸入有效生日（YYYY-MM-DD）');
+                  throw ShopError(ui(context, '請輸入有效生日（YYYY-MM-DD）'));
                 }
                 await save('PUT', 'birthday', {'birthday': value}, reload);
               },
             ),
           ], translateTitle: true),
-          infoCard('推薦好友', [
+          infoCard(ui(context, '推薦好友'), [
             if (code != null) ...[
-              SelectableText('我的推薦碼：$code'),
+              SelectableText(ui(context, '我的推薦碼：{p0}', [code])),
               TextButton.icon(
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: code));
-                  if (context.mounted) message(context, '已複製推薦碼');
+                  if (context.mounted) message(context, ui(context, '已複製推薦碼'));
                 },
                 icon: const Icon(Icons.copy),
-                label: const Text('複製推薦碼'),
+                label: Text(ui(context, '複製推薦碼')),
               ),
             ] else
               WriteButton(
-                label: '產生我的推薦碼',
+                label: ui(context, '產生我的推薦碼'),
                 enabled: j['enabled'] == true,
                 action: () => save('GET', 'referral', {}, reload),
               ),
-            const Text('註冊 30 天內、首次付款前可填寫一次推薦碼，不能使用自己的碼。推薦獎勵於首次付款成功後發放。'),
+            Text(
+              ui(context, '註冊 30 天內、首次付款前可填寫一次推薦碼，不能使用自己的碼。推薦獎勵於首次付款成功後發放。'),
+            ),
             if (j['referralAvailable'] == true) ...[
               TextField(
                 controller: referral,
                 enabled: !locked && j['enabled'] == true,
                 textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(labelText: '好友推薦碼'),
+                decoration: InputDecoration(labelText: ui(context, '好友推薦碼')),
               ),
               WriteButton(
-                label: '套用推薦碼',
+                label: ui(context, '套用推薦碼'),
                 enabled: j['enabled'] == true,
                 action: () async {
                   final value = referral.text.trim().toUpperCase();
                   if (!RegExp(r'^F[A-Z0-9]{7}$').hasMatch(value)) {
-                    throw ShopError('推薦碼格式不正確');
+                    throw ShopError(ui(context, '推薦碼格式不正確'));
                   }
                   await save('POST', 'referral', {'code': value}, reload);
                 },
               ),
             ] else
-              const Text('目前無法填寫推薦碼'),
+              Text(ui(context, '目前無法填寫推薦碼')),
           ], translateTitle: true),
           const LoyaltyLedger(),
         ],
@@ -190,13 +220,13 @@ class _LoyaltyLedgerState extends ConsumerState<LoyaltyLedger> {
   String account = 'POINTS';
   int page = 1;
   @override
-  Widget build(BuildContext context) => infoCard('帳戶明細', [
+  Widget build(BuildContext context) => infoCard(ui(context, '帳戶明細'), [
     DefaultTabController(
       length: 2,
       child: TabBar(
-        tabs: const [
-          Tab(text: '點數明細'),
-          Tab(text: '購物金明細'),
+        tabs: [
+          Tab(text: ui(context, '點數明細')),
+          Tab(text: ui(context, '購物金明細')),
         ],
         onTap: (i) => setState(() {
           account = i == 0 ? 'POINTS' : 'CREDIT';
@@ -217,18 +247,24 @@ class _LoyaltyLedgerState extends ConsumerState<LoyaltyLedger> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (entries.isEmpty) const Text('目前沒有帳戶明細'),
+            if (entries.isEmpty) Text(ui(context, '目前沒有帳戶明細')),
             for (final e in entries)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(loyaltyKinds[e['kind']] ?? '帳戶異動'),
+                title: Text(
+                  uiLabel(context, loyaltyKinds, e['kind']) ??
+                      ui(context, '帳戶異動'),
+                ),
                 subtitle: Text(
                   [
-                    dateLabel(e['createdAt']),
-                    '異動後餘額：${e['balanceAfter']}',
-                    if (e['remaining'] != null) '剩餘點數：${e['remaining']}',
+                    dateLabel(e['createdAt'], context),
+                    ui(context, '異動後餘額：{p0}', [e['balanceAfter']]),
+                    if (e['remaining'] != null)
+                      ui(context, '剩餘點數：{p0}', [e['remaining']]),
                     if (e['expiresAt'] != null)
-                      '到期日：${dateLabel(e['expiresAt'])}',
+                      ui(context, '到期日：{p0}', [
+                        dateLabel(e['expiresAt'], context),
+                      ]),
                     if (e['note'] != null) '${e['note']}',
                   ].join('\n'),
                 ),
@@ -241,14 +277,14 @@ class _LoyaltyLedgerState extends ConsumerState<LoyaltyLedger> {
               children: [
                 TextButton(
                   onPressed: page > 1 ? () => setState(() => page--) : null,
-                  child: const Text('上一頁'),
+                  child: Text(ui(context, '上一頁')),
                 ),
-                Text('第 $page 頁'),
+                Text(ui(context, '第 {p0} 頁', [page])),
                 TextButton(
                   onPressed: entries.length == 20
                       ? () => setState(() => page++)
                       : null,
-                  child: const Text('下一頁'),
+                  child: Text(ui(context, '下一頁')),
                 ),
               ],
             ),
@@ -263,25 +299,28 @@ class OrderTenders extends ConsumerWidget {
   final String kind, id;
   const OrderTenders({super.key, required this.kind, required this.id});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => infoCard('點數與購物金折抵明細', [
-    RequestView(
-      key: ValueKey('$kind/$id'),
-      load: () => ref
-          .read(apiProvider)
-          .request('GET', 'order-tenders/$kind/${Uri.encodeComponent(id)}'),
-      render: (data, reload) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (objects(data).isEmpty) const Text('沒有點數或購物金折抵'),
-          for (final e in objects(data)) ...[
-            moneyRow(
-              e['account'] == 'POINTS' ? '點數折抵' : '購物金折抵',
-              -(e['amountTwd'] as num),
-            ),
-            if (e['reversed'] == true) const Text('已歸還'),
-          ],
-        ],
-      ),
-    ),
-  ], translateTitle: true);
+  Widget build(BuildContext context, WidgetRef ref) =>
+      infoCard(ui(context, '點數與購物金折抵明細'), [
+        RequestView(
+          key: ValueKey('$kind/$id'),
+          load: () => ref
+              .read(apiProvider)
+              .request('GET', 'order-tenders/$kind/${Uri.encodeComponent(id)}'),
+          render: (data, reload) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (objects(data).isEmpty) Text(ui(context, '沒有點數或購物金折抵')),
+              for (final e in objects(data)) ...[
+                moneyRow(
+                  e['account'] == 'POINTS'
+                      ? ui(context, '點數折抵')
+                      : ui(context, '購物金折抵'),
+                  -(e['amountTwd'] as num),
+                ),
+                if (e['reversed'] == true) Text(ui(context, '已歸還')),
+              ],
+            ],
+          ),
+        ),
+      ], translateTitle: true);
 }
