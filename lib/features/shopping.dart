@@ -477,6 +477,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       creditToUse = (p.body['creditToUse'] as num? ?? 0).toInt();
       pointsInput.text = '$pointsToUse';
       creditInput.text = '$creditToUse';
+      // A direct preorder retry resends the original batch and quantity, so the quote must use them too.
+      final direct = p.body['direct'];
+      if (direct is Map &&
+          direct['batchId'] == widget.batchId &&
+          direct['quantity'] is int) {
+        quantity = direct['quantity'] as int;
+      }
       couponCodes = List<String>.from(p.body['couponCodes'] ?? []);
       coupons = [
         for (final id in p.body['couponIds'] ?? []) {'id': id, 'name': id},

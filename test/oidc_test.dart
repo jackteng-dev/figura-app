@@ -47,43 +47,60 @@ void main() {
       expect(await session.api.store.read('refresh_token'), 'example-refresh');
     },
   );
-  test('cold pending LINK belongs to its original customer and expired flows are removed', () async {
-    final store = MemoryStore();
-    final adapter = Adapter(
-      (_) async => response(200, {
-        'state': 'own-state',
-        'authorizationUrl': 'https://accounts.example/authorize',
-      }),
-    );
-    final api = apiFor(adapter, store)
-      ..accessToken = 'test-access'
-      ..customer = {'id': 'owner'};
-    final original = OidcFlow(api, available: true, launch: (_) async => true);
-    await original.start('google', link: true, password: 'example-password');
-    original.dispose();
-    final another = apiFor(adapter, store)
-      ..accessToken = 'another-access'
-      ..customer = {'id': 'another'};
-    final wrongOwner = OidcFlow(another, available: true);
-    await wrongOwner.restorePending();
-    expect(wrongOwner.busy, false);
-    expect(await store.read('oidc_pending'), null);
-    wrongOwner.dispose();
-    final short = OidcFlow(
-      apiFor(adapter, store),
-      available: true,
-      launch: (_) async => true,
-      timeout: const Duration(milliseconds: 20),
-    );
-    await short.start('google');
-    short.dispose();
-    await Future<void>.delayed(const Duration(milliseconds: 40));
-    final expired = OidcFlow(apiFor(adapter, store), available: true);
-    await expired.restorePending();
-    expect(expired.busy, false);
-    expect(await store.read('oidc_pending'), null);
-    expired.dispose();
-  });
+  test(
+    'cold pending LINK is never resumed and expired flows are removed',
+    () async {
+      final store = MemoryStore();
+      final adapter = Adapter(
+        (_) async => response(200, {
+          'state': 'own-state',
+          'authorizationUrl': 'https://accounts.example/authorize',
+        }),
+      );
+      final api = apiFor(adapter, store)
+        ..accessToken = 'test-access'
+        ..customer = {'id': 'owner'};
+      final original = OidcFlow(
+        api,
+        available: true,
+        launch: (_) async => true,
+      );
+      await original.start('google', link: true, password: 'example-password');
+      original.dispose();
+      final another = apiFor(adapter, store)
+        ..accessToken = 'another-access'
+        ..customer = {'id': 'another'};
+      final wrongOwner = OidcFlow(another, available: true);
+      await wrongOwner.restorePending();
+      expect(wrongOwner.busy, false);
+      expect(await store.read('oidc_pending'), null);
+      wrongOwner.dispose();
+      // Even for the same customer a LINK cannot survive a restart (the session it is bound to was refreshed).
+      final again = OidcFlow(api, available: true, launch: (_) async => true);
+      await again.start('google', link: true, password: 'example-password');
+      again.dispose();
+      final sameOwner = OidcFlow(api, available: true);
+      await sameOwner.restorePending();
+      expect(sameOwner.busy, false);
+      expect(sameOwner.notice, contains('失敗'));
+      expect(await store.read('oidc_pending'), null);
+      sameOwner.dispose();
+      final short = OidcFlow(
+        apiFor(adapter, store),
+        available: true,
+        launch: (_) async => true,
+        timeout: const Duration(milliseconds: 20),
+      );
+      await short.start('google');
+      short.dispose();
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      final expired = OidcFlow(apiFor(adapter, store), available: true);
+      await expired.restorePending();
+      expect(expired.busy, false);
+      expect(await store.read('oidc_pending'), null);
+      expired.dispose();
+    },
+  );
   test('initial App Link resumes an unexpired own secure flow after process restart', () async {
     final store = MemoryStore();
     final adapter = Adapter(
@@ -95,7 +112,7 @@ void main() {
                 'authorizationUrl': 'https://accounts.example/authorize',
               }
             : {
-                'status': 'LOGIN',
+                'status': 'LOGGED_IN',
                 'session': tokens('access-example', 'refresh-example'),
               },
       ),
@@ -172,7 +189,7 @@ void main() {
         });
       }
       return response(200, {
-        'status': 'LOGIN',
+        'status': 'LOGGED_IN',
         'session': tokens('access-example', 'refresh-example'),
       });
     });

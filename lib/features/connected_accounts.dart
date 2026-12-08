@@ -85,6 +85,10 @@ class PushDevicesScreen extends ConsumerWidget {
                         'push-devices/${Uri.encodeComponent(device['id'] as String)}',
                         {},
                       );
+                  // Removing this phone must also stop token rotation from re-registering it.
+                  await ref
+                      .read(pushProvider)
+                      .forgetLocal(device['id'] as String);
                   reload();
                 },
               ),

@@ -86,6 +86,16 @@ class OidcFlow extends ChangeNotifier {
           state = data['state'],
           provider = data['provider'];
       final link = data['intent'] == 'LINK';
+      // A LINK flow is bound server-side to the session that started it; restarting the App refreshes that session,
+      // so the callback can never succeed. Say so now instead of failing after the user finishes at the provider.
+      if (link) {
+        await _deletePending();
+        if (!_disposed) {
+          notice = '第三方授權失敗，請重試。';
+          notifyListeners();
+        }
+        return;
+      }
       if (expires == null ||
           !expires.isAfter(DateTime.now()) ||
           expires.difference(DateTime.now()) > const Duration(minutes: 10) ||
@@ -298,7 +308,7 @@ class OidcFlow extends ChangeNotifier {
         return;
       }
       final status = data['status'];
-      if (!link && status == 'LOGIN' && data['session'] is Map) {
+      if (!link && status == 'LOGGED_IN' && data['session'] is Map) {
         if (!await api.acceptOidcSession(object(data['session']), generation)) {
           return;
         }
@@ -315,7 +325,7 @@ class OidcFlow extends ChangeNotifier {
         events.add(OidcEvent('MFA_REQUIRED', challenge));
       } else if (status == 'UNLINKED') {
         notice = '此 Google／LINE 帳號尚未綁定，請先用帳號密碼登入，再到帳號設定綁定';
-      } else if (link && (status == 'LINKED' || status == 'LINK')) {
+      } else if (link && status == 'LINKED') {
         notice = '第三方帳號已綁定。';
         revision++;
       } else {

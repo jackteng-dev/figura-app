@@ -25,6 +25,17 @@
   - 新增權限 `POST_NOTIFICATIONS`。
 - **新增文字**：`ui842` 以後，四個 ARB 都有英日譯文。
 - **驗證**：`dart format`、`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` **291 通過、2 項 opt-in 略過**；`flutter build web --release --no-pub` 成功（Web 上推播與 App Links 停用）。
+- **Codex 唯讀審查後修正（2026-12-08 晚）**：
+  - P1：API 成功登入回傳的是 `LOGGED_IN`，App 原本只接受 `LOGIN`，OIDC 登入必定失敗。已改為 `LOGGED_IN`，綁定成功只接受 `LINKED`；測試改用 API 實際值。
+  - LINK 流程不在冷啟動時續作：伺服器把綁定流程綁在原 session，App 重啟後 refresh 會換掉 session，callback 必定被拒；改為立即提示失敗、請重新開始。
+  - FCM token 更新：
+    - 先向伺服器確認目前裝置仍啟用，使用者在 App 或 Web 移除的裝置不會被自動重新註冊。
+    - 先停用舊列再註冊新 token，不佔用 10 台上限。
+    - 遇到其他未確認寫入時保存最新 token，之後再同步。
+    - 推播裝置頁移除本機裝置時，一併清除本機註冊標記。
+  - 直接預購的未確認操作重新進入結帳頁時，還原原本的數量。
+  - 已知限制：離線登出時，伺服器撤銷與 Firebase 刪除 token 若都失敗，不會在之後補做（登出後已沒有可用的身分）。
+  - 驗證：analyze 無問題，`flutter test` 292 通過、2 略過。
 - **未驗證（需要真機與作者帳號）**：
   - Android 真機上的 App Links 自動驗證：需要網站提供 `/.well-known/assetlinks.json`，並填入簽章 SHA-256。
   - Google／LINE 實際授權往返。

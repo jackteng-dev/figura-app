@@ -64,7 +64,7 @@ class FakePush implements PushTransport {
 }
 
 Future<void> settle() async {
-  for (var i = 0; i < 10; i++) {
+  for (var i = 0; i < 60; i++) {
     await Future<void>.delayed(Duration.zero);
   }
 }
@@ -189,13 +189,24 @@ void main() {
   test('registration, refresh, foreground, cold/open notification and logout share safe lifecycle', () async {
     final transport = FakePush()
       ..initial = const PushMessage(url: '/shop/products/p1');
+    // Minimal server model: each registration is a new row; DELETE disables it.
+    final active = <String>{};
+    var next = 0;
     final adapter = Adapter((r) async {
       if (r.path.endsWith('push/config')) {
         return response(200, {'enabled': false, 'fcmEnabled': true});
       }
       if (r.method == 'POST' && r.path.endsWith('push-devices')) {
-        return response(200, {'id': 'device-1'});
+        final id = 'device-${++next}';
+        active.add(id);
+        return response(200, {'id': id});
       }
+      if (r.method == 'GET' && r.path.endsWith('push-devices')) {
+        return response(200, [
+          for (final id in active) {'id': id, 'enabled': true},
+        ]);
+      }
+      if (r.method == 'DELETE') active.remove(r.path.split('/').last);
       return response(200, null);
     });
     final store = MemoryStore();
@@ -229,6 +240,10 @@ void main() {
     expect(posts.length, 2);
     expect((posts.last.data as Map)['token'], 'rotated-example');
     expect((posts.last.data as Map)['requestId'], isNot(body['requestId']));
+    // Rotation retires the old row first, so it never consumes the device limit.
+    expect(active, {'device-2'});
+    expect(await store.read('push_device_owner'), 'device-2');
+    expect(await store.read('push_token_pending_owner'), null);
     transport.foregroundMessages.add(
       const PushMessage(title: 'Title', body: 'Body'),
     );
@@ -244,7 +259,7 @@ void main() {
       adapter.requests.any(
         (r) =>
             r.method == 'DELETE' &&
-            r.path == 'mobile/customer/push-devices/device-1',
+            r.path == 'mobile/customer/push-devices/device-2',
       ),
       true,
     );
@@ -329,4 +344,65 @@ void main() {
       await transport.dispose();
     },
   );
+  test('rotation never re-enables a removed device and survives a pending write', () async {
+    final transport = FakePush();
+    var enabled = false;
+    final adapter = Adapter((r) async {
+      if (r.path.endsWith('push/config')) {
+        return response(200, {'enabled': false, 'fcmEnabled': true});
+      }
+      if (r.method == 'GET' && r.path.endsWith('push-devices')) {
+        return response(200, [
+          {'id': 'device-1', 'enabled': enabled},
+        ]);
+      }
+      if (r.method == 'POST') return response(200, {'id': 'device-2'});
+      return response(200, null);
+    });
+    final store = MemoryStore();
+    await store.write('push_device_owner', 'device-1');
+    final api = apiFor(adapter, store)
+      ..accessToken = 'test-access'
+      ..customer = {'id': 'owner'};
+    final writes = Writes(api);
+    final push = PushService(
+      api,
+      writes,
+      native: true,
+      settings: configured,
+      transport: transport,
+    );
+    await push.check();
+    // Removed elsewhere (e.g. on the Web): the refresh must not register again.
+    transport.tokens.add('rotated-after-removal');
+    await settle();
+    expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
+    expect(await store.read('push_device_owner'), null);
+    // Still enabled, but another write is pending: keep the newest token, sync after it resolves.
+    enabled = true;
+    await store.write('push_device_owner', 'device-1');
+    writes.pending = PendingWrite(
+      owner: 'owner',
+      method: 'POST',
+      path: 'cart/items',
+      body: const <String, dynamic>{},
+      replayable: true,
+    );
+    transport.tokens.add('rotated-while-pending');
+    await settle();
+    expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
+    expect(
+      await store.read('push_token_pending_owner'),
+      'rotated-while-pending',
+    );
+    writes.pending = null;
+    await push.check();
+    await settle();
+    final post = adapter.requests.lastWhere((r) => r.method == 'POST');
+    expect((post.data as Map)['token'], 'rotated-while-pending');
+    expect(await store.read('push_device_owner'), 'device-2');
+    expect(await store.read('push_token_pending_owner'), null);
+    push.dispose();
+    await transport.dispose();
+  });
 }
