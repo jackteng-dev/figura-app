@@ -309,7 +309,9 @@ class PushService extends ChangeNotifier {
       }
       _rotationFailed = false;
     } catch (_) {
-      _rotationFailed = true;
+      // Pause auto-sync only on a definite rejection. An unknown result keeps its pending write; once the user
+      // confirms it, the release transition must still sync any newer token recorded meanwhile.
+      _rotationFailed = writes.pending == null;
       _setNotice('推播註冊失敗，請核對未完成操作後重試。');
     }
   }
