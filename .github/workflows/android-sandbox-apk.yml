@@ -76,7 +76,7 @@ jobs:
           printf 'Source commit: %s\nWorkflow run: %s/%s/actions/runs/%s\nAPI: %s (public sandbox, synthetic data, reset daily 04:00 Asia/Taipei)\nSigned with the sandbox demo key, not a store release key.\n' \
             "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$API_BASE_URL" > BUILD.txt
       - name: Keep workflow artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Figura-sandbox-apk
           path: work/delivery/
