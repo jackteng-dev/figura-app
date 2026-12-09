@@ -102,27 +102,28 @@ class ProductRecommendations extends ConsumerWidget {
   final String productId;
   const ProductRecommendations({super.key, required this.productId});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => infoCard('推薦商品', [
-    RequestView(
-      key: ValueKey(productId),
-      load: () => ref
-          .read(apiProvider)
-          .publicGet(
-            'products/${Uri.encodeComponent(productId)}/recommendations',
-          ),
-      render: (data, reload) {
-        final products = objects(data).map(DiscoveryProduct.new).toList();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (products.isEmpty) const UiText('目前沒有推薦商品'),
-            for (final product in products)
-              discoveryProductTile(context, product),
-          ],
-        );
-      },
-    ),
-  ], translateTitle: true);
+  Widget build(BuildContext context, WidgetRef ref) =>
+      infoCard(ui(context, '推薦商品'), [
+        RequestView(
+          key: ValueKey(productId),
+          load: () => ref
+              .read(apiProvider)
+              .publicGet(
+                'products/${Uri.encodeComponent(productId)}/recommendations',
+              ),
+          render: (data, reload) {
+            final products = objects(data).map(DiscoveryProduct.new).toList();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (products.isEmpty) const UiText('目前沒有推薦商品'),
+                for (final product in products)
+                  discoveryProductTile(context, product),
+              ],
+            );
+          },
+        ),
+      ], translateTitle: true);
 }
 
 class ReviewDiscoveryAccountLinks extends StatelessWidget {
@@ -165,10 +166,10 @@ class BrowsingScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          const Text('最近瀏覽與個人化', style: TextStyle(fontSize: 28)),
-          const Text('個人化用於最近瀏覽與推薦；關閉時會立即清除瀏覽紀錄，且不再記錄。'),
+          Text(ui(context, '最近瀏覽與個人化'), style: TextStyle(fontSize: 28)),
+          Text(ui(context, '個人化用於最近瀏覽與推薦；關閉時會立即清除瀏覽紀錄，且不再記錄。')),
           SwitchListTile(
-            title: const Text('個人化'),
+            title: Text(ui(context, '個人化')),
             value: enabled,
             onChanged: locked
                 ? null
@@ -183,13 +184,13 @@ class BrowsingScreen extends ConsumerWidget {
                     }
                   },
           ),
-          if (!enabled) const Text('個人化已關閉，不會記錄瀏覽紀錄'),
-          if (enabled && products.isEmpty) const Text('目前沒有瀏覽紀錄'),
+          if (!enabled) Text(ui(context, '個人化已關閉，不會記錄瀏覽紀錄')),
+          if (enabled && products.isEmpty) Text(ui(context, '目前沒有瀏覽紀錄')),
           if (enabled)
             for (final product in products)
               discoveryProductTile(context, product),
           WriteButton(
-            label: '清除全部瀏覽紀錄',
+            label: ui(context, '清除全部瀏覽紀錄'),
             enabled: products.isNotEmpty,
             action: () async {
               await writes.run('DELETE', 'browsing', {});
@@ -280,7 +281,7 @@ class _ReleaseCalendarScreenState extends ConsumerState<ReleaseCalendarScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            const Text('發售日曆', style: TextStyle(fontSize: 28)),
+            Text(ui(context, '發售日曆'), style: TextStyle(fontSize: 28)),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -290,7 +291,7 @@ class _ReleaseCalendarScreenState extends ConsumerState<ReleaseCalendarScreen> {
                           () => from = DateTime(from.year, from.month - 1),
                         )
                       : null,
-                  child: const Text('上個月'),
+                  child: Text(ui(context, '上個月')),
                 ),
                 Text(calendarMonth(from)),
                 TextButton(
@@ -299,7 +300,7 @@ class _ReleaseCalendarScreenState extends ConsumerState<ReleaseCalendarScreen> {
                           () => from = DateTime(from.year, from.month + 1),
                         )
                       : null,
-                  child: const Text('下個月'),
+                  child: Text(ui(context, '下個月')),
                 ),
               ],
             ),
@@ -321,7 +322,7 @@ class _ReleaseCalendarScreenState extends ConsumerState<ReleaseCalendarScreen> {
               padding: const EdgeInsets.all(16),
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                if (groups.isEmpty) const Text('本月沒有發售或預購時程'),
+                if (groups.isEmpty) Text(ui(context, '本月沒有發售或預購時程')),
                 for (final group in groups.entries)
                   infoCard(group.key, [
                     for (final event in group.value)
@@ -338,7 +339,11 @@ class _ReleaseCalendarScreenState extends ConsumerState<ReleaseCalendarScreen> {
                           ],
                         ),
                         subtitle: Text(
-                          '${event.typeLabel} · ${event.dateText}${event.estimated ? '（預估）' : ''}',
+                          '${uiLabel(context, calendarTypes, event.type) ?? ui(context, '商品時程')} · ${event.monthOnly
+                              ? ui(context, '{p0}（日期未定）', [event.month])
+                              : !event.allDay
+                              ? dateLabel(event.start, context)
+                              : event.dateText}${event.estimated ? ui(context, '（預估）') : ''}',
                         ),
                         onTap: () => context.push(
                           event.type == 'RELEASE'

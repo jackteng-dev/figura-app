@@ -9,7 +9,7 @@ import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
 
-const cartCouponNotice = '優惠僅適用於購物車結帳；直接購買／直接預購不適用優惠，請先加入購物車。';
+const cartCouponNotice = '優惠碼與會員券各最多 3 個，折抵以伺服器報價為準。';
 const couponStatuses = {
   'AVAILABLE': '可使用',
   'RESERVED': '訂單保留中',
@@ -39,9 +39,9 @@ List<Widget> promotionTerms(Json j, BuildContext context) => [
   if (j['maxDiscountTwd'] != null)
     Text(ui(context, '最高折抵 {p0}', [twd(j['maxDiscountTwd'])])),
   if (j['expiresAt'] != null)
-    Text(ui(context, '有效至 {p0}', [dateLabel(j['expiresAt'])])),
+    Text(ui(context, '有效至 {p0}', [dateLabel(j['expiresAt'], context)])),
   if (j['endsAt'] != null)
-    Text(ui(context, '活動至 {p0}', [dateLabel(j['endsAt'])])),
+    Text(ui(context, '活動至 {p0}', [dateLabel(j['endsAt'], context)])),
   const UiText('適用商品、資格與實際折抵以結帳報價為準。'),
 ];
 
@@ -53,13 +53,17 @@ class PromotionsScreen extends ConsumerWidget {
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text('優惠活動', style: TextStyle(fontSize: 28)),
-        if (objects(data).isEmpty) const Text('目前沒有優惠活動'),
+        Text(ui(context, '優惠活動'), style: TextStyle(fontSize: 28)),
+        if (objects(data).isEmpty) Text(ui(context, '目前沒有優惠活動')),
         for (final j in objects(data))
           infoCard(j['name'], [
             ...promotionTerms(j, context),
-            Text(j['triggerMode'] == 'AUTO' ? '購物車結帳自動試算' : '請至會員優惠券中心領取'),
-            if (j['soldOut'] == true) const Text('名額已滿'),
+            Text(
+              j['triggerMode'] == 'AUTO'
+                  ? ui(context, '購物車結帳自動試算')
+                  : ui(context, '請至會員優惠券中心領取'),
+            ),
+            if (j['soldOut'] == true) Text(ui(context, '名額已滿')),
           ]),
       ],
     ),
@@ -79,17 +83,17 @@ class _CouponCenterScreenState extends ConsumerState<CouponCenterScreen> {
     length: 4,
     child: Column(
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.all(16),
-          child: Text('優惠券中心', style: TextStyle(fontSize: 28)),
+          child: Text(ui(context, '優惠券中心'), style: TextStyle(fontSize: 28)),
         ),
-        const TabBar(
+        TabBar(
           isScrollable: true,
           tabs: [
-            Tab(text: '可使用'),
-            Tab(text: '已使用'),
-            Tab(text: '已過期'),
-            Tab(text: '領券中心'),
+            Tab(text: ui(context, '可使用')),
+            Tab(text: ui(context, '已使用')),
+            Tab(text: ui(context, '已過期')),
+            Tab(text: ui(context, '領券中心')),
           ],
         ),
         Expanded(
@@ -115,15 +119,19 @@ class _CouponCenterScreenState extends ConsumerState<CouponCenterScreen> {
                     return ListView(
                       padding: const EdgeInsets.all(16),
                       children: [
-                        if (coupons.isEmpty) const Text('目前沒有優惠券'),
+                        if (coupons.isEmpty) Text(ui(context, '目前沒有優惠券')),
                         for (final j in coupons)
                           infoCard(j['name'], [
-                            Text(couponStatuses[j['status']] ?? '目前無法使用'),
+                            Text(
+                              uiLabel(context, couponStatuses, j['status']) ??
+                                  ui(context, '目前無法使用'),
+                            ),
                             ...promotionTerms(j, context),
-                            if (j['usable'] == true) const Text('請於購物車結帳時選用'),
+                            if (j['usable'] == true)
+                              Text(ui(context, '請於購物車結帳時選用')),
                             if (j['status'] == 'AVAILABLE' &&
                                 j['usable'] != true)
-                              const Text('目前無法使用，請於結帳時核對資格'),
+                              Text(ui(context, '目前無法使用，請於結帳時核對資格')),
                           ]),
                       ],
                     );
@@ -137,18 +145,19 @@ class _CouponCenterScreenState extends ConsumerState<CouponCenterScreen> {
                 render: (data, reload) => ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    if (objects(data).isEmpty) const Text('目前沒有可領取的活動'),
+                    if (objects(data).isEmpty) Text(ui(context, '目前沒有可領取的活動')),
                     for (final j in objects(data))
                       infoCard(j['name'], [
                         ...promotionTerms(j, context),
-                        if (j['triggerMode'] == 'AUTO') const Text('購物車結帳自動試算'),
+                        if (j['triggerMode'] == 'AUTO')
+                          Text(ui(context, '購物車結帳自動試算')),
                         if (j['triggerMode'] == 'CLAIM')
                           WriteButton(
                             label: j['claimed'] == true
-                                ? '已領取'
+                                ? ui(context, '已領取')
                                 : j['soldOut'] == true
-                                ? '名額已滿'
-                                : '領取優惠券',
+                                ? ui(context, '名額已滿')
+                                : ui(context, '領取優惠券'),
                             enabled:
                                 j['claimed'] != true && j['soldOut'] != true,
                             action: () async {
@@ -165,6 +174,8 @@ class _CouponCenterScreenState extends ConsumerState<CouponCenterScreen> {
                                   throw ShopError(
                                     e.detail ?? e.message,
                                     status: e.status,
+                                    translateMessage:
+                                        e.detail == null && e.translateMessage,
                                   );
                                 }
                                 rethrow;
@@ -172,7 +183,10 @@ class _CouponCenterScreenState extends ConsumerState<CouponCenterScreen> {
                               if (!mounted) return;
                               setState(() => couponRevision++);
                               if (context.mounted) {
-                                message(context, '已領取優惠券，請至可使用分頁查看');
+                                message(
+                                  context,
+                                  ui(context, '已領取優惠券，請至可使用分頁查看'),
+                                );
                               }
                               reload();
                             },
@@ -238,7 +252,7 @@ class _CouponPickerState extends ConsumerState<_CouponPicker> {
                   value: selected.containsKey(j['id']),
                   onChanged: (v) {
                     if (v == true && selected.length >= 3) {
-                      message(context, '最多選擇 3 張優惠券');
+                      message(context, ui(context, '最多選擇 3 張優惠券'));
                       return;
                     }
                     setState(() {
@@ -278,38 +292,47 @@ class OrderDiscounts extends ConsumerWidget {
     required this.order,
   });
 
-  String itemLabel(Json allocation) {
+  String itemLabel(Json allocation, BuildContext context) {
     if (kind == 'PREORDER') {
       return '${order['productTitle']} · ${order['skuLabel']}';
     }
     final item = objects(order['items'] ?? [])
         .where((j) => j['skuId'] == allocation['skuId'])
         .firstOrNull;
-    return item == null ? '此訂單商品' : '${item['title']} · ${item['label']}';
+    return item == null
+        ? ui(context, '此訂單商品')
+        : '${item['title']} · ${item['label']}';
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => infoCard('優惠分攤明細', [
-    RequestView(
-      key: ValueKey('$kind/$id'),
-      load: () => ref
-          .read(apiProvider)
-          .request('GET', 'order-discounts/$kind/${Uri.encodeComponent(id)}'),
-      render: (data, reload) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (objects(data).isEmpty) const Text('沒有優惠分攤明細'),
-          for (final j in objects(data)) ...[
-            Text('${j['name']}${j['code'] != null ? '（${j['code']}）' : ''}'),
-            moneyRow(
-              j['lineType'] == 'SHIPPING' ? '運費折抵' : '商品折抵',
-              j['amountTwd'],
-            ),
-            if (j['skuId'] != null) Text('商品：${itemLabel(j)}'),
-            if (j['reversed'] == true) const Text('已回沖'),
+  Widget build(BuildContext context, WidgetRef ref) => infoCard(
+    ui(context, '優惠分攤明細'),
+    [
+      RequestView(
+        key: ValueKey('$kind/$id'),
+        load: () => ref
+            .read(apiProvider)
+            .request('GET', 'order-discounts/$kind/${Uri.encodeComponent(id)}'),
+        render: (data, reload) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (objects(data).isEmpty) Text(ui(context, '沒有優惠分攤明細')),
+            for (final j in objects(data)) ...[
+              Text('${j['name']}${j['code'] != null ? '（${j['code']}）' : ''}'),
+              moneyRow(
+                j['lineType'] == 'SHIPPING'
+                    ? ui(context, '運費折抵')
+                    : ui(context, '商品折抵'),
+                j['amountTwd'],
+              ),
+              if (j['skuId'] != null)
+                Text(ui(context, '商品：{p0}', [itemLabel(j, context)])),
+              if (j['reversed'] == true) Text(ui(context, '已回沖')),
+            ],
           ],
-        ],
+        ),
       ),
-    ),
-  ], translateTitle: true);
+    ],
+    translateTitle: true,
+  );
 }

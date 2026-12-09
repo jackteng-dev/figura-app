@@ -14,9 +14,11 @@ import 'discovery.dart';
 import 'finance.dart';
 import 'engagement.dart';
 import 'display_settings.dart';
+import 'oidc_buttons.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  final String? initialChallenge;
+  const LoginScreen({super.key, this.initialChallenge});
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
@@ -33,6 +35,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   /// P11：帳號已啟用雙因素驗證時，密碼正確後回傳的一次性 challenge。
   String? challenge;
+  @override
+  void initState() {
+    super.initState();
+    challenge = widget.initialChallenge;
+  }
+
+  @override
+  void didUpdateWidget(covariant LoginScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialChallenge != oldWidget.initialChallenge) {
+      challenge = widget.initialChallenge;
+    }
+  }
+
   @override
   void dispose() {
     mfaCode.dispose();
@@ -69,10 +85,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         next = await api.login(loginId, password.text);
       } on ShopError catch (e) {
         // 不透露帳號是否存在
-        if (e.status == 401) throw ShopError('手機／Email 或密碼不正確', status: 401);
+        if (e.status == 401) throw ShopError.ui('手機／Email 或密碼不正確', status: 401);
         // 登入失敗次數過多：顯示伺服器說明（何時可以再試）
         if (e.status == 429) {
-          throw ShopError(e.detail ?? '嘗試次數過多，請稍後再試', status: 429);
+          throw ShopError(
+            e.detail ?? '嘗試次數過多，請稍後再試',
+            status: 429,
+            translateMessage: e.detail == null,
+          );
         }
         rethrow;
       }
@@ -94,7 +114,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> verify() async {
     final code = normalizeMfaCode(mfaCode.text);
     if (code == null) {
-      message(context, ShopError('請輸入驗證碼或備用碼'));
+      message(context, ShopError(ui(context, '請輸入驗證碼或備用碼')));
       return;
     }
     setState(() => busy = true);
@@ -107,11 +127,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // 過期或已用過的 challenge：回到密碼步驟重新開始
       if (e.status == 401 && mounted) {
         setState(() => challenge = null);
-        message(context, ShopError('驗證碼不正確或已過期，請重新登入', status: 401));
+        message(
+          context,
+          ShopError(ui(context, '驗證碼不正確或已過期，請重新登入'), status: 401),
+        );
       } else if (mounted) {
         message(
           context,
-          e.status == 429 ? ShopError(e.detail ?? '嘗試次數過多，請稍後再試') : e,
+          e.status == 429
+              ? ShopError(e.detail ?? ui(context, '嘗試次數過多，請稍後再試'))
+              : e,
         );
       }
     } finally {
@@ -132,7 +157,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: 12),
             const UiText('此帳號已啟用雙因素驗證，請輸入驗證 App 的 6 位數驗證碼，或一組備用碼。'),
             const SizedBox(height: 24),
-            field(mfaCode, '驗證碼', keyboard: TextInputType.visiblePassword),
+            field(
+              mfaCode,
+              ui(context, '驗證碼'),
+              keyboard: TextInputType.visiblePassword,
+            ),
             FilledButton(
               onPressed: busy ? null : verify,
               child: UiText(busy ? '驗證中…' : '驗證並登入'),
@@ -162,39 +191,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   if (!registering)
                     field(
                       identifier,
-                      '手機或 Email',
+                      ui(context, '手機或 Email'),
                       keyboard: TextInputType.emailAddress,
                       validator: (v) => normalizeLoginId(v) == null
-                          ? '請輸入 09 開頭的手機號碼或有效的 Email'
+                          ? ui(context, '請輸入 09 開頭的手機號碼或有效的 Email')
                           : null,
                     ),
                   if (registering) ...[
                     field(
                       phone,
-                      '手機號碼',
+                      ui(context, '手機號碼'),
                       keyboard: TextInputType.phone,
                       validator: (v) => normalizePhone(v) == null
-                          ? '請輸入 09 開頭的 10 碼手機'
+                          ? ui(context, '請輸入 09 開頭的 10 碼手機')
                           : null,
                     ),
                     field(
                       email,
                       'Email',
                       keyboard: TextInputType.emailAddress,
-                      validator: (v) =>
-                          normalizeEmail(v) == null ? 'Email 格式不正確' : null,
+                      validator: (v) => normalizeEmail(v) == null
+                          ? ui(context, 'Email 格式不正確')
+                          : null,
                     ),
                   ],
                   field(
                     password,
-                    '密碼',
+                    ui(context, '密碼'),
                     secret: true,
                     validator: (v) => v == null || v.isEmpty
-                        ? '請填寫密碼'
+                        ? ui(context, '請填寫密碼')
                         : utf8.encode(v).length > 72
-                        ? '密碼不可超過 72 bytes'
+                        ? ui(context, '密碼不可超過 72 bytes')
                         : registering && v.length < 12
-                        ? '密碼至少 12 字元'
+                        ? ui(context, '密碼至少 12 字元')
                         : null,
                   ),
                   FilledButton(
@@ -213,6 +243,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : () => setState(() => registering = !registering),
                     child: UiText(registering ? '已有帳號，登入' : '建立新帳號'),
                   ),
+                  if (!registering) OidcButtons(enabled: !busy),
                 ],
               ),
             ),
@@ -254,7 +285,7 @@ class AccountScreen extends ConsumerWidget {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          infoCard('會員資料', [
+          infoCard(ui(context, '會員資料'), [
             Text(ui(context, 'Email：{p0}', [mail ?? ui(context, '未設定')])),
             if (mail != null)
               // Email 驗證信目前為測試環境模擬、不會真的寄出：只顯示狀態，不要求去收信
@@ -265,7 +296,7 @@ class AccountScreen extends ConsumerWidget {
           ], translateTitle: true),
           // P13: grouped by task, same entries and labels as before.
           const SizedBox(height: 16),
-          const AccountSectionTitle('訂單與購物'),
+          AccountSectionTitle(ui(context, '訂單與購物')),
           OutlinedButton(
             onPressed: () => context.push('/account/shipments'),
             child: const UiText('我的出貨'),
@@ -275,7 +306,7 @@ class AccountScreen extends ConsumerWidget {
             child: const UiText('收件地址'),
           ),
           const SizedBox(height: 16),
-          const AccountSectionTitle('會員權益'),
+          AccountSectionTitle(ui(context, '會員權益')),
           OutlinedButton(
             onPressed: () => context.push('/account/loyalty'),
             child: const UiText('會員權益中心'),
@@ -291,7 +322,7 @@ class AccountScreen extends ConsumerWidget {
             child: const UiText('我的收藏'),
           ),
           const SizedBox(height: 16),
-          const AccountSectionTitle('通知與服務'),
+          AccountSectionTitle(ui(context, '通知與服務')),
           OutlinedButton(
             onPressed: () => context.push('/account/notification-preferences'),
             child: const UiText('通知設定'),
@@ -306,7 +337,7 @@ class AccountScreen extends ConsumerWidget {
             child: const UiText('客服中心'),
           ),
           const SizedBox(height: 16),
-          const AccountSectionTitle('帳號與隱私'),
+          AccountSectionTitle(ui(context, '帳號與隱私')),
           OutlinedButton(
             onPressed: () => context.push('/account/identities'),
             child: const UiText('已綁定帳號'),

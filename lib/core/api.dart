@@ -11,6 +11,7 @@ class ShopError implements Exception {
   final String message;
   final int? status;
   final bool uncertain;
+  final bool translateMessage;
   final String? errorCode;
 
   /// 伺服器回傳的說明文字（只在註冊等需要告訴使用者具體原因時採用）。
@@ -19,9 +20,17 @@ class ShopError implements Exception {
     this.message, {
     this.status,
     this.uncertain = false,
+    this.translateMessage = false,
     this.detail,
     this.errorCode,
   });
+  ShopError.ui(
+    this.message, {
+    this.status,
+    this.uncertain = false,
+    this.detail,
+    this.errorCode,
+  }) : translateMessage = true;
   @override
   String toString() => message;
 }
@@ -41,7 +50,7 @@ Uri validateBase(String value, {required bool development}) {
       (uri.scheme != 'https' &&
           !(development && devHost && uri.scheme == 'http')) ||
       !uri.path.endsWith('/figura/api/')) {
-    throw ShopError('API 位址需為 HTTPS，並以 /figura/api/ 結尾');
+    throw ShopError.ui('API 位址需為 HTTPS，並以 /figura/api/ 結尾');
   }
   return uri;
 }
@@ -77,6 +86,28 @@ class ShopApi extends ChangeNotifier {
     // No logging, persistent cookie jar, or general retry interceptors.
   }
   bool get signedIn => customer != null && accessToken != null;
+  int get sessionGeneration => _generation;
+  Future<void> Function()? beforeLogout;
+
+  Future<String> deviceId() async {
+    final device = await store.read('device_id') ?? const Uuid().v4();
+    await store.write('device_id', device);
+    return device;
+  }
+
+  Future<dynamic> oidcRequest(String method, String path, {Json? body}) => _raw(
+    method,
+    'mobile/customer/auth/oidc/$path',
+    body: body,
+    token: signedIn ? accessToken : null,
+  );
+
+  Future<bool> acceptOidcSession(Json session, int generation) async {
+    if (generation != _generation) return false;
+    await _accept(session, generation);
+    return generation == _generation && signedIn;
+  }
+
   Future<dynamic> _raw(
     String method,
     String path, {
@@ -117,7 +148,7 @@ class ShopApi extends ChangeNotifier {
         ),
       );
       final envelope = object(response.data);
-      if (envelope['code'] != 0) throw ShopError('伺服器未接受操作');
+      if (envelope['code'] != 0) throw ShopError.ui('伺服器未接受操作');
       return response;
     } on DioException catch (e) {
       final status = e.response?.statusCode;
@@ -126,7 +157,7 @@ class ShopApi extends ChangeNotifier {
           ? data['message'] as String
           : null;
       // A lost response or 5xx may follow a committed transaction.
-      throw ShopError(
+      throw ShopError.ui(
         status == 401
             ? '請重新登入'
             : status == 409
@@ -183,7 +214,7 @@ class ShopApi extends ChangeNotifier {
           )
         : raw;
     final envelope = object(decoded);
-    if (envelope['code'] != 0) throw ShopError('無法讀取資料');
+    if (envelope['code'] != 0) throw ShopError.ui('無法讀取資料');
     return envelope['data'];
   }
 
@@ -222,7 +253,7 @@ class ShopApi extends ChangeNotifier {
         }
       }
     } on ShopError catch (e) {
-      if (e.status == 429) throw ShopError('請稍後再試', status: 429);
+      if (e.status == 429) throw ShopError.ui('請稍後再試', status: 429);
       rethrow;
     }
   }
@@ -239,11 +270,11 @@ class ShopApi extends ChangeNotifier {
         return (token: token, cookie: cookie);
       }
     }
-    throw ShopError('無法取得操作驗證，請稍後重試');
+    throw ShopError.ui('無法取得操作驗證，請稍後重試');
   }
 
   Future<dynamic> request(String method, String path, {Json? body}) async {
-    if (!signedIn) throw ShopError('請先登入', status: 401);
+    if (!signedIn) throw ShopError.ui('請先登入', status: 401);
     final token = accessToken;
     final generation = _generation;
     try {
@@ -261,7 +292,7 @@ class ShopApi extends ChangeNotifier {
       if (_generation != generation || !signedIn) rethrow;
       if (token == accessToken) await refresh();
       if (_generation != generation || !signedIn) {
-        throw ShopError('請重新登入', status: 401);
+        throw ShopError.ui('請重新登入', status: 401);
       }
       return _raw(
         method,
@@ -368,7 +399,7 @@ class ShopApi extends ChangeNotifier {
 
   Future<void> _refresh(int generation) async {
     final refresh = await store.read('refresh_token');
-    if (refresh == null) throw ShopError('請重新登入', status: 401);
+    if (refresh == null) throw ShopError.ui('請重新登入', status: 401);
     try {
       final data = object(
         await _raw(
@@ -402,6 +433,11 @@ class ShopApi extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    try {
+      await beforeLogout?.call();
+    } catch (_) {
+      // Push cleanup is best effort; local sign-out must always proceed.
+    }
     final refreshing = _refreshing;
     ++_generation;
     accessToken = null;
@@ -431,7 +467,7 @@ class ShopApi extends ChangeNotifier {
         if (e.status != 401) unconfirmed = true;
       }
     }
-    if (unconfirmed) throw ShopError('本機已登出，伺服器撤銷尚未確認');
+    if (unconfirmed) throw ShopError.ui('本機已登出，伺服器撤銷尚未確認');
   }
 
   String imageUrl(Json product) {
@@ -508,8 +544,8 @@ class Writes extends ChangeNotifier {
     Json body, {
     bool replayable = false,
   }) async {
-    if (busy || pending != null) throw ShopError('請先核對上一筆操作');
-    if (!api.signedIn) throw ShopError('請先登入');
+    if (busy || pending != null) throw ShopError.ui('請先核對上一筆操作');
+    if (!api.signedIn) throw ShopError.ui('請先登入');
     pending = PendingWrite(
       owner: api.customer!['id'],
       method: method,
@@ -522,7 +558,7 @@ class Writes extends ChangeNotifier {
 
   Future<dynamic> retry() async {
     if (busy || pending == null || !pending!.replayable) {
-      throw ShopError('此操作請先重讀核對');
+      throw ShopError.ui('此操作請先重讀核對');
     }
     dynamic result;
     final refreshOnConflict =
@@ -548,13 +584,23 @@ class Writes extends ChangeNotifier {
 
   Future<dynamic> _send() async {
     final p = pending!;
-    if (p.owner != api.customer?['id']) throw ShopError('請使用原帳號核對');
+    if (p.owner != api.customer?['id']) throw ShopError.ui('請使用原帳號核對');
     busy = true;
     notifyListeners();
     final key = _key;
     try {
       await api.store.write(key, jsonEncode(p.toJson()));
       final result = await api.request(p.method, p.path, body: p.body);
+      if (p.method == 'POST' &&
+          p.path == 'push-devices' &&
+          p.body['kind'] == 'FCM') {
+        final id = object(result)['id'];
+        if (id is String && id.isNotEmpty) {
+          // Also retain the device ID when an unknown registration is replayed
+          // from PendingBanner after a restart, for this original customer only.
+          await api.store.write('push_device_${p.owner}', id);
+        }
+      }
       // Acknowledged writes never remain retryable because a later GET fails.
       await api.store.delete(key);
       pending = null;

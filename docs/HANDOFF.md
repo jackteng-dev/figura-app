@@ -1,5 +1,73 @@
 # Shop_app 交接
 
+## 2026-12-08：直接預購改走統一結帳、Google／LINE 登入、FCM 推播（`feat/v3-app-auth-push`）
+
+- **實作者**：Codex 寫主體，額度用完後由 Claude 接手完成驗證與修正。
+- **直接預購（關閉 legacy-direct 的阻擋項）**：商品頁的直接預購不再呼叫舊的 `POST preorders`。報價改用 `GET checkout/quote?...&batchId=&quantity=`，下單改用 `POST checkout`，body 加 `direct:{batchId,quantity}`，不帶 cartVersion，`expectedTotalTwd` 取報價結果。之前留下、尚未確認的舊版 `preorders` 寫入，仍由通用的 `Writes.retry()` 以原路徑、原 body 重送。測試：`test/direct_checkout_test.dart`。
+- **OIDC（Google／LINE）**：
+  - `lib/core/oidc.dart`、`pkce.dart`、`features/oidc_buttons.dart`。
+  - PKCE：verifier 為 32 bytes 的 base64url，challenge 為 S256（43 字元，伺服器要求）。
+  - 授權頁用外部瀏覽器開啟（`LaunchMode.externalApplication`）。
+  - 回呼只接受 `https://<APP_LINK_HOST>/app/oidc/{google|line}/callback`，且 state 必須與送出的完全一致。
+  - 授權逾時 10 分鐘；同一個 code 只交換一次。
+  - UNLINKED 不會自動註冊；需要 MFA 時接到既有的驗證碼畫面；LINK 前先 reauth。
+  - 待完成的授權存在 secure storage（`oidc_pending`），冷啟動時可還原。
+- **FCM**：
+  - `lib/core/push.dart`、`features/native_integrations.dart`、`connected_accounts.dart`。
+  - 以 `--dart-define` 初始化 Firebase，不需要 google-services.json。
+  - 只有 Android，且伺服器 `push/config` 的 **`fcmEnabled` 為 true** 才可用；這是 API 同輪新增的欄位，`enabled` 仍只代表 Web Push。
+  - 啟用時先要求通知權限，取得 token 後 POST `push-devices`（kind FCM）；token 更新時重新註冊；登出時 best-effort DELETE 並刪除 token。
+  - 通知的 `data.url` 只接受 `/shop/` 開頭的相對路徑，並對應到 App 路由。
+  - 通知頻道 `figura_default` 由 MainActivity 建立。
+- **build 參數**：
+  - `--dart-define=APP_LINK_HOST=<網域>`（預設 figura.jackteng.dev）、`FIREBASE_API_KEY`、`FIREBASE_APP_ID`、`FIREBASE_MESSAGING_SENDER_ID`、`FIREBASE_PROJECT_ID`。
+  - Gradle 屬性 `figuraAppLinkHost`（manifest 的 App Links host，預設 figura.jackteng.dev）。
+  - 新增權限 `POST_NOTIFICATIONS`。
+- **新增文字**：`ui842` 以後，四個 ARB 都有英日譯文。
+- **驗證**：`dart format`、`flutter analyze --no-pub` 無問題；`flutter test --no-pub --timeout 60s` **291 通過、2 項 opt-in 略過**；`flutter build web --release --no-pub` 成功（Web 上推播與 App Links 停用）。
+- **Codex 唯讀審查後修正（2026-12-08 晚）**：
+  - P1：API 成功登入回傳的是 `LOGGED_IN`，App 原本只接受 `LOGIN`，OIDC 登入必定失敗。已改為 `LOGGED_IN`，綁定成功只接受 `LINKED`；測試改用 API 實際值。
+  - LINK 流程不在冷啟動時續作：伺服器把綁定流程綁在原 session，App 重啟後 refresh 會換掉 session，callback 必定被拒；改為立即提示失敗、請重新開始。
+  - FCM token 更新：
+    - 先向伺服器確認目前裝置仍啟用，使用者在 App 或 Web 移除的裝置不會被自動重新註冊。
+    - 先停用舊列再註冊新 token，不佔用 10 台上限。
+    - 遇到其他未確認寫入時保存最新 token，之後再同步。
+    - 推播裝置頁移除本機裝置時，一併清除本機註冊標記。
+  - 直接預購的未確認操作重新進入結帳頁時，還原原本的數量。
+  - 第二輪複核後再修正：
+    - token 在任何網路呼叫前就先記錄。
+    - 輪替一次只跑一個。
+    - 停用舊列前先寫入標記，DELETE 回應遺失時不會被誤判為使用者移除。
+    - 其他寫入解除後自動同步。
+    - 未確認的直接預購以原批次與數量報價，不受目前所在頁面影響。
+    - 第三輪：自動同步只在「其他寫入由未確認變為完成」時觸發一次，失敗後暫停自動重試（App 啟動或重新登入時再試），避免被拒絕的註冊無限重送；首次註冊結果未知時收到的新 token 也會記錄。
+    - `flutter test` 294 通過。
+  - **未修正，列為正式啟用 FCM 的阻擋條件**：離線登出時，伺服器撤銷與 Firebase 刪除 token 若都失敗，不會在之後補做（登出後已沒有可用的身分），舊帳號通知會繼續送到這支手機。需伺服器把推播裝置綁定登入 session 並在登出時停用（新 migration），見 figura-api `COMMERCE_V3_FINAL_ACTIVATION_HANDOFF.md` 第 15 節。
+  - 2026-12-09 release APK 驗證：在本分支（`42cd264`）手動執行 `android-sandbox-apk.yml`（run 48198759916），verify 與 `flutter build apk --release`（沙盒示範金鑰簽章，69.0 MB）成功，artifact 保留至 2026-12-23；發布步驟 skipped，未建立 release，未在真機安裝。
+  - 驗證：analyze 無問題，`flutter test` 292 通過、2 略過。
+- **未驗證（需要真機與作者帳號）**：
+  - Android 真機上的 App Links 自動驗證：需要網站提供 `/.well-known/assetlinks.json`，並填入簽章 SHA-256。
+  - Google／LINE 實際授權往返。
+  - FCM 實際送達、前景與背景通知點擊導向、Android 13 權限對話框。
+  - 本機沒有 Android SDK，APK 由 CI 建置。
+
+### FCM 輪替：Codex 最終複核修正（2026-12-08）
+- 使用者移除本機裝置時遞增 forget epoch：進行中的輪替在取得裝置清單、retire DELETE 後都會核對並停止；若替代裝置已註冊完成才發現被移除，會一併 DELETE 替代裝置並清除本機紀錄。
+- `registerToken` 改回傳是否實際註冊；推播在輪替中途變成不可用時保留 pending token，下次 `check()` 再註冊，不再當成功刪除。
+- 只有「註冊寫入被明確拒絕」才暫停自動同步；取得清單或 retire DELETE 結果未知不暫停，其他寫入釋放時仍會自動補做。
+- 汰換中的舊裝置標記（retiring marker）保留到替代裝置註冊成功才刪，使用者在輪替失敗或結束後才完成移除舊裝置，仍會被辨識並清除待註冊 token（Codex 複核第 2 輪 P2）。
+- 測試：新增 4 項（皆在舊程式碼上失敗）；`flutter analyze` 0 issue，`flutter test` 298 通過、2 skip。
+- 已知限制：輪替在使用者按「移除」之前就已完成，則新裝置會出現在清單上，需再移除一次。
+
+## 2026-12-08：App 介面英日文補齊（`feat/v3-i18n-app`）
+
+- 延續額度中斷前的修改，先核對 status／diff／log 與本機現有 `origin/main:docs/HANDOFF.md`。只修改此 worktree，依本輪指示僅本機 commit，不 push／開 PR。`git fetch origin` 因共用 Git 目錄的 `FETCH_HEAD` 寫入權限被拒，提升權限申請未能建立；未更新或合併遠端。
+- **翻譯**：新增 **416 個 `ui426`–`ui841`**，涵蓋訂單與付款／退貨退款、購物車與結帳、發票、會員權益、優惠券、評價、出貨倉庫與追蹤、客服與政策助理、通知與綁定帳號、安全與隱私、搜尋／日曆及 pending 核對摘要。狀態對照表顯示時翻譯已知 UI 標籤；含資料的句型使用 `{p0}` 等完整模板，保留模擬付款、發票、配送與通知的提醒。
+- **資料邊界**：新增 `ShopError.ui` 區分本機通用錯誤與伺服器原文，UI 僅翻譯明確選用的訊息。商品／款式／品牌／批次、地址與使用者輸入、交易快照、API 配送名稱、通知／評價／客服／政策正文及伺服器說明維持原文；未知且原本直接顯示的狀態碼不進 UI 字典。未更動 API 寫入值、UUID／pending 重試規則、依賴或 `pubspec.lock`。
+- **ARB／生成檔**：四個 ARB 皆新增相同 416 個 key／placeholder；既有 key 值未變。zh／en／ja 各 875 個訊息 key，zh-Hant 保留原本 396 個繼承 zh 的 fallback，另明確定義全部新增 key。已依 `l10n.yaml` 執行 `flutter gen-l10n` 並提交生成檔，繁中顯示維持原句。
+- **驗證**：指定 Windows SDK，無 pub get；`dart format lib test`、`flutter analyze --no-pub`（No issues found）、`flutter test --no-pub --timeout 60s` **271 通過、2 項既有 opt-in live 略過**；`flutter build web --release --no-pub` 成功（含 Wasm dry run）；`git diff --check` 通過。i18n 回歸涵蓋所有編號 key 的三語生成對照／placeholder、英日訂單／發票／客服畫面，以及命中字典的 API 內容、未知碼與註冊錯誤維持原文。
+- **剩餘驗收**：Android／iOS 真機的英日文排版與無障礙朗讀、原生 build／簽章及實際後端內容譯文尚未驗證。Web build 只代表編譯通過，不代表正式 Web 登入或真機驗收；未操作資料庫或真實付款／物流服務。本 repo 無 CD 受保護路徑。
+
 ## 2026-12-02：V3 整合驗收（`feat/v3-integration`，基於 `feat/v3-ux`）
 
 - **App CI**：在整合分支手動觸發 Android sandbox APK（非 main 只驗證與保存 artifact，不發布）。第一次失敗：P8 的 `model_viewer_network_security.xml` 缺 `includeSubdomains`，release lint 擋下；已明確設 `false`（只允許精確 localhost／127.0.0.1 明文）。重跑 **Verify＋Build APK＋artifact 全部成功**。

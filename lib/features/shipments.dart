@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,27 +10,29 @@ import '../core/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
 
-String shipmentStatus(Json shipment) {
+String shipmentStatus(Json shipment, [BuildContext? context]) {
   final status = shipment['status'] as String?;
   if (status == 'WAITING') {
-    final reason = const {
-      'PAYMENT': '等待付款',
-      'BALANCE': '等待尾款',
-      'ARRIVAL': '等待到貨',
-      'REVIEW': '付款待核對或退貨中',
-      'FEE': '承擔運費的訂單已取消，請聯絡客服',
+    final reason = {
+      'PAYMENT': ui(context, '等待付款'),
+      'BALANCE': ui(context, '等待尾款'),
+      'ARRIVAL': ui(context, '等待到貨'),
+      'REVIEW': ui(context, '付款待核對或退貨中'),
+      'FEE': ui(context, '承擔運費的訂單已取消，請聯絡客服'),
     }[shipment['waitingFor']];
-    return '等待中 · ${reason ?? shipment['waitingFor'] ?? '原因待確認'}';
+    return ui(context, '等待中 · {p0}', [
+      reason ?? shipment['waitingFor'] ?? ui(context, '原因待確認'),
+    ]);
   }
-  return const {
-        'READY': '可出貨',
-        'SHIPPED': '已出貨',
-        'DELIVERED': '已送達',
-        'CANCELLED': '已取消',
-        'MERGED': '已合併',
+  return {
+        'READY': ui(context, '可出貨'),
+        'SHIPPED': ui(context, '已出貨'),
+        'DELIVERED': ui(context, '已送達'),
+        'CANCELLED': ui(context, '已取消'),
+        'MERGED': ui(context, '已合併'),
       }[status] ??
       status ??
-      '待確認';
+      ui(context, '待確認');
 }
 
 /// Also used after PendingBanner replays the original shipment command.
@@ -41,14 +45,22 @@ Future<void> showShipmentAdjustment(
   await showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('運費差額'),
+      title: Text(ui(context, '運費差額')),
       content: Text(
-        '${twd(adjustment['creditTwd'])} · ${const {'PENDING_REVIEW': '待店家審核', 'CREDITED_MOCK': '已記錄模擬折抵', 'DISMISSED': '已結案'}[adjustment['status']] ?? adjustment['status']}\n目前不會自動退款。',
+        ui(context, '{p0} · {p1}\n目前不會自動退款。', [
+          twd(adjustment['creditTwd']),
+          {
+                'PENDING_REVIEW': ui(context, '待店家審核'),
+                'CREDITED_MOCK': ui(context, '已記錄模擬折抵'),
+                'DISMISSED': ui(context, '已結案'),
+              }[adjustment['status']] ??
+              adjustment['status'],
+        ]),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('知道了'),
+          child: Text(ui(context, '知道了')),
         ),
       ],
     ),
@@ -143,7 +155,7 @@ class _ShipmentsScreenState extends ConsumerState<ShipmentsScreen> {
       if (mounted) await showShipmentAdjustment(context, result);
     } on ShopError catch (e) {
       if (!mounted) return;
-      message(context, e.status == 409 ? '出貨單已變更' : e);
+      message(context, e.status == 409 ? ui(context, '出貨單已變更') : e);
       if (e.status == 409) await reload();
     }
   }
@@ -158,18 +170,21 @@ class _ShipmentsScreenState extends ConsumerState<ShipmentsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('合併 ${shipments.length} 張出貨單'),
-        content: const Text(
-          '只合併寄送，不改訂單金額與付款；運費差額會由店家審核，目前不會自動退款\n\n配送方式與收件資料須相同；任一張暫存中，合併後沿用最早的暫存期限。',
+        title: Text(ui(context, '合併 {p0} 張出貨單', [shipments.length])),
+        content: Text(
+          ui(
+            context,
+            '只合併寄送，不改訂單金額與付款；運費差額會由店家審核，目前不會自動退款\n\n配送方式與收件資料須相同；任一張暫存中，合併後沿用最早的暫存期限。',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(ui(context, '取消')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('確認合併'),
+            child: Text(ui(context, '確認合併')),
           ),
         ],
       ),
@@ -184,29 +199,37 @@ class _ShipmentsScreenState extends ConsumerState<ShipmentsScreen> {
     final id = shipment['id'] as String;
     final writes = ref.watch(writesProvider);
     final enabled = !writes.busy && writes.pending == null;
-    return infoCard('出貨單 $id', [
-      Text(shipmentStatus(shipment)),
+    return infoCard(ui(context, '出貨單 {p0}', [id]), [
+      Text(shipmentStatus(shipment, context)),
       if (shipment['status'] == 'SHIPPED' || shipment['status'] == 'DELIVERED')
         OutlinedButton(
           onPressed: () => context.push(
             '/account/shipments/${Uri.encodeComponent(id)}/tracking',
           ),
-          child: const Text('物流追蹤'),
+          child: Text(ui(context, '物流追蹤')),
         ),
-      Text('配送方式：${shipment['methodName'] ?? shipment['method']}'),
-      moneyRow('運費', shipment['feeTwd']),
-      moneyRow('商品金額', shipment['goodsTwd']),
+      Text(
+        ui(context, '配送方式：{p0}', [
+          shipment['methodName'] ?? shipment['method'],
+        ]),
+      ),
+      moneyRow(ui(context, '運費'), shipment['feeTwd']),
+      moneyRow(ui(context, '商品金額'), shipment['goodsTwd']),
       if (shipment['heldAt'] != null)
-        Text('暫存至 ${dateLabel(shipment['storageUntil']).split(' ').first}'),
-      const Text('內含訂單'),
+        Text(
+          ui(context, '暫存至 {p0}', [
+            dateLabel(shipment['storageUntil'], context).split(' ').first,
+          ]),
+        ),
+      Text(ui(context, '內含訂單')),
       for (final order in objects(shipment['orders']))
         Text(
-          '${order['kind'] == 'PREORDER' ? '預購' : '現貨'} ${order['title'] ?? ''} · ${order['id']}',
+          '${order['kind'] == 'PREORDER' ? ui(context, '預購') : ui(context, '現貨')} ${order['title'] ?? ''} · ${order['id']}',
         ),
       CheckboxListTile(
         key: ValueKey('merge-$id'),
         contentPadding: EdgeInsets.zero,
-        title: const Text('合併寄送'),
+        title: Text(ui(context, '合併寄送')),
         value: selected.containsKey(id),
         onChanged:
             item['mergeable'] == true &&
@@ -225,14 +248,14 @@ class _ShipmentsScreenState extends ConsumerState<ShipmentsScreen> {
         Text(item['blockedReason']),
       if (item['canHold'] == true)
         WriteButton(
-          label: '暫存到倉庫',
+          label: ui(context, '暫存到倉庫'),
           action: () => write('shipments/$id/hold', {
             'expectedVersion': shipment['version'],
           }),
         ),
       if (item['canRelease'] == true)
         WriteButton(
-          label: '取消暫存、安排寄送',
+          label: ui(context, '取消暫存、安排寄送'),
           action: () => write('shipments/$id/release', {
             'expectedVersion': shipment['version'],
           }),
@@ -253,12 +276,16 @@ class _ShipmentsScreenState extends ConsumerState<ShipmentsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('我的出貨', style: TextStyle(fontSize: 24)),
+              Text(ui(context, '我的出貨'), style: TextStyle(fontSize: 24)),
               if (storageDays != null)
-                Text('暫存期間不會出貨，期限 $storageDays 天（測試設定，正式政策待核定）。'),
-              Text('已選 ${selected.length} 張（合併需 2–10 張）'),
+                Text(
+                  ui(context, '暫存期間不會出貨，期限 {p0} 天（測試設定，正式政策待核定）。', [
+                    storageDays,
+                  ]),
+                ),
+              Text(ui(context, '已選 {p0} 張（合併需 2–10 張）', [selected.length])),
               WriteButton(
-                label: '合併選取的出貨單',
+                label: ui(context, '合併選取的出貨單'),
                 enabled: selected.length >= 2 && selected.length <= 10,
                 action: merge,
               ),
@@ -278,15 +305,15 @@ class _ShipmentsScreenState extends ConsumerState<ShipmentsScreen> {
                 if (error != null) ...[
                   Text(
                     error is ShopError
-                        ? (error as ShopError).message
-                        : '無法讀取資料',
+                        ? shopErrorText(context, error as ShopError)
+                        : ui(context, '無法讀取資料'),
                   ),
-                  TextButton(onPressed: load, child: const Text('重新讀取')),
+                  TextButton(onPressed: load, child: Text(ui(context, '重新讀取'))),
                 ],
                 if (!loading && error == null && items.isEmpty)
-                  const Text('目前沒有出貨單'),
+                  Text(ui(context, '目前沒有出貨單')),
                 if (!loading && error == null && items.length < total)
-                  TextButton(onPressed: load, child: const Text('載入更多')),
+                  TextButton(onPressed: load, child: Text(ui(context, '載入更多'))),
               ],
             ),
           ),

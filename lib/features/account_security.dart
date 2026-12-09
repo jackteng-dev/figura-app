@@ -25,7 +25,8 @@ const _eventLabels = {
   'DELETION_REQUESTED': '申請刪除帳號',
   'DELETION_CANCELLED': '取消刪除申請',
 };
-String _date(Object? v) => dateLabel(v as String?);
+String _date(BuildContext context, Object? v) =>
+    dateLabel(v as String?, context);
 
 String securityEventLabel(Object? kind) => _eventLabels[kind] ?? '$kind';
 
@@ -40,8 +41,9 @@ String deletionStatusLabel(Object? status) =>
     _deletionLabels[status] ?? '$status';
 
 /// Server message for definite 4xx answers (e.g. wrong code); generic otherwise.
-String errorText(BuildContext context, Object e) =>
-    e is ShopError ? (e.detail ?? e.message) : ui(context, '操作失敗，請稍後重試');
+String errorText(BuildContext context, Object e) => e is ShopError
+    ? (e.detail ?? shopErrorText(context, e))
+    : ui(context, '操作失敗，請稍後重試');
 
 void _show(BuildContext context, Object e) => ScaffoldMessenger.of(context)
     .showSnackBar(
@@ -278,18 +280,18 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
     final s = status;
     if (s == null) return const SizedBox.shrink();
     if (s['available'] != true) {
-      return infoCard('雙因素驗證', [
+      return infoCard(ui(context, '雙因素驗證'), [
         const UiText('雙因素驗證目前未開放。'),
       ], translateTitle: true);
     }
     final enabled = s['enabled'] == true;
-    return infoCard('雙因素驗證', [
+    return infoCard(ui(context, '雙因素驗證'), [
       UiText(
         enabled
             ? '已啟用：登入時除了密碼，還需要驗證 App 產生的 6 位數驗證碼。'
             : '未啟用。啟用後，登入時除了密碼還需要驗證碼，帳號更安全。',
       ),
-      if (enabled) Text('${ui(context, '剩餘備用碼')}：${s['backupCodesRemaining']}'),
+      if (enabled) Text(ui(context, '剩餘備用碼：{p0}', [s['backupCodesRemaining']])),
       if (codes.isNotEmpty) ...[
         const SizedBox(height: 8),
         const UiText(
@@ -340,7 +342,7 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
           ],
         ),
       if (mode == 'setup' && setupToken == null) ...[
-        field(password, '請輸入目前密碼', secret: true),
+        field(password, ui(context, '請輸入目前密碼'), secret: true),
         Wrap(
           spacing: 8,
           children: [
@@ -362,7 +364,11 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
           onPressed: () => Clipboard.setData(ClipboardData(text: secret ?? '')),
           child: const UiText('複製金鑰'),
         ),
-        field(code, '輸入 App 顯示的 6 位數驗證碼', keyboard: TextInputType.number),
+        field(
+          code,
+          ui(context, '輸入 App 顯示的 6 位數驗證碼'),
+          keyboard: TextInputType.number,
+        ),
         Wrap(
           spacing: 8,
           children: [
@@ -375,8 +381,12 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
         ),
       ],
       if (mode == 'disable') ...[
-        field(password, '目前密碼', secret: true),
-        field(code, '驗證碼或備用碼', keyboard: TextInputType.visiblePassword),
+        field(password, ui(context, '目前密碼'), secret: true),
+        field(
+          code,
+          ui(context, '驗證碼或備用碼'),
+          keyboard: TextInputType.visiblePassword,
+        ),
         Wrap(
           spacing: 8,
           children: [
@@ -389,7 +399,7 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
         ),
       ],
       if (mode == 'regenerate') ...[
-        field(code, '輸入 6 位數驗證碼', keyboard: TextInputType.number),
+        field(code, ui(context, '輸入 6 位數驗證碼'), keyboard: TextInputType.number),
         Wrap(
           spacing: 8,
           children: [
@@ -420,15 +430,19 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
           if (status == null && error == null)
             const Center(child: CircularProgressIndicator()),
           mfaCard(context),
-          infoCard('登入中的裝置', [
+          infoCard(ui(context, '登入中的裝置'), [
             const UiText('IP 只顯示前段，裝置名稱為粗略判斷。'),
             for (final s in sessions)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  '${s['clientSummary']}${s['current'] == true ? '（${ui(context, '目前裝置')}）' : ''}',
+                  s['current'] == true
+                      ? ui(context, '{p0}（目前裝置）', [s['clientSummary']])
+                      : '${s['clientSummary']}',
                 ),
-                subtitle: Text('${_date(s['lastSeenAt'])} · ${s['ipMasked']}'),
+                subtitle: Text(
+                  '${_date(context, s['lastSeenAt'])} · ${s['ipMasked']}',
+                ),
                 trailing: s['current'] == true
                     ? null
                     : TextButton(
@@ -442,11 +456,11 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
                 child: const UiText('登出其他所有裝置'),
               ),
           ], translateTitle: true),
-          infoCard('最近的安全紀錄', [
+          infoCard(ui(context, '最近的安全紀錄'), [
             if (events.isEmpty) const UiText('尚無紀錄。'),
             for (final e in events)
               Text(
-                '${_date(e['createdAt'])} · ${ui(context, securityEventLabel(e['kind']))} · ${e['clientSummary']}',
+                '${_date(context, e['createdAt'])} · ${uiLabel(context, _eventLabels, e['kind']) ?? '${e['kind']}'} · ${e['clientSummary']}',
               ),
           ], translateTitle: true),
         ],
@@ -562,7 +576,7 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                infoCard('行銷訊息', [
+                infoCard(ui(context, '行銷訊息'), [
                   const UiText('訂單、預購與帳號安全通知不受此設定影響。'),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
@@ -589,17 +603,17 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
                                 'marketingPush': push,
                               },
                             ),
-                            '行銷訊息設定已更新。',
+                            ui(context, '行銷訊息設定已更新。'),
                           ),
                     child: const UiText('儲存'),
                   ),
                 ], translateTitle: true),
-                infoCard('匯出個人資料', [
+                infoCard(ui(context, '匯出個人資料'), [
                   const UiText(
                     '產生一份 JSON 檔，包含會員資料、地址、訂單、點數、評價與設定。每 24 小時可匯出一次，檔案保留 7 天。',
                   ),
                   const UiText('匯出檔請在網站「隱私與個人資料」頁下載。'),
-                  field(exportPassword, '請輸入目前密碼', secret: true),
+                  field(exportPassword, ui(context, '請輸入目前密碼'), secret: true),
                   FilledButton(
                     onPressed: busy
                         ? null
@@ -613,25 +627,32 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
                               },
                             );
                             exportPassword.clear();
-                          }, '個人資料已準備好，可在 7 天內下載。'),
+                          }, ui(context, '個人資料已準備好，可在 7 天內下載。')),
                     child: const UiText('產生匯出檔'),
                   ),
                   for (final x in exports)
                     Text(
-                      '${_date(x['createdAt'])} · ${((x['sizeBytes'] as num? ?? 0) / 1024).ceil()} KB · ${ui(context, x['status'] == 'READY' ? '可下載' : '已過期')}',
+                      '${_date(context, x['createdAt'])} · ${((x['sizeBytes'] as num? ?? 0) / 1024).ceil()} KB · ${ui(context, x['status'] == 'READY' ? '可下載' : '已過期')}',
                     ),
                 ], translateTitle: true),
-                infoCard('刪除帳號', [
+                infoCard(ui(context, '刪除帳號'), [
                   if (open != null) ...[
                     Text(
-                      '${ui(context, '目前狀態')}：${ui(context, deletionStatusLabel(open['status']))}',
+                      ui(context, '目前狀態：{p0}', [
+                        uiLabel(context, _deletionLabels, open['status']) ??
+                            open['status'],
+                      ]),
                     ),
                     Text(
-                      '${ui(context, '冷靜期至')} ${_date(open['coolingUntil'])}',
+                      ui(context, '冷靜期至 {p0}', [
+                        _date(context, open['coolingUntil']),
+                      ]),
                     ),
                     if ((open['blockers'] as List? ?? []).isNotEmpty)
                       Text(
-                        '${ui(context, '需先完成')}：${(open['blockers'] as List).join('、')}',
+                        ui(context, '需先完成：{p0}', [
+                          (open['blockers'] as List).join('、'),
+                        ]),
                       ),
                     OutlinedButton(
                       onPressed: busy
@@ -646,7 +667,7 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
                                   ),
                                 },
                               ),
-                              '已取消刪除申請。',
+                              ui(context, '已取消刪除申請。'),
                             ),
                       child: const UiText('取消刪除申請'),
                     ),
@@ -654,8 +675,8 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
                     const UiText(
                       '申請後有 7 天冷靜期，期間可以取消。審核通過且沒有未完成的訂單後，帳號會被停用並移除可識別的個人資料；訂單與付款紀錄依法保留一段期間後再匿名化。',
                     ),
-                    field(deletePassword, '請輸入目前密碼', secret: true),
-                    field(reason, '原因（選填）'),
+                    field(deletePassword, ui(context, '請輸入目前密碼'), secret: true),
+                    field(reason, ui(context, '原因（選填）')),
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const UiText('我了解刪除後無法復原'),
@@ -683,13 +704,13 @@ class _AccountPrivacyScreenState extends ConsumerState<AccountPrivacyScreen> {
                               deletePassword.clear();
                               reason.clear();
                               confirmDelete = false;
-                            }, '已收到刪除申請。7 天冷靜期內可以取消。'),
+                            }, ui(context, '已收到刪除申請。7 天冷靜期內可以取消。')),
                       child: const UiText('申請刪除帳號'),
                     ),
                   ],
                   for (final d in deletions)
                     Text(
-                      '${_date(d['createdAt'])} · ${ui(context, deletionStatusLabel(d['status']))}',
+                      '${_date(context, d['createdAt'])} · ${uiLabel(context, _deletionLabels, d['status']) ?? '${d['status']}'}',
                     ),
                 ], translateTitle: true),
               ],

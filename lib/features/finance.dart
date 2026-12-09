@@ -22,14 +22,14 @@ const invoiceCarriers = {
 };
 const invoiceNotice = '模擬發票，非政府核發電子發票';
 
-String invoiceProfileSummary(Json p) => [
-  invoiceTypes[p['type']] ?? '發票類型待確認',
-  invoiceCarriers[p['carrierType']] ?? '載具待確認',
-  if (p['carrierId'] != null) '載具號碼：${p['carrierId']}',
-  if (p['taxId'] != null) '統一編號：${p['taxId']}',
-  if (p['companyName'] != null) '公司抬頭：${p['companyName']}',
-  if (p['donationCode'] != null) '捐贈碼：${p['donationCode']}',
-  '版本：${p['version']}',
+String invoiceProfileSummary(Json p, [BuildContext? context]) => [
+  uiLabel(context, invoiceTypes, p['type']) ?? ui(context, '發票類型待確認'),
+  uiLabel(context, invoiceCarriers, p['carrierType']) ?? ui(context, '載具待確認'),
+  if (p['carrierId'] != null) ui(context, '載具號碼：{p0}', [p['carrierId']]),
+  if (p['taxId'] != null) ui(context, '統一編號：{p0}', [p['taxId']]),
+  if (p['companyName'] != null) ui(context, '公司抬頭：{p0}', [p['companyName']]),
+  if (p['donationCode'] != null) ui(context, '捐贈碼：{p0}', [p['donationCode']]),
+  ui(context, '版本：{p0}', [p['version']]),
 ].join('\n');
 
 class InvoiceAccountLinks extends StatelessWidget {
@@ -118,14 +118,18 @@ class _InvoiceProfileFormState extends ConsumerState<InvoiceProfileForm> {
   String? validateCarrier(String? value) {
     final v = value?.trim() ?? '';
     return switch (carrier) {
-      'MOBILE' when !RegExp(r'^/[0-9A-Z+\-.]{7}$').hasMatch(v) =>
+      'MOBILE' when !RegExp(r'^/[0-9A-Z+\-.]{7}$').hasMatch(v) => ui(
+        context,
         '手機條碼須為 / 加 7 碼大寫英數字或 + - .',
-      'CITIZEN' when !RegExp(r'^[A-Z]{2}[0-9]{14}$').hasMatch(v) =>
+      ),
+      'CITIZEN' when !RegExp(r'^[A-Z]{2}[0-9]{14}$').hasMatch(v) => ui(
+        context,
         '自然人憑證須為 2 個大寫英文字母加 14 位數字',
+      ),
       'MEMBER'
           when v != widget.customerId ||
               !RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(v) =>
-        '會員載具只能使用本人會員編號',
+        ui(context, '會員載具只能使用本人會員編號'),
       _ => null,
     };
   }
@@ -140,17 +144,20 @@ class _InvoiceProfileFormState extends ConsumerState<InvoiceProfileForm> {
         padding: const EdgeInsets.all(16),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          const Text('發票設定', style: TextStyle(fontSize: 28)),
-          const Text(invoiceNotice),
-          const Text('若啟用自動開立，會依付款完成時的設定開立；預購訂金制於付清尾款時開立。已開立的發票保留原設定。'),
+          Text(ui(context, '發票設定'), style: TextStyle(fontSize: 28)),
+          const UiText(invoiceNotice),
+          Text(ui(context, '若啟用自動開立，會依付款完成時的設定開立；預購訂金制於付清尾款時開立。已開立的發票保留原設定。')),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             key: ValueKey(type),
             initialValue: type,
-            decoration: const InputDecoration(labelText: '發票類型'),
+            decoration: InputDecoration(labelText: ui(context, '發票類型')),
             items: invoiceTypes.entries
                 .map(
-                  (e) => DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  (e) => DropdownMenuItem(
+                    value: e.key,
+                    child: Text(ui(context, e.value)),
+                  ),
                 )
                 .toList(),
             onChanged: locked
@@ -169,10 +176,13 @@ class _InvoiceProfileFormState extends ConsumerState<InvoiceProfileForm> {
             DropdownButtonFormField<String>(
               key: ValueKey('$type/$carrier'),
               initialValue: carrier,
-              decoration: const InputDecoration(labelText: '載具類型'),
+              decoration: InputDecoration(labelText: ui(context, '載具類型')),
               items: invoiceCarriers.entries
                   .map(
-                    (e) => DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    (e) => DropdownMenuItem(
+                      value: e.key,
+                      child: Text(ui(context, e.value)),
+                    ),
                   )
                   .toList(),
               onChanged: locked
@@ -192,11 +202,11 @@ class _InvoiceProfileFormState extends ConsumerState<InvoiceProfileForm> {
                 enabled: !locked,
                 readOnly: carrier == 'MEMBER',
                 decoration: InputDecoration(
-                  labelText: '載具號碼',
+                  labelText: ui(context, '載具號碼'),
                   helperText: switch (carrier) {
-                    'MOBILE' => '/ 加 7 碼大寫英數字或 + - .',
-                    'CITIZEN' => '2 個大寫英文字母加 14 位數字',
-                    _ => '會員載具只能使用本人會員編號',
+                    'MOBILE' => ui(context, '/ 加 7 碼大寫英數字或 + - .'),
+                    'CITIZEN' => ui(context, '2 個大寫英文字母加 14 位數字'),
+                    _ => ui(context, '會員載具只能使用本人會員編號'),
                   },
                   helperMaxLines: 2,
                   errorMaxLines: 2,
@@ -206,53 +216,54 @@ class _InvoiceProfileFormState extends ConsumerState<InvoiceProfileForm> {
             ],
           ],
           if (type == 'COMPANY') ...[
-            const Text('公司發票須填有效統編與抬頭，不可混用載具或捐贈。'),
+            Text(ui(context, '公司發票須填有效統編與抬頭，不可混用載具或捐贈。')),
             TextFormField(
               key: const ValueKey('taxId'),
               controller: taxId,
               enabled: !locked,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: '統一編號',
-                helperText: '8 位數字，須通過統編檢查碼規則',
+              decoration: InputDecoration(
+                labelText: ui(context, '統一編號'),
+                helperText: ui(context, '8 位數字，須通過統編檢查碼規則'),
               ),
-              validator: (v) =>
-                  validTaxId(v?.trim() ?? '') ? null : '請填寫有效的 8 碼統一編號（含檢查碼）',
+              validator: (v) => validTaxId(v?.trim() ?? '')
+                  ? null
+                  : ui(context, '請填寫有效的 8 碼統一編號（含檢查碼）'),
             ),
             TextFormField(
               key: const ValueKey('companyName'),
               controller: company,
               enabled: !locked,
-              decoration: const InputDecoration(
-                labelText: '公司抬頭',
-                helperText: '必填，最多 120 字',
+              decoration: InputDecoration(
+                labelText: ui(context, '公司抬頭'),
+                helperText: ui(context, '必填，最多 120 字'),
               ),
               validator: (v) =>
                   (v?.trim().isEmpty ?? true) || v!.trim().length > 120
-                  ? '公司抬頭必填且最多 120 字'
+                  ? ui(context, '公司抬頭必填且最多 120 字')
                   : null,
             ),
           ],
           if (type == 'DONATION') ...[
-            const Text('捐贈發票不可混用載具。'),
+            Text(ui(context, '捐贈發票不可混用載具。')),
             TextFormField(
               key: const ValueKey('donationCode'),
               controller: donation,
               enabled: !locked,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: '捐贈碼',
-                helperText: '3–7 位數字',
+              decoration: InputDecoration(
+                labelText: ui(context, '捐贈碼'),
+                helperText: ui(context, '3–7 位數字'),
               ),
               validator: (v) =>
                   RegExp(r'^[0-9]{3,7}$').hasMatch(v?.trim() ?? '')
                   ? null
-                  : '捐贈碼須為 3–7 位數字',
+                  : ui(context, '捐贈碼須為 3–7 位數字'),
             ),
           ],
           const SizedBox(height: 16),
           WriteButton(
-            label: '儲存發票設定',
+            label: ui(context, '儲存發票設定'),
             action: () async {
               if (!form.currentState!.validate()) return;
               try {
@@ -273,12 +284,12 @@ class _InvoiceProfileFormState extends ConsumerState<InvoiceProfileForm> {
               } on ShopError catch (e) {
                 if (e.status == 409) {
                   widget.reload();
-                  throw ShopError('發票設定已變更，已重新讀取，請核對後再儲存', status: 409);
+                  throw ShopError.ui('發票設定已變更，已重新讀取，請核對後再儲存', status: 409);
                 }
                 rethrow;
               }
               if (!context.mounted) return;
-              message(context, '發票設定已儲存');
+              message(context, ui(context, '發票設定已儲存'));
               widget.reload();
             },
           ),
@@ -299,33 +310,49 @@ class InvoicesScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          const Text('我的發票', style: TextStyle(fontSize: 28)),
-          const Text(invoiceNotice),
-          if (invoices.isEmpty) const Text('目前沒有發票'),
+          Text(ui(context, '我的發票'), style: TextStyle(fontSize: 28)),
+          const UiText(invoiceNotice),
+          if (invoices.isEmpty) Text(ui(context, '目前沒有發票')),
           for (final invoice in invoices)
             infoCard(invoice['number'] as String, [
-              const Chip(label: Text('模擬')),
+              Chip(label: Text(ui(context, '模擬'))),
               Text(switch (invoice['status']) {
-                'ISSUED' => '已開立',
-                'VOIDED' => '已作廢',
-                _ => '狀態待確認',
+                'ISSUED' => ui(context, '已開立'),
+                'VOIDED' => ui(context, '已作廢'),
+                _ => ui(context, '狀態待確認'),
               }),
               Text(
-                '${invoice['orderKind'] == 'PREORDER' ? '預購訂單' : '現貨訂單'}：${invoice['orderId']}',
+                invoice['orderKind'] == 'PREORDER'
+                    ? ui(context, '預購訂單：{p0}', [invoice['orderId']])
+                    : ui(context, '現貨訂單：{p0}', [invoice['orderId']]),
               ),
-              Text('開立時間：${dateLabel(invoice['issuedAt'])}'),
+              Text(
+                ui(context, '開立時間：{p0}', [
+                  dateLabel(invoice['issuedAt'], context),
+                ]),
+              ),
               if (invoice['voidedAt'] != null)
-                Text('作廢時間：${dateLabel(invoice['voidedAt'])}'),
-              moneyRow('發票金額（含稅）', invoice['amountTwd']),
-              moneyRow('稅額', invoice['taxTwd']),
-              moneyRow('累計折讓', invoice['allowanceTwd']),
+                Text(
+                  ui(context, '作廢時間：{p0}', [
+                    dateLabel(invoice['voidedAt'], context),
+                  ]),
+                ),
+              moneyRow(ui(context, '發票金額（含稅）'), invoice['amountTwd']),
+              moneyRow(ui(context, '稅額'), invoice['taxTwd']),
+              moneyRow(ui(context, '累計折讓'), invoice['allowanceTwd']),
               if (objects(invoice['allowances'] ?? []).isEmpty)
-                const Text('沒有折讓紀錄'),
+                Text(ui(context, '沒有折讓紀錄')),
               for (final allowance in objects(invoice['allowances'] ?? []))
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('模擬折讓 ${twd(allowance['amountTwd'])}'),
-                  subtitle: Text('折讓時間：${dateLabel(allowance['createdAt'])}'),
+                  title: Text(
+                    ui(context, '模擬折讓 {p0}', [twd(allowance['amountTwd'])]),
+                  ),
+                  subtitle: Text(
+                    ui(context, '折讓時間：{p0}', [
+                      dateLabel(allowance['createdAt'], context),
+                    ]),
+                  ),
                 ),
             ]),
         ],

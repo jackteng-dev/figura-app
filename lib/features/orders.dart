@@ -1,3 +1,5 @@
+import '../l10n/ui.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,10 +46,10 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         child: SegmentedButton<String>(
-          segments: const [
-            ButtonSegment(value: 'ALL', label: Text('全部')),
-            ButtonSegment(value: 'STOCK', label: Text('現貨')),
-            ButtonSegment(value: 'PREORDER', label: Text('預購')),
+          segments: [
+            ButtonSegment(value: 'ALL', label: Text(ui(context, '全部'))),
+            ButtonSegment(value: 'STOCK', label: Text(ui(context, '現貨'))),
+            ButtonSegment(value: 'PREORDER', label: Text(ui(context, '預購'))),
           ],
           selected: {kind},
           onSelectionChanged: (v) => setState(() => kind = v.first),
@@ -63,7 +65,10 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                 value: stage,
                 items: [
                   for (final e in orderStages.entries)
-                    DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    DropdownMenuItem(
+                      value: e.key,
+                      child: Text(ui(context, e.value)),
+                    ),
                 ],
                 onChanged: (v) => setState(() => stage = v ?? 'ALL'),
               ),
@@ -75,7 +80,10 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                 value: sort,
                 items: [
                   for (final e in orderSorts.entries)
-                    DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    DropdownMenuItem(
+                      value: e.key,
+                      child: Text(ui(context, e.value)),
+                    ),
                 ],
                 onChanged: (v) => setState(() => sort = v ?? 'NEWEST'),
               ),
@@ -94,7 +102,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                   'order-center?kind=$kind&stage=$stage&sort=$sort&page=$page&pageSize=10',
                 ),
           ),
-          empty: '這個篩選條件沒有訂單',
+          empty: ui(context, '這個篩選條件沒有訂單'),
           item: (j) {
             final preorder = j['kind'] == 'PREORDER';
             final lines = (j['lineCount'] as num?)?.toInt() ?? 1;
@@ -103,19 +111,38 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
                 title: Text(
-                  '${preorder ? '預購訂單' : '現貨訂單'} · ${orderStages[j['stage']] ?? j['stage']}',
+                  '${preorder ? ui(context, '預購訂單') : ui(context, '現貨訂單')} · ${uiLabel(context, orderStages, j['stage']) ?? j['stage']}',
                 ),
                 subtitle: Text(
                   [
-                    '${j['title'] ?? '訂單'}${lines > 1 ? ' 等 $lines 款' : ''} · 共 ${j['quantity']} 件',
-                    '${twd(j['totalTwd'])} · ${dateLabel(j['createdAt'])}',
+                    lines > 1
+                        ? ui(context, '{p0} 等 {p1} 款 · 共 {p2} 件', [
+                            j['title'] ?? ui(context, '訂單'),
+                            lines,
+                            j['quantity'],
+                          ])
+                        : ui(context, '{p0} · 共 {p1} 件', [
+                            j['title'] ?? ui(context, '訂單'),
+                            j['quantity'],
+                          ]),
+                    '${twd(j['totalTwd'])} · ${dateLabel(j['createdAt'], context)}',
                     if (j['balanceStatus'] == 'DUE' && j['status'] == 'PAID')
-                      '訂金已付，待付尾款${j['balanceDueAt'] != null ? '（${dateLabel(j['balanceDueAt'])} 前）' : ''}'
+                      j['balanceDueAt'] != null
+                          ? ui(context, '訂金已付，待付尾款（{p0} 前）', [
+                              dateLabel(j['balanceDueAt'], context),
+                            ])
+                          : ui(context, '訂金已付，待付尾款')
                     else if (pending && j['expiresAt'] != null)
-                      '請在 ${dateLabel(j['expiresAt'])} 前完成付款',
+                      ui(context, '請在 {p0} 前完成付款', [
+                        dateLabel(j['expiresAt'], context),
+                      ]),
                     if (preorder && j['arrivalFrom'] != null)
-                      '預計到貨 ${dateLabel(j['arrivalFrom'])} ～ ${dateLabel(j['arrivalTo'])}',
-                    if (j['paymentReviewRequired'] == true) '付款通知待人工核對',
+                      ui(context, '預計到貨 {p0} ～ {p1}', [
+                        dateLabel(j['arrivalFrom'], context),
+                        dateLabel(j['arrivalTo'], context),
+                      ]),
+                    if (j['paymentReviewRequired'] == true)
+                      ui(context, '付款通知待人工核對'),
                   ].join('\n'),
                 ),
                 isThreeLine: true,
@@ -158,26 +185,39 @@ class OrderScreen extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            infoCard(order.title, [
+            infoCard(preorder ? order.title : ui(context, '現貨訂單'), [
               SelectableText(order.id),
               const SizedBox(height: 12),
               Text(
-                statusLabel(order.status),
+                statusLabel(order.status, context),
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              moneyRow('商品小計', j['subtotalTwd']),
-              moneyRow('運費', j['shippingTwd']),
+              moneyRow(ui(context, '商品小計'), j['subtotalTwd']),
+              moneyRow(ui(context, '運費'), j['shippingTwd']),
               if ((j['discountTwd'] as num? ?? 0) > 0)
-                moneyRow('優惠折抵', -(j['discountTwd'] as num)),
-              moneyRow('訂單合計', order.total, emphasis: true),
-              Text('建立 ${dateLabel(j['createdAt'])}'),
-              if (order.pending) Text('付款期限 ${dateLabel(j['expiresAt'])}'),
+                moneyRow(ui(context, '優惠折抵'), -(j['discountTwd'] as num)),
+              moneyRow(ui(context, '訂單合計'), order.total, emphasis: true),
+              Text(
+                ui(context, '建立 {p0}', [dateLabel(j['createdAt'], context)]),
+              ),
+              if (order.pending)
+                Text(
+                  ui(context, '付款期限 {p0}', [
+                    dateLabel(j['expiresAt'], context),
+                  ]),
+                ),
               if (j['paidAt'] != null)
                 Text(
-                  '${j['paymentMode'] == 'DEPOSIT' ? '訂金付款' : '付款'} ${dateLabel(j['paidAt'])}',
+                  j['paymentMode'] == 'DEPOSIT'
+                      ? ui(context, '訂金付款 {p0}', [
+                          dateLabel(j['paidAt'], context),
+                        ])
+                      : ui(context, '付款 {p0}', [
+                          dateLabel(j['paidAt'], context),
+                        ]),
                 ),
             ]),
             if ((j['discountTwd'] as num? ?? 0) > 0)
@@ -190,42 +230,65 @@ class OrderScreen extends ConsumerWidget {
               OrderTenders(kind: preorder ? 'PREORDER' : 'STOCK', id: id),
             // Phase 4：訂金制預購（訂金確保名額，到貨通知後付尾款）
             if (preorder && j['paymentMode'] == 'DEPOSIT')
-              infoCard('訂金與尾款', [
-                moneyRow('訂金', j['depositTwd']),
-                moneyRow('尾款', j['balanceTwd']),
+              infoCard(ui(context, '訂金與尾款'), [
+                moneyRow(ui(context, '訂金'), j['depositTwd']),
+                moneyRow(ui(context, '尾款'), j['balanceTwd']),
                 Text(
                   j['status'] == 'REFUNDED'
-                      ? '已退款'
+                      ? ui(context, '已退款')
                       : j['status'] == 'CANCELLED' || j['status'] == 'EXPIRED'
-                      ? '未付款，訂單已結束'
-                      : const {
-                              'NOT_DUE': '訂金付款後，到貨時通知支付尾款',
-                              'DUE': '待付尾款',
-                              'PAID': '尾款已付清',
+                      ? ui(context, '未付款，訂單已結束')
+                      : {
+                              'NOT_DUE': ui(context, '訂金付款後，到貨時通知支付尾款'),
+                              'DUE': ui(context, '待付尾款'),
+                              'PAID': ui(context, '尾款已付清'),
                             }[j['balanceStatus']] ??
                             '',
                 ),
                 if (j['balanceStatus'] == 'DUE' &&
                     j['status'] == 'PAID' &&
                     j['balanceDueAt'] != null)
-                  Text('尾款期限 ${dateLabel(j['balanceDueAt'])}'),
+                  Text(
+                    ui(context, '尾款期限 {p0}', [
+                      dateLabel(j['balanceDueAt'], context),
+                    ]),
+                  ),
                 if (j['balancePaidAt'] != null)
-                  Text('尾款付款 ${dateLabel(j['balancePaidAt'])}'),
+                  Text(
+                    ui(context, '尾款付款 {p0}', [
+                      dateLabel(j['balancePaidAt'], context),
+                    ]),
+                  ),
               ], translateTitle: true),
             infoCard(
-              '商品快照',
+              ui(context, '商品快照'),
               preorder
                   ? [
                       Text(
                         '${j['productTitle']} · ${j['skuLabel']} × ${j['quantity']}',
                       ),
                       Text(
-                        '預估到貨 ${dateLabel(j['arrivalFrom'])} ～ ${dateLabel(j['arrivalTo'])}',
+                        ui(context, '預估到貨 {p0} ～ {p1}', [
+                          dateLabel(j['arrivalFrom'], context),
+                          dateLabel(j['arrivalTo'], context),
+                        ]),
                       ),
                       // 到貨時程異動（只有對外說明與前後日期）
                       for (final s in objects(j['schedule']))
                         Text(
-                          '${s['action'] == 'DELAY' ? '延期' : '調整'}：${dateLabel(s['arrivalFromBefore'])} ～ ${dateLabel(s['arrivalToBefore'])} → ${dateLabel(s['arrivalFromAfter'])} ～ ${dateLabel(s['arrivalToAfter'])}。${s['publicReason']}',
+                          ui(
+                            context,
+                            s['action'] == 'DELAY'
+                                ? '延期：{p0} ～ {p1} → {p2} ～ {p3}。{p4}'
+                                : '調整：{p0} ～ {p1} → {p2} ～ {p3}。{p4}',
+                            [
+                              dateLabel(s['arrivalFromBefore'], context),
+                              dateLabel(s['arrivalToBefore'], context),
+                              dateLabel(s['arrivalFromAfter'], context),
+                              dateLabel(s['arrivalToAfter'], context),
+                              s['publicReason'],
+                            ],
+                          ),
                         ),
                     ]
                   : objects(j['items'])
@@ -238,59 +301,77 @@ class OrderScreen extends ConsumerWidget {
               translateTitle: true,
             ),
             // Phase 5：出貨單（測試物流）
-            if (j['shipment'] != null) shipmentCard(object(j['shipment']), id),
-            infoCard('收件資訊', [
+            if (j['shipment'] != null)
+              shipmentCard(object(j['shipment']), id, context),
+            infoCard(ui(context, '收件資訊'), [
               Text('${shipping['recipientName']} · ${shipping['phone']}'),
               Text(
                 '${shipping['postalCode']} ${shipping['city']}${shipping['district']}${shipping['street']}',
               ),
             ], translateTitle: true),
-            infoCard('履約進度', [
-              if (preorder) Text(statusLabel(j['arrivalStatus'])),
+            infoCard(ui(context, '履約進度'), [
+              if (preorder) Text(statusLabel(j['arrivalStatus'], context)),
               Text(
                 statusLabel(
                   preorder ? j['fulfillmentStatus'] : fulfillment['status'],
+                  context,
                 ),
               ),
-              if (preorder) Text('已分配 ${fulfillment['allocatedQuantity']} 件'),
+              if (preorder)
+                Text(
+                  ui(context, '已分配 {p0} 件', [fulfillment['allocatedQuantity']]),
+                ),
               if ((fulfillment['trackingId'] ??
                       fulfillment['trackingNumber']) !=
                   null)
                 Text(
-                  '模擬貨件 ${fulfillment['trackingId'] ?? fulfillment['trackingNumber']}',
+                  ui(context, '模擬貨件 {p0}', [
+                    fulfillment['trackingId'] ?? fulfillment['trackingNumber'],
+                  ]),
                 ),
               if (fulfillment['shippedAt'] != null)
-                Text('出貨 ${dateLabel(fulfillment['shippedAt'])}'),
+                Text(
+                  ui(context, '出貨 {p0}', [
+                    dateLabel(fulfillment['shippedAt'], context),
+                  ]),
+                ),
               if (fulfillment['deliveredAt'] != null)
-                Text('送達 ${dateLabel(fulfillment['deliveredAt'])}'),
-              if (j['paymentReviewRequired'] == true) const Text('付款通知待人工核對'),
+                Text(
+                  ui(context, '送達 {p0}', [
+                    dateLabel(fulfillment['deliveredAt'], context),
+                  ]),
+                ),
+              if (j['paymentReviewRequired'] == true)
+                Text(ui(context, '付款通知待人工核對')),
             ], translateTitle: true),
             if (j['refund'] != null)
-              infoCard('退款進度', [
-                Text('模擬全額退款 ${twd(j['refund']['amountTwd'])}'),
-                Text(dateLabel(j['refund']['refundedAt'])),
+              infoCard(ui(context, '退款進度'), [
+                Text(
+                  ui(context, '模擬全額退款 {p0}', [twd(j['refund']['amountTwd'])]),
+                ),
+                Text(dateLabel(j['refund']['refundedAt'], context)),
               ], translateTitle: true),
             if (j['returnProgress'] != null)
-              infoCard('退貨進度', [
-                Text(statusLabel(j['returnProgress']['status'])),
+              infoCard(ui(context, '退貨進度'), [
+                Text(statusLabel(j['returnProgress']['status'], context)),
               ], translateTitle: true),
             if (order.pending)
               WriteButton(
-                label: '取消訂單',
+                label: ui(context, '取消訂單'),
                 action: () async {
                   final confirmed = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      title: const Text('取消這筆訂單？'),
-                      content: const Text('取消後會釋放保留的庫存或預購名額。'),
+                      title: Text(ui(context, '取消這筆訂單？')),
+                      content: Text(ui(context, '取消後會釋放保留的庫存或預購名額。')),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx, false),
-                          child: const Text('返回'),
+                          child: Text(ui(context, '返回')),
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('確認取消'),
+                          child: Text(ui(context, '確認取消')),
                         ),
                       ],
                     ),
@@ -309,18 +390,22 @@ class OrderScreen extends ConsumerWidget {
                 },
               ),
             const SizedBox(height: 16),
-            infoCard('模擬付款', [
-              const Text('僅測試交易流程，不會收取款項。'),
-              if (options['enabled'] != true) const Text('目前未開啟模擬付款'),
+            infoCard(ui(context, '模擬付款'), [
+              Text(ui(context, '僅測試交易流程，不會收取款項。')),
+              if (options['enabled'] != true) Text(ui(context, '目前未開啟模擬付款')),
               if (options['canStart'] == true)
                 WriteButton(
                   label: preorder && j['payNowTwd'] != null
-                      ? '建立${j['balanceStatus'] == 'DUE' && j['status'] == 'PAID'
-                            ? '尾款'
+                      ? j['balanceStatus'] == 'DUE' && j['status'] == 'PAID'
+                            ? ui(context, '建立尾款模擬付款（{p0}）', [
+                                twd(j['payNowTwd']),
+                              ])
                             : j['paymentMode'] == 'DEPOSIT'
-                            ? '訂金'
-                            : ''}模擬付款（${twd(j['payNowTwd'])}）'
-                      : '建立模擬付款',
+                            ? ui(context, '建立訂金模擬付款（{p0}）', [
+                                twd(j['payNowTwd']),
+                              ])
+                            : ui(context, '建立模擬付款（{p0}）', [twd(j['payNowTwd'])])
+                      : ui(context, '建立模擬付款'),
                   action: () async {
                     await ref.read(writesProvider).run(
                       'POST',
@@ -341,12 +426,12 @@ class OrderScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${p['provider'] == 'ECPAY' ? '綠界測試信用卡 · ' : ''}${const {'DEPOSIT': '訂金 · ', 'BALANCE': '尾款 · '}[p['stage']] ?? ''}${statusLabel(p['status'])} · ${twd(p['amountTwd'])}',
+                        '${p['provider'] == 'ECPAY' ? ui(context, '綠界測試信用卡 · ') : ''}${{'DEPOSIT': ui(context, '訂金 · '), 'BALANCE': ui(context, '尾款 · ')}[p['stage']] ?? ''}${statusLabel(p['status'], context)} · ${twd(p['amountTwd'])}',
                       ),
                       // 綠界（網站建立）的付款不能在 App 模擬，結果以伺服器收到的綠界通知為準
                       if (p['provider'] == 'ECPAY' &&
                           p['status'] == 'INITIATED')
-                        const Text('此筆為網站發起的綠界測試付款，請在網站完成或等待結果。'),
+                        Text(ui(context, '此筆為網站發起的綠界測試付款，請在網站完成或等待結果。')),
                       // 舊版或預購付款沒有 provider 欄位，一律視為模擬付款
                       if ((p['provider'] ?? 'MOCK') == 'MOCK' &&
                           p['status'] == 'INITIATED' &&
@@ -357,7 +442,9 @@ class OrderScreen extends ConsumerWidget {
                           children: [
                             for (final outcome in ['SUCCESS', 'FAILURE'])
                               WriteButton(
-                                label: outcome == 'SUCCESS' ? '模擬成功' : '模擬失敗',
+                                label: outcome == 'SUCCESS'
+                                    ? ui(context, '模擬成功')
+                                    : ui(context, '模擬失敗'),
                                 action: () async {
                                   await ref.read(writesProvider).run(
                                     'POST',
@@ -401,21 +488,31 @@ const _waiting = {
 };
 
 /// 訂單所屬出貨單：配送方式、目的地、合併寄送的其他訂單、測試貨件號。
-Widget shipmentCard(Json s, String orderId) {
+Widget shipmentCard(Json s, String orderId, [BuildContext? context]) {
   final d = object(s['destination']);
   final others = objects(s['orders']).where((o) => o['id'] != orderId).toList();
-  return infoCard('配送', [
+  return infoCard(ui(context, '配送'), [
     Text(
-      '${s['methodName']} · ${_shipmentStatus[s['status']] ?? s['status']}${s['waitingFor'] != null ? '（${_waiting[s['waitingFor']] ?? s['waitingFor']}）' : ''}',
+      '${s['methodName']} · ${uiLabel(context, _shipmentStatus, s['status']) ?? s['status']}${s['waitingFor'] != null ? '（${uiLabel(context, _waiting, s['waitingFor']) ?? s['waitingFor']}）' : ''}',
     ),
     if (d['type'] == 'CVS')
-      Text('取貨門市：${d['storeBrand']} ${d['storeName']}（測試門市）')
+      Text(
+        ui(context, '取貨門市：{p0} {p1}（測試門市）', [d['storeBrand'], d['storeName']]),
+      )
     else
-      Text('寄送：${d['postalCode']} ${d['city']}${d['district']}${d['street']}'),
-    Text('收件人：${d['recipientName']} · ${d['phone']}'),
-    moneyRow('包裹運費', s['feeTwd']),
-    if (others.isNotEmpty) Text('與另外 ${others.length} 張訂單一起寄送，全部可出貨後才寄出'),
+      Text(
+        ui(context, '寄送：{p0} {p1}{p2}{p3}', [
+          d['postalCode'],
+          d['city'],
+          d['district'],
+          d['street'],
+        ]),
+      ),
+    Text(ui(context, '收件人：{p0} · {p1}', [d['recipientName'], d['phone']])),
+    moneyRow(ui(context, '包裹運費'), s['feeTwd']),
+    if (others.isNotEmpty)
+      Text(ui(context, '與另外 {p0} 張訂單一起寄送，全部可出貨後才寄出', [others.length])),
     if (s['trackingNumber'] != null)
-      Text('測試貨件號 ${s['trackingNumber']}（沒有實際寄送）'),
+      Text(ui(context, '測試貨件號 {p0}（沒有實際寄送）', [s['trackingNumber']])),
   ], translateTitle: true);
 }

@@ -39,8 +39,8 @@ class _SupportTicketsState extends ConsumerState<SupportTicketsScreen> {
   @override
   Widget build(BuildContext context) => EngagementList(
     key: ValueKey('$revision-${ref.watch(writesProvider).revision}'),
-    title: '客服中心',
-    empty: '目前沒有客服單',
+    title: ui(context, '客服中心'),
+    empty: ui(context, '目前沒有客服單'),
     load: (page) async => object(
       await ref
           .read(apiProvider)
@@ -49,21 +49,21 @@ class _SupportTicketsState extends ConsumerState<SupportTicketsScreen> {
     actions: [
       OutlinedButton(
         onPressed: () => context.push('/account/support-ai'),
-        child: const Text('政策助理（實驗）'),
+        child: Text(ui(context, '政策助理（實驗）')),
       ),
       OutlinedButton(
         onPressed: () async {
           await context.push('/account/support-tickets/new');
           if (mounted) setState(() => revision++);
         },
-        child: const Text('建立客服單'),
+        child: Text(ui(context, '建立客服單')),
       ),
     ],
     item: (ticket, reload) => Card(
       child: ListTile(
         title: Text(ticket['subject']),
         subtitle: Text(
-          '${supportStatuses[ticket['status']] ?? ticket['status']} · ${supportCategories[ticket['category']] ?? ticket['category']}\n${dateLabel(ticket['updatedAt'])}',
+          '${uiLabel(context, supportStatuses, ticket['status']) ?? ticket['status']} · ${uiLabel(context, supportCategories, ticket['category']) ?? ticket['category']}\n${dateLabel(ticket['updatedAt'], context)}',
         ),
         onTap: () async {
           await context.push(
@@ -109,7 +109,11 @@ class _PolicyAssistantState extends ConsumerState<PolicyAssistantScreen> {
       if (mounted) setState(() => _result = result);
     } catch (e) {
       if (mounted) {
-        setState(() => _error = e is ShopError ? e.message : '無法取得回答，請稍後重試');
+        setState(
+          () => _error = e is ShopError
+              ? shopErrorText(context, e)
+              : ui(context, '無法取得回答，請稍後重試'),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -124,14 +128,14 @@ class _PolicyAssistantState extends ConsumerState<PolicyAssistantScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('政策助理（實驗）', style: TextStyle(fontSize: 24)),
-          const Text('僅依已發布的政策回答，不查詢訂單。此頁不保存問答紀錄。'),
+          Text(ui(context, '政策助理（實驗）'), style: TextStyle(fontSize: 24)),
+          Text(ui(context, '僅依已發布的政策回答，不查詢訂單。此頁不保存問答紀錄。')),
           const SizedBox(height: 16),
           TextFormField(
             controller: _question,
             enabled: !_busy,
-            decoration: const InputDecoration(
-              labelText: '政策問題',
+            decoration: InputDecoration(
+              labelText: ui(context, '政策問題'),
               border: OutlineInputBorder(),
             ),
             minLines: 2,
@@ -142,7 +146,9 @@ class _PolicyAssistantState extends ConsumerState<PolicyAssistantScreen> {
             enableIMEPersonalizedLearning: false,
             validator: (value) {
               final length = (value ?? '').trim().runes.length;
-              return length < 2 || length > 500 ? '請輸入 2–500 字的問題' : null;
+              return length < 2 || length > 500
+                  ? ui(context, '請輸入 2–500 字的問題')
+                  : null;
             },
             onChanged: (_) => setState(() {
               _result = null;
@@ -152,23 +158,25 @@ class _PolicyAssistantState extends ConsumerState<PolicyAssistantScreen> {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: _busy ? null : _ask,
-            child: const Text('詢問政策助理'),
+            child: Text(ui(context, '詢問政策助理')),
           ),
           if (_busy) const Center(child: CircularProgressIndicator()),
           if (_error != null) Text(_error!),
           if (result != null) ...[
             if (result['answered'] == true) ...[
-              infoCard('回答', [
+              infoCard(ui(context, '回答'), [
                 SelectableText(result['answer'] as String? ?? ''),
               ], translateTitle: true),
               for (final citation in objects(result['citations']))
                 Card(
                   child: ListTile(
-                    title: Text(citation['title'] as String? ?? '政策'),
+                    title: Text(
+                      citation['title'] as String? ?? ui(context, '政策'),
+                    ),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('版本：${citation['revision']}'),
+                        Text(ui(context, '版本：{p0}', [citation['revision']])),
                         Text(citation['excerpt'] as String? ?? ''),
                       ],
                     ),
@@ -182,14 +190,17 @@ class _PolicyAssistantState extends ConsumerState<PolicyAssistantScreen> {
                   ),
                 ),
             ] else ...[
-              const Text('找不到相關政策內容'),
-              const Text('請前往客服中心取得協助；訪客需先登入才能建立客服單。'),
+              Text(ui(context, '找不到相關政策內容')),
+              Text(ui(context, '請前往客服中心取得協助；訪客需先登入才能建立客服單。')),
               OutlinedButton(
                 onPressed: () => context.push('/account/support-tickets'),
-                child: const Text('前往客服中心'),
+                child: Text(ui(context, '前往客服中心')),
               ),
             ],
-            Text(result['disclaimer'] as String? ?? 'AI 依政策頁整理，內容以政策頁原文為準'),
+            Text(
+              result['disclaimer'] as String? ??
+                  ui(context, 'AI 依政策頁整理，內容以政策頁原文為準'),
+            ),
           ],
         ],
       ),
@@ -222,28 +233,31 @@ class _NewSupportTicketState extends ConsumerState<NewSupportTicketScreen> {
     child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text('建立客服單', style: TextStyle(fontSize: 24)),
+        Text(ui(context, '建立客服單'), style: TextStyle(fontSize: 24)),
         DropdownButtonFormField<String>(
           initialValue: category,
-          decoration: const InputDecoration(labelText: '類別'),
+          decoration: InputDecoration(labelText: ui(context, '類別')),
           items: [
             for (final e in supportCategories.entries)
-              DropdownMenuItem(value: e.key, child: Text(e.value)),
+              DropdownMenuItem(value: e.key, child: Text(ui(context, e.value))),
           ],
           onChanged: (value) => setState(() => category = value ?? 'ORDER'),
         ),
         const SizedBox(height: 16),
         TextFormField(
           controller: subject,
-          decoration: const InputDecoration(labelText: '主旨'),
+          decoration: InputDecoration(labelText: ui(context, '主旨')),
           maxLength: 120,
-          validator: (v) => v == null || v.trim().isEmpty ? '請填寫主旨' : null,
+          validator: (v) =>
+              v == null || v.trim().isEmpty ? ui(context, '請填寫主旨') : null,
         ),
-        supportBodyField(body, '內容'),
+        supportBodyField(body, ui(context, '內容'), context),
         Text(
           order == null
-              ? '未關聯訂單（選填）'
-              : '關聯${order!['kind'] == 'PREORDER' ? '預購' : '現貨'}訂單：${order!['id']}',
+              ? ui(context, '未關聯訂單（選填）')
+              : order!['kind'] == 'PREORDER'
+              ? ui(context, '關聯預購訂單：{p0}', [order!['id']])
+              : ui(context, '關聯現貨訂單：{p0}', [order!['id']]),
         ),
         OutlinedButton(
           onPressed: () async {
@@ -257,15 +271,15 @@ class _NewSupportTicketState extends ConsumerState<NewSupportTicketScreen> {
             );
             if (selected != null && mounted) setState(() => order = selected);
           },
-          child: const Text('選擇關聯訂單'),
+          child: Text(ui(context, '選擇關聯訂單')),
         ),
         if (order != null)
           TextButton(
             onPressed: () => setState(() => order = null),
-            child: const Text('移除關聯'),
+            child: Text(ui(context, '移除關聯')),
           ),
         WriteButton(
-          label: '送出客服單',
+          label: ui(context, '送出客服單'),
           action: () async {
             if (!form.currentState!.validate()) return;
             final result = object(
@@ -300,11 +314,11 @@ class _OrderPicker extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => SafeArea(
     child: Column(
       children: [
-        const Text('選擇本人訂單', style: TextStyle(fontSize: 20)),
-        const Text('找不到訂單時可返回，不關聯訂單也能送出。'),
+        Text(ui(context, '選擇本人訂單'), style: TextStyle(fontSize: 20)),
+        Text(ui(context, '找不到訂單時可返回，不關聯訂單也能送出。')),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('返回'),
+          child: Text(ui(context, '返回')),
         ),
         Expanded(
           child: PagedView(
@@ -316,10 +330,10 @@ class _OrderPicker extends ConsumerWidget {
                     'order-center?kind=ALL&stage=ALL&sort=NEWEST&page=$page&pageSize=20',
                   ),
             ),
-            empty: '目前沒有可選訂單，可不關聯訂單',
+            empty: ui(context, '目前沒有可選訂單，可不關聯訂單'),
             item: (order) => ListTile(
               title: Text(
-                '${order['kind'] == 'PREORDER' ? '預購' : '現貨'} ${order['title'] ?? '訂單'}',
+                '${order['kind'] == 'PREORDER' ? ui(context, '預購') : ui(context, '現貨')} ${order['title'] ?? ui(context, '訂單')}',
               ),
               subtitle: Text(order['id']),
               onTap: () => Navigator.pop(context, order),
@@ -331,15 +345,19 @@ class _OrderPicker extends ConsumerWidget {
   );
 }
 
-Widget supportBodyField(TextEditingController controller, String label) =>
-    TextFormField(
-      controller: controller,
-      decoration: InputDecoration(labelText: label),
-      minLines: 3,
-      maxLines: 8,
-      maxLength: 4000,
-      validator: (v) => v == null || v.trim().isEmpty ? '請填寫$label' : null,
-    );
+Widget supportBodyField(
+  TextEditingController controller,
+  String label, [
+  BuildContext? context,
+]) => TextFormField(
+  controller: controller,
+  decoration: InputDecoration(labelText: ui(context, label)),
+  minLines: 3,
+  maxLines: 8,
+  maxLength: 4000,
+  validator: (v) =>
+      v == null || v.trim().isEmpty ? ui(context, '請填寫{p0}', [label]) : null,
+);
 
 class SupportTicketScreen extends ConsumerStatefulWidget {
   final String id;
@@ -369,33 +387,43 @@ class _SupportTicketState extends ConsumerState<SupportTicketScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           infoCard(ticket['subject'], [
-            Text(supportStatuses[ticket['status']] ?? ticket['status']),
-            Text(supportCategories[ticket['category']] ?? ticket['category']),
-            if (ticket['orderId'] != null) Text('關聯現貨訂單：${ticket['orderId']}'),
+            Text(
+              uiLabel(context, supportStatuses, ticket['status']) ??
+                  ticket['status'],
+            ),
+            Text(
+              uiLabel(context, supportCategories, ticket['category']) ??
+                  ticket['category'],
+            ),
+            if (ticket['orderId'] != null)
+              Text(ui(context, '關聯現貨訂單：{p0}', [ticket['orderId']])),
             if (ticket['preorderOrderId'] != null)
-              Text('關聯預購訂單：${ticket['preorderOrderId']}'),
+              Text(ui(context, '關聯預購訂單：{p0}', [ticket['preorderOrderId']])),
           ]),
           for (final msg in objects(data['messages']))
             infoCard(
               msg['authorType'] == 'STAFF'
-                  ? '客服 · ${msg['staffUsername'] ?? ''}'
-                  : '顧客',
-              [Text(dateLabel(msg['createdAt'])), SelectableText(msg['body'])],
+                  ? ui(context, '客服 · {p0}', [msg['staffUsername'] ?? ''])
+                  : ui(context, '顧客'),
+              [
+                Text(dateLabel(msg['createdAt'], context)),
+                SelectableText(msg['body']),
+              ],
             ),
           if (ticket['status'] == 'CLOSED') ...[
-            const Text('客服單已結案，請建立新的客服單。'),
+            Text(ui(context, '客服單已結案，請建立新的客服單。')),
             OutlinedButton(
               onPressed: () => context.push('/account/support-tickets/new'),
-              child: const Text('建立新單'),
+              child: Text(ui(context, '建立新單')),
             ),
           ] else
             Form(
               key: form,
               child: Column(
                 children: [
-                  supportBodyField(body, '回覆內容'),
+                  supportBodyField(body, ui(context, '回覆內容'), context),
                   WriteButton(
-                    label: '送出回覆',
+                    label: ui(context, '送出回覆'),
                     action: () async {
                       if (!form.currentState!.validate()) return;
                       try {
@@ -445,20 +473,32 @@ class ShipmentTrackingScreen extends ConsumerWidget {
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        infoCard('物流追蹤', [
+        infoCard(ui(context, '物流追蹤'), [
           if (data['testCarrier'] == true)
-            const Text(
-              '測試物流，非真實物流資訊',
+            Text(
+              ui(context, '測試物流，非真實物流資訊'),
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-          Text('出貨單：${data['shipmentId']}'),
+          Text(ui(context, '出貨單：{p0}', [data['shipmentId']])),
           Text(
-            '配送方式：${const {'HOME': '宅配', 'CVS': '超商取貨'}[data['method']] ?? data['method']}',
+            ui(context, '配送方式：{p0}', [
+              {
+                    'HOME': ui(context, '宅配'),
+                    'CVS': ui(context, '超商取貨'),
+                  }[data['method']] ??
+                  data['method'],
+            ]),
           ),
-          Text('物流商：${data['carrier'] ?? '尚未提供'}'),
-          Text('貨件號：${data['trackingNumber'] ?? '尚未提供'}'),
+          Text(
+            ui(context, '物流商：{p0}', [data['carrier'] ?? ui(context, '尚未提供')]),
+          ),
+          Text(
+            ui(context, '貨件號：{p0}', [
+              data['trackingNumber'] ?? ui(context, '尚未提供'),
+            ]),
+          ),
         ], translateTitle: true),
-        if (objects(data['events']).isEmpty) const Text('目前沒有物流事件'),
+        if (objects(data['events']).isEmpty) Text(ui(context, '目前沒有物流事件')),
         for (final event in objects(data['events']))
           IntrinsicHeight(
             child: Row(
@@ -477,8 +517,11 @@ class ShipmentTrackingScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(trackingLabels[event['code']] ?? event['code']),
-                        Text(dateLabel(event['occurredAt'])),
+                        Text(
+                          uiLabel(context, trackingLabels, event['code']) ??
+                              event['code'],
+                        ),
+                        Text(dateLabel(event['occurredAt'], context)),
                         if (event['description'] != null)
                           Text(event['description']),
                       ],
@@ -501,18 +544,20 @@ class SitePagesScreen extends ConsumerWidget {
     render: (data, reload) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text('政策與說明', style: TextStyle(fontSize: 24)),
+        Text(ui(context, '政策與說明'), style: TextStyle(fontSize: 24)),
         for (final page in objects(data))
           Card(
             child: ListTile(
               title: Text(page['title']),
-              subtitle: page['published'] != true ? const Text('條款審核中') : null,
+              subtitle: page['published'] != true
+                  ? Text(ui(context, '條款審核中'))
+                  : null,
               onTap: () => context.push(
                 '/account/site-pages/${Uri.encodeComponent(page['slug'] as String)}',
               ),
             ),
           ),
-        if (objects(data).isEmpty) const Text('目前沒有政策與說明'),
+        if (objects(data).isEmpty) Text(ui(context, '目前沒有政策與說明')),
       ],
     ),
   );
@@ -533,7 +578,7 @@ class SitePageScreen extends ConsumerWidget {
           const UiText('本頁僅提供繁體中文版本，以中文為準'),
         infoCard(data['title'], [
           if (data['published'] != true)
-            const Text('條款審核中')
+            Text(ui(context, '條款審核中'))
           else
             SelectableText(data['body'] as String? ?? ''),
         ], translateTitle: false),

@@ -1,3 +1,7 @@
+import 'package:flutter/widgets.dart';
+
+import '../l10n/ui.dart';
+
 typedef Json = Map<String, dynamic>;
 
 /// Optional public projection. Ignore malformed/unknown fields independently so
@@ -61,39 +65,38 @@ DateTime? shopTime(String? value) {
   return DateTime.tryParse(zoned ? value : '$value+08:00');
 }
 
-String dateLabel(String? value) {
+String dateLabel(String? value, [BuildContext? context]) {
   if (value != null && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) {
     return value.replaceAll('-', '/');
   }
   final d = shopTime(value)?.toUtc().add(const Duration(hours: 8));
-  if (d == null) return '待確認';
+  if (d == null) return ui(context, '待確認');
   String two(int n) => n.toString().padLeft(2, '0');
   return '${d.year}/${two(d.month)}/${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
 }
 
-String statusLabel(String? s) =>
-    const {
-      'PENDING': '等待付款',
-      'PENDING_PAYMENT': '等待付款',
-      'PAID': '已付款',
-      'CANCELLED': '已取消',
-      'EXPIRED': '已逾期',
-      'REFUNDED': '已退款',
-      'UNFULFILLED': '等待出貨',
-      'SHIPPED': '已出貨',
-      'DELIVERED': '已送達',
-      'NOT_ARRIVED': '等待到貨',
-      'ARRIVED': '已到貨並分配',
-      'INITIATED': '等待模擬結果',
-      'SUCCEEDED': '付款成功',
-      'FAILED': '付款失敗',
-      'REVIEW_REQUIRED': '待人工核對',
-      'REQUESTED': '已申請',
-      'RECEIVED': '已驗收',
-      'REJECTED': '已拒絕',
-    }[s] ??
-    s ??
-    '待確認';
+const _statusLabels = {
+  'PENDING': '等待付款',
+  'PENDING_PAYMENT': '等待付款',
+  'PAID': '已付款',
+  'CANCELLED': '已取消',
+  'EXPIRED': '已逾期',
+  'REFUNDED': '已退款',
+  'UNFULFILLED': '等待出貨',
+  'SHIPPED': '已出貨',
+  'DELIVERED': '已送達',
+  'NOT_ARRIVED': '等待到貨',
+  'ARRIVED': '已到貨並分配',
+  'INITIATED': '等待模擬結果',
+  'SUCCEEDED': '付款成功',
+  'FAILED': '付款失敗',
+  'REVIEW_REQUIRED': '待人工核對',
+  'REQUESTED': '已申請',
+  'RECEIVED': '已驗收',
+  'REJECTED': '已拒絕',
+};
+String statusLabel(String? s, [BuildContext? context]) =>
+    uiLabel(context, _statusLabels, s) ?? s ?? ui(context, '待確認');
 
 class Address {
   final Json json;

@@ -179,7 +179,7 @@ class _GalleryViewerState extends State<_GalleryViewer> {
             : Semantics(
                 button: true,
                 label: ui(context, '放大檢視{p0}', [
-                  _purpose(widget.images[index]),
+                  ui(context, _purpose(widget.images[index])),
                 ]),
                 child: InkWell(onTap: _enlarge, child: image),
               );

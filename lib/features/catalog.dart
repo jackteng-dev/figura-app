@@ -46,7 +46,9 @@ class CatalogScreen extends ConsumerWidget {
                         '${preorder ? 'preorders' : 'products'}?page=$page&pageSize=12',
                       ),
                 ),
-                empty: preorder ? '目前沒有開放的預購批次' : '目前沒有上架商品',
+                empty: preorder
+                    ? ui(context, '目前沒有開放的預購批次')
+                    : ui(context, '目前沒有上架商品'),
                 item: (j) => Card(
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
@@ -87,7 +89,7 @@ class CatalogScreen extends ConsumerWidget {
                                 if (preorder)
                                   Text(
                                     ui(context, '截單 {p0}', [
-                                      dateLabel(j['deadlineAt']),
+                                      dateLabel(j['deadlineAt'], context),
                                     ]),
                                   ),
                               ],
@@ -199,12 +201,12 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           const SizedBox(height: 24),
           ...objects(j['skus']).map(
             (sku) => infoCard(sku['label'], [
-              moneyRow('價格', sku['priceTwd'], reference: true),
+              moneyRow(ui(context, '價格'), sku['priceTwd'], reference: true),
               UiText(sku['available'] == true ? '可購買' : '暫時售完'),
               const SizedBox(height: 12),
               ref.watch(apiProvider).signedIn
                   ? WriteButton(
-                      label: '加入購物車',
+                      label: ui(context, '加入購物車'),
                       enabled: sku['available'] == true,
                       action: () async {
                         final api = ref.read(apiProvider),
@@ -216,14 +218,18 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                             ? 1
                             : (existing.first['quantity'] as int) + 1;
                         if (qty > 99) {
-                          if (context.mounted) message(context, '最多 99 件');
+                          if (context.mounted) {
+                            message(context, ui(context, '最多 99 件'));
+                          }
                           return;
                         }
                         await writes.run('PUT', 'cart/items/${sku['id']}', {
                           'quantity': qty,
                           'expectedVersion': cart['version'],
                         });
-                        if (context.mounted) message(context, '已加入購物車');
+                        if (context.mounted) {
+                          message(context, ui(context, '已加入購物車'));
+                        }
                       },
                     )
                   : FilledButton(
@@ -265,7 +271,12 @@ class BatchScreen extends ConsumerWidget {
             Text(j['skuLabel']),
             const SizedBox(height: 16),
             Text(j['description'] ?? ''),
-            moneyRow('單價', j['priceTwd'], emphasis: true, reference: true),
+            moneyRow(
+              ui(context, '單價'),
+              j['priceTwd'],
+              emphasis: true,
+              reference: true,
+            ),
             const ReferenceNotice(),
             Text(ui(context, '剩餘預購名額 {p0}', [j['availableQuota']])),
             UiText(
@@ -276,11 +287,11 @@ class BatchScreen extends ConsumerWidget {
                     ])
                   : '付款方式：下單付清全額',
             ),
-            Text(ui(context, '截單 {p0}', [dateLabel(j['deadlineAt'])])),
+            Text(ui(context, '截單 {p0}', [dateLabel(j['deadlineAt'], context)])),
             Text(
               ui(context, '預估到貨 {p0} ～ {p1}', [
-                dateLabel(j['arrivalFrom']),
-                dateLabel(j['arrivalTo']),
+                dateLabel(j['arrivalFrom'], context),
+                dateLabel(j['arrivalTo'], context),
               ]),
             ),
             const SizedBox(height: 16),
@@ -290,7 +301,7 @@ class BatchScreen extends ConsumerWidget {
               children: [
                 if (ref.watch(apiProvider).signedIn)
                   WriteButton(
-                    label: '加入購物車',
+                    label: ui(context, '加入購物車'),
                     enabled: j['orderingEnabled'] == true,
                     action: () async {
                       final api = ref.read(apiProvider),
@@ -302,14 +313,18 @@ class BatchScreen extends ConsumerWidget {
                           ? 1
                           : (existing.first['quantity'] as int) + 1;
                       if (qty > 100) {
-                        if (context.mounted) message(context, '同一批次最多 100 件');
+                        if (context.mounted) {
+                          message(context, ui(context, '同一批次最多 100 件'));
+                        }
                         return;
                       }
                       await writes.run('PUT', 'cart/preorders/$id', {
                         'quantity': qty,
                         'expectedVersion': cart['version'],
                       });
-                      if (context.mounted) message(context, '已加入購物車');
+                      if (context.mounted) {
+                        message(context, ui(context, '已加入購物車'));
+                      }
                     },
                   ),
                 FilledButton(
