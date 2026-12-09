@@ -42,7 +42,8 @@
     - 未確認的直接預購以原批次與數量報價，不受目前所在頁面影響。
     - 第三輪：自動同步只在「其他寫入由未確認變為完成」時觸發一次，失敗後暫停自動重試（App 啟動或重新登入時再試），避免被拒絕的註冊無限重送；首次註冊結果未知時收到的新 token 也會記錄。
     - `flutter test` 294 通過。
-  - 已知限制：離線登出時，伺服器撤銷與 Firebase 刪除 token 若都失敗，不會在之後補做（登出後已沒有可用的身分）。
+  - **未修正，列為正式啟用 FCM 的阻擋條件**：離線登出時，伺服器撤銷與 Firebase 刪除 token 若都失敗，不會在之後補做（登出後已沒有可用的身分），舊帳號通知會繼續送到這支手機。需伺服器把推播裝置綁定登入 session 並在登出時停用（新 migration），見 figura-api `COMMERCE_V3_FINAL_ACTIVATION_HANDOFF.md` 第 15 節。
+  - 2026-12-09 release APK 驗證：在本分支（`42cd264`）手動執行 `android-sandbox-apk.yml`（run 48198759916），verify 與 `flutter build apk --release`（沙盒示範金鑰簽章，69.0 MB）成功，artifact 保留至 2026-12-23；發布步驟 skipped，未建立 release，未在真機安裝。
   - 驗證：analyze 無問題，`flutter test` 292 通過、2 略過。
 - **未驗證（需要真機與作者帳號）**：
   - Android 真機上的 App Links 自動驗證：需要網站提供 `/.well-known/assetlinks.json`，並填入簽章 SHA-256。
