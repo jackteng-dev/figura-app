@@ -2073,5 +2073,7 @@
   "ui857": "Cancel authorization",
   "ui858": "Verify your current password to link an account",
   "ui859": "Continue to authorization",
-  "ui860": "Enable push on this device"
+  "ui860": "Enable push on this device",
+  "ui863": "Please update the App to continue",
+  "ui864": "This version is no longer supported. Please install the latest version; your account and orders are not affected."
 }

@@ -3061,4 +3061,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui860 => 'Enable push on this device';
+
+  @override
+  String get ui863 => 'Please update the App to continue';
+
+  @override
+  String get ui864 =>
+      'This version is no longer supported. Please install the latest version; your account and orders are not affected.';
 }

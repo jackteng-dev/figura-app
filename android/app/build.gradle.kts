@@ -47,6 +47,21 @@ android {
         versionName = flutter.versionName
     }
 
+    // Item I: production keeps the store package name (Firebase / App Links use dev.jackteng.figura);
+    // the public sandbox build installs side by side as dev.jackteng.figura.sandbox.
+    flavorDimensions += "env"
+    productFlavors {
+        create("production") {
+            dimension = "env"
+            resValue("string", "app_name", "Figura")
+        }
+        create("sandbox") {
+            dimension = "env"
+            applicationIdSuffix = ".sandbox"
+            resValue("string", "app_name", "Figura 沙盒")
+        }
+    }
+
     signingConfigs {
         if (merchantSigningFile.exists()) {
             create("merchantRelease") {

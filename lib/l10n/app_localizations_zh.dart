@@ -2990,6 +2990,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ui860 => '在此裝置啟用推播';
+
+  @override
+  String get ui863 => '請更新 App 後再使用';
+
+  @override
+  String get ui864 => '這個版本已不再支援。請安裝最新版本，你的帳號與訂單不受影響。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4670,4 +4676,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ui860 => '在此裝置啟用推播';
+
+  @override
+  String get ui863 => '請更新 App 後再使用';
+
+  @override
+  String get ui864 => '這個版本已不再支援。請安裝最新版本，你的帳號與訂單不受影響。';
 }

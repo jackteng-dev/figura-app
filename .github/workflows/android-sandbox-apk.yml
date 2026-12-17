@@ -67,10 +67,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
+          flutter build apk --flavor sandbox --release --dart-define=API_BASE_URL="$API_BASE_URL"
           rm -f android/key.properties "$RUNNER_TEMP/figura-demo.jks"
           mkdir -p work/delivery
-          cp build/app/outputs/flutter-apk/app-release.apk work/delivery/Figura-sandbox.apk
+          cp build/app/outputs/flutter-apk/app-sandbox-release.apk work/delivery/Figura-sandbox.apk
           cd work/delivery
           sha256sum Figura-sandbox.apk > SHA256SUMS.txt
           printf 'Source commit: %s\nWorkflow run: %s/%s/actions/runs/%s\nAPI: %s (public sandbox, synthetic data, reset daily 04:00 Asia/Taipei)\nSigned with the sandbox demo key, not a store release key.\n' \

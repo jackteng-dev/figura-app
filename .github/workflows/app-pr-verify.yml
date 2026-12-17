@@ -40,5 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           test ! -e android/key.properties
-          flutter build apk --debug --dart-define=API_BASE_URL=https://figura.jackteng.dev/figura/api/
-          ls -l build/app/outputs/flutter-apk/app-debug.apk
+          flutter build apk --flavor sandbox --debug --dart-define=API_BASE_URL=https://figura.jackteng.dev/figura/api/
+          # Item I: the production flavor must also build (unsigned debug; the release key stays with the owner).
+          flutter build apk --flavor production --debug --dart-define=API_BASE_URL=https://figura.jackteng.dev/figura/api/
+          ls -l build/app/outputs/flutter-apk/app-sandbox-debug.apk build/app/outputs/flutter-apk/app-production-debug.apk
