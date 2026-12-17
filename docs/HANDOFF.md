@@ -1,5 +1,13 @@
 # Shop_app 交接
 
+## 2026-12-17：維護唯讀模式提示（第 B 項，`feat/maintenance-banner`）
+
+- **內容**：API 回 503 `MAINTENANCE_READ_ONLY` 時，`ShopApi` 記錄 `maintenanceUntil`（最多 60 秒，或較短的 Retry-After）並在 `ShopShell` 顯示「系統維護中，請稍後」橫幅；成功的寫入會立即清除。拒絕發生在處理之前，所以 `uncertain=false`、不建立待核對寫入；refresh 被拒時保留 token、不登出。
+- **待核對寫入**：重送（`Writes.retry`）遇到維護拒絕時保留原 pending（原寫入可能已提交）；全新寫入被拒則清除（確定未寫入）。
+- **文字**：ui861／ui862（zh／zh_Hant／en／ja）。
+- **測試**：`test/maintenance_test.dart` 4 項；`flutter test` 全部通過、`flutter analyze` 無問題。Codex 兩輪：1 P1／1 P2 修正後無發現。
+- **API**：figura-api#44（維護唯讀模式）。
+
 ## 2026-12-08：直接預購改走統一結帳、Google／LINE 登入、FCM 推播（`feat/v3-app-auth-push`）
 
 - **實作者**：Codex 寫主體，額度用完後由 Claude 接手完成驗證與修正。

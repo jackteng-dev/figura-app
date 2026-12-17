@@ -5464,6 +5464,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'在此裝置啟用推播'**
   String get ui860;
+
+  /// No description provided for @ui861.
+  ///
+  /// In zh, this message translates to:
+  /// **'系統維護中，請稍後'**
+  String get ui861;
+
+  /// No description provided for @ui862.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前暫停資料異動，瀏覽不受影響；請稍後再送出。'**
+  String get ui862;
 }
 
 class _AppLocalizationsDelegate
