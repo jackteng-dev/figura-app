@@ -5464,6 +5464,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'在此裝置啟用推播'**
   String get ui860;
+
+  /// No description provided for @ui863.
+  ///
+  /// In zh, this message translates to:
+  /// **'請更新 App 後再使用'**
+  String get ui863;
+
+  /// No description provided for @ui864.
+  ///
+  /// In zh, this message translates to:
+  /// **'這個版本已不再支援。請安裝最新版本，你的帳號與訂單不受影響。'**
+  String get ui864;
 }
 
 class _AppLocalizationsDelegate

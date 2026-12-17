@@ -250,6 +250,8 @@ class _ShopAppState extends ConsumerState<ShopApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final startup = ref.watch(startupProvider);
     final settings = ref.watch(localeSettingsProvider);
+    // Item I: an outdated build is blocked before (and instead of) start-up errors, e.g. a 426 on the cold-start refresh.
+    final updateRequired = ref.watch(apiProvider).updateRequired;
     final locale = resolveAppLocale(
       settings.language,
       View.of(context).platformDispatcher.locale,
@@ -278,6 +280,19 @@ class _ShopAppState extends ConsumerState<ShopApp> with WidgetsBindingObserver {
         surfaceTintColor: Colors.transparent,
       ),
     );
+    if (updateRequired) {
+      return MaterialApp(
+        locale: locale,
+        supportedLocales: const [
+          traditionalChinese,
+          Locale('en'),
+          Locale('ja'),
+        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: theme,
+        home: UpdateRequiredScreen(updateUrl: ref.read(apiProvider).updateUrl),
+      );
+    }
     if (startup.isLoading || startup.hasError) {
       return MaterialApp(
         locale: locale,
@@ -337,6 +352,10 @@ class ShopShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final writes = ref.watch(writesProvider), api = ref.watch(apiProvider);
+    // Item I: the API refused this build as outdated; nothing else can work until the App is updated.
+    if (api.updateRequired) {
+      return UpdateRequiredScreen(updateUrl: api.updateUrl);
+    }
     final index = path.startsWith('/batches')
         ? 1
         : path.startsWith('/cart') || path.startsWith('/checkout')
@@ -667,3 +686,40 @@ void runShopApp(ShopApi api) => runApp(
     child: const ShopApp(),
   ),
 );
+
+/// Shown instead of every page when the API answers 426 APP_UPDATE_REQUIRED for this build.
+class UpdateRequiredScreen extends StatelessWidget {
+  final String? updateUrl;
+  const UpdateRequiredScreen({super.key, this.updateUrl});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.system_update, size: 48),
+              const SizedBox(height: 16),
+              const UiText(
+                '請更新 App 後再使用',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              const UiText(
+                '這個版本已不再支援。請安裝最新版本，你的帳號與訂單不受影響。',
+                textAlign: TextAlign.center,
+              ),
+              if (updateUrl != null) ...[
+                const SizedBox(height: 16),
+                SelectableText(updateUrl!, textAlign: TextAlign.center),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

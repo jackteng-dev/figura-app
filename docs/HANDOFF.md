@@ -1,5 +1,20 @@
 # Shop_app 交接
 
+## 2026-12-17：正式版 flavor 與最低支援版本（第 I 項，`feat/production-flavor-min-version`）
+
+- **Flavor**：`production` 的 applicationId 為 `dev.jackteng.figura`，名稱「Figura」；`sandbox` 為 `dev.jackteng.figura.sandbox`，名稱「Figura 沙盒」，可與正式版並存。沙盒 APK workflow 與 PR 驗證改為 `--flavor sandbox`（輸出 `app-sandbox-release.apk`）。
+- **正式版建置**（本人執行，CI 不持有正式 keystore）：
+  ```
+  flutter build apk --flavor production --release \
+    --dart-define=API_BASE_URL=<正式 API>/figura/api/ \
+    --dart-define=APP_LINK_HOST=<網域> -PfiguraAppLinkHost=<網域>
+  ```
+  簽章讀取本機 `android/key.properties`（不進 Git；四個欄位都要填）。
+- **最低支援版本**：所有 Dio 請求（含匯率）都帶 `X-App-Version-Code`。值以 `package_info_plus` 讀取實際安裝的 build number（尊重 `--build-number`）；讀不到時改用 `lib/core/app_version.dart`（測試確保等於 pubspec）。任何請求收到 426 `APP_UPDATE_REQUIRED`，都會顯示全畫面「請更新 App 後再使用」，冷啟動時也一樣（優先於啟動錯誤畫面）。新增套件 `package_info_plus`。API 端見 figura-api `docs/commerce-v3/APP_MIN_VERSION.md`。
+- **舊版 App**（build ≤ 4）：無法顯示更新畫面；legacy-direct 關閉後，舊版直接下單會顯示一般錯誤，不會閃退。
+- **注意**：每次發版都要調高 `pubspec.yaml` 的 `+N`，並同步 `appVersionCode`（測試會檢查）。
+- **測試**：`test/app_version_test.dart` 5 項；`flutter test` 全部通過、`flutter analyze` 無問題。
+
 ## 2026-12-08：直接預購改走統一結帳、Google／LINE 登入、FCM 推播（`feat/v3-app-auth-push`）
 
 - **實作者**：Codex 寫主體，額度用完後由 Claude 接手完成驗證與修正。

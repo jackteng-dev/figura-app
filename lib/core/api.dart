@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import 'app_version.dart';
 import 'models.dart';
 import 'storage.dart';
 
@@ -57,6 +58,29 @@ Uri validateBase(String value, {required bool development}) {
 
 class ShopApi extends ChangeNotifier {
   final Dio dio;
+
+  /// Set when the API says this build is too old (426 APP_UPDATE_REQUIRED); the App shows a blocking update screen.
+  String? updateUrl;
+  bool updateRequired = false;
+  static dynamic _decodeOrNull(String raw) {
+    try {
+      return jsonDecode(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _noteUpdateRequired(dynamic data) {
+    final url = data is Map && data['data'] is Map
+        ? (data['data'] as Map)['updateUrl']
+        : null;
+    updateUrl = url is String && url.startsWith('https://') ? url : null;
+    if (!updateRequired) {
+      updateRequired = true;
+      notifyListeners();
+    }
+  }
+
   final PrivateStore store;
   String? accessToken;
   Json? customer;
@@ -70,12 +94,33 @@ class ShopApi extends ChangeNotifier {
     return next;
   }
 
+  /// Installed build number sent as X-App-Version-Code (from the platform in main.dart; pubspec value otherwise).
+  final int versionCode;
+
   ShopApi({
     required this.store,
     required String baseUrl,
     Dio? client,
     bool development = false,
+    this.versionCode = appVersionCode,
   }) : dio = client ?? Dio() {
+    // Every Dio request (including the exchange-rate loader) carries the build number, and any 426
+    // APP_UPDATE_REQUIRED answer switches the App to its update screen.
+    dio.options.headers['X-App-Version-Code'] = '$versionCode';
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onError: (e, handler) {
+          final data = e.response?.data;
+          if (e.response?.statusCode == 426) {
+            final body = data is String ? _decodeOrNull(data) : data;
+            if (body is Map && body['errorCode'] == appUpdateRequiredCode) {
+              _noteUpdateRequired(body);
+            }
+          }
+          handler.next(e);
+        },
+      ),
+    );
     dio.options.baseUrl = validateBase(
       baseUrl,
       development: development,
@@ -153,6 +198,17 @@ class ShopApi extends ChangeNotifier {
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       final data = e.response?.data;
+      // Outdated build: refused before processing (not uncertain); block the App with an update screen.
+      if (status == 426 &&
+          data is Map &&
+          data['errorCode'] == appUpdateRequiredCode) {
+        _noteUpdateRequired(data);
+        throw ShopError.ui(
+          '請更新 App 後再使用',
+          status: 426,
+          errorCode: appUpdateRequiredCode,
+        );
+      }
       final detail = data is Map && data['message'] is String
           ? data['message'] as String
           : null;

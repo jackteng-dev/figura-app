@@ -22,7 +22,7 @@ adb -s YOUR_SERIAL shell am start -n com.elpsy.elpsy_shop/.MainActivity
 若要離開 USB 測試，先取得手機可達、憑證有效的 HTTPS API，再用正式入口重新編譯；不要改成允許任意明文 HTTP：
 
 ```sh
-flutter build apk --debug --dart-define=API_BASE_URL=https://YOUR_HOST/ELPSY/api/
+flutter build apk --flavor sandbox --debug --dart-define=API_BASE_URL=https://YOUR_HOST/ELPSY/api/
 ```
 
 ## GitHub Actions 重建測試版
@@ -38,12 +38,12 @@ GitHub Actions使用自己的新開發簽章，與本雲端已驗收APK簽章可
 後端先啟動全新隔離 demo，埠29092；透過後端 `scripts/smoke_mobile.py` 產生忽略的 `work/device-fixture.json`，不可提交或分享。controller只綁127.0.0.1:29102，將請求送往同機29092；消耗伺服器成功回覆後切斷 client socket，演練已提交但ACK遺失，並模擬ACK後GET503。
 
 ```sh
-flutter build apk --debug -t test_support/native_main.dart \
+flutter build apk --flavor sandbox --debug -t test_support/native_main.dart \
   --dart-define=API_BASE_URL=http://10.0.2.2:29102/ELPSY/api/
-cp build/app/outputs/flutter-apk/app-debug.apk work/native-probe.apk
-flutter build apk --debug --build-number=2 \
+cp build/app/outputs/flutter-apk/app-sandbox-debug.apk work/native-probe.apk
+flutter build apk --flavor sandbox --debug --build-number=2 \
   --dart-define=API_BASE_URL=http://10.0.2.2:29102/ELPSY/api/
-cp build/app/outputs/flutter-apk/app-debug.apk work/app-emulator.apk
+cp build/app/outputs/flutter-apk/app-sandbox-debug.apk work/app-emulator.apk
 python3 scripts/verify_android.py --serial emulator-5554 \
   --fixture work/device-fixture.json --probe-apk work/native-probe.apk \
   --app-apk work/app-emulator.apk --output work/android-acceptance.json
@@ -69,9 +69,9 @@ keyPassword=YOUR_PRIVATE_PASSWORD
 未提供此檔仍可編譯 **unsigned** release，不能安裝／上架；有檔但欄位不全或找不到keystore會直接失敗，不會改用debug key。確認正式API、版本號、application ID與商店資料後：
 
 ```sh
-flutter build appbundle --release --dart-define=API_BASE_URL=https://YOUR_HOST/ELPSY/api/
-flutter build apk --release --dart-define=API_BASE_URL=https://YOUR_HOST/ELPSY/api/
-apksigner verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk
+flutter build appbundle --flavor production --release --dart-define=API_BASE_URL=https://YOUR_HOST/ELPSY/api/
+flutter build apk --flavor production --release --dart-define=API_BASE_URL=https://YOUR_HOST/ELPSY/api/
+apksigner verify --verbose --print-certs build/app/outputs/flutter-apk/app-production-release.apk
 ```
 
 驗收簽章指紋必須等於商家預期的key。正式key、Play帳號與上傳尚需商家提供；這次交付的是debug測試版。

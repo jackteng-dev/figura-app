@@ -3000,4 +3000,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ui860 => 'この端末でプッシュ通知を有効にする';
+
+  @override
+  String get ui863 => 'アプリを更新してからご利用ください';
+
+  @override
+  String get ui864 => 'このバージョンはサポートを終了しました。最新版をインストールしてください。アカウントと注文には影響ありません。';
 }

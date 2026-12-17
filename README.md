@@ -66,7 +66,7 @@ Dio 存取公開 `catalog` 與 Bearer 驗證的 `mobile/customer` 路由；正�
 
 ```sh
 flutter pub get
-flutter run --dart-define=API_BASE_URL="$API_BASE_URL"
+flutter run --flavor sandbox --dart-define=API_BASE_URL="$API_BASE_URL"   # 正式版：--flavor production
 ```
 
 API 無預設正式位址；release 僅接受 HTTPS，debug 的 HTTP 例外限本機回環與模擬器主機。裝置連線、驗收重跑與簽章步驟見[詳細設定](docs/DEVICE_ACCEPTANCE.md)。
