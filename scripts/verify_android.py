@@ -29,6 +29,8 @@ def main():
     p.add_argument('--probe-apk', required=True)
     p.add_argument('--app-apk', required=True)
     p.add_argument('--output', required=True)
+    p.add_argument('--package', default='dev.jackteng.figura.sandbox',
+                   help='applicationId of the installed APKs (sandbox flavor by default; production: dev.jackteng.figura)')
     p.add_argument('--backend-port', type=int, default=29092)
     p.add_argument('--controller-port', type=int, default=29102)
     p.add_argument('--reverse-app-port', type=int,
@@ -134,8 +136,9 @@ def main():
             finally:
                 conn.close()
 
-    package = 'dev.jackteng.figura'
-    component = package + '/.MainActivity'
+    package = a.package
+    # applicationIdSuffix changes the package, not the activity's class name (namespace dev.jackteng.figura).
+    component = package + '/dev.jackteng.figura.MainActivity'
 
     def adb(*args, timeout=90):
         return subprocess.check_output([a.adb, '-s', a.serial, *args],
