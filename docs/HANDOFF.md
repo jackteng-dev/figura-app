@@ -1,5 +1,11 @@
 # Shop_app 交接
 
+## 2026-12-17：登出時伺服器端停用本機推播裝置（第 E 項，`feat/push-logout-device`）
+
+- **內容**：`ShopApi.logout` 在推播清理前先讀取本機的 `push_device_<會員 ID>`，並把它放進 `POST mobile/customer/auth/logout` 的 `pushDeviceIds`。即使另外的解除註冊（盡力而為）失敗，伺服器也會在登出時停用這台裝置。
+- **部署順序**：**必須在 figura-api 第 E 項 PR 部署之後才發佈**。舊版 API 的行動版登出會拒絕未知欄位，App 會顯示「伺服器撤銷尚未確認」。
+- **測試**：`api_test.dart` 新增 1 項；`flutter test` 全部通過、`flutter analyze` 無問題。
+
 ## 2026-12-08：直接預購改走統一結帳、Google／LINE 登入、FCM 推播（`feat/v3-app-auth-push`）
 
 - **實作者**：Codex 寫主體，額度用完後由 Claude 接手完成驗證與修正。

@@ -151,6 +151,40 @@ void main() {
       true,
     );
   });
+  test('logout disables this install push device on the server, even after cleanup removed it locally', () async {
+    final adapter = Adapter((o) async => response(200, null));
+    final store = MemoryStore();
+    await store.write('refresh_token', 'refresh');
+    await store.write(
+      'push_device_owner',
+      '00000000-0000-4000-8000-000000000001',
+    );
+    final api = apiFor(adapter, store)
+      ..accessToken = 'access'
+      ..customer = {'id': 'owner'}
+      ..beforeLogout = () => store.delete('push_device_owner');
+    await api.logout();
+    final logout = adapter.requests.firstWhere(
+      (o) => o.path.endsWith('auth/logout'),
+    );
+    expect(logout.data['pushDeviceIds'], [
+      '00000000-0000-4000-8000-000000000001',
+    ]);
+    // Without a stored device the body is unchanged (old servers keep working).
+    final adapter2 = Adapter((o) async => response(200, null));
+    final store2 = MemoryStore();
+    await store2.write('refresh_token', 'refresh');
+    final api2 = apiFor(adapter2, store2)
+      ..accessToken = 'access'
+      ..customer = {'id': 'owner'};
+    await api2.logout();
+    expect(
+      (adapter2.requests.firstWhere((o) => o.path.endsWith('auth/logout')).data
+              as Map)
+          .containsKey('pushDeviceIds'),
+      false,
+    );
+  });
   test('unknown acknowledged operation survives restart and replays the exact original body', () async {
     var attempts = 0;
     final adapter = Adapter((o) async {

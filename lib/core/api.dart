@@ -433,6 +433,15 @@ class ShopApi extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    // This install's push device (stored by PushService). Read before cleanup may delete it: the logout request
+    // disables it on the server too, so it stops even when the separate best-effort unregister fails.
+    final owner = customer?['id'];
+    String? pushDevice;
+    if (owner is String) {
+      try {
+        pushDevice = await store.read('push_device_$owner');
+      } catch (_) {}
+    }
     try {
       await beforeLogout?.call();
     } catch (_) {
@@ -461,7 +470,11 @@ class ShopApi extends ChangeNotifier {
         await _raw(
           'POST',
           'mobile/customer/auth/logout',
-          body: {'refreshToken': refresh},
+          body: {
+            'refreshToken': refresh,
+            if (pushDevice != null && pushDevice.isNotEmpty)
+              'pushDeviceIds': [pushDevice],
+          },
         );
       } on ShopError catch (e) {
         if (e.status != 401) unconfirmed = true;
