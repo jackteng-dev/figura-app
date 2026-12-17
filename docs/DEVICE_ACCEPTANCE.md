@@ -22,7 +22,7 @@ adb -s YOUR_SERIAL shell am start -n com.elpsy.elpsy_shop/.MainActivity
 若要離開 USB 測試，先取得手機可達、憑證有效的 HTTPS API，再用正式入口重新編譯；不要改成允許任意明文 HTTP：
 
 ```sh
-flutter build apk --debug --dart-define=API_BASE_URL=https://YOUR_HOST/ELPSY/api/
+flutter build apk --flavor sandbox --debug --dart-define=API_BASE_URL=https://YOUR_HOST/ELPSY/api/
 ```
 
 ## GitHub Actions 重建測試版
