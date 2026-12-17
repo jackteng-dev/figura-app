@@ -53,12 +53,12 @@ android {
     productFlavors {
         create("production") {
             dimension = "env"
-            resValue("string", "app_name", "Figura")
+            manifestPlaceholders["appName"] = "Figura"
         }
         create("sandbox") {
             dimension = "env"
             applicationIdSuffix = ".sandbox"
-            resValue("string", "app_name", "Figura 沙盒")
+            manifestPlaceholders["appName"] = "Figura 沙盒"
         }
     }
 
