@@ -62,6 +62,14 @@ class ShopApi extends ChangeNotifier {
   /// Set when the API says this build is too old (426 APP_UPDATE_REQUIRED); the App shows a blocking update screen.
   String? updateUrl;
   bool updateRequired = false;
+  static dynamic _decodeOrNull(String raw) {
+    try {
+      return jsonDecode(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
   void _noteUpdateRequired(dynamic data) {
     final url = data is Map && data['data'] is Map
         ? (data['data'] as Map)['updateUrl']
@@ -86,12 +94,33 @@ class ShopApi extends ChangeNotifier {
     return next;
   }
 
+  /// Installed build number sent as X-App-Version-Code (from the platform in main.dart; pubspec value otherwise).
+  final int versionCode;
+
   ShopApi({
     required this.store,
     required String baseUrl,
     Dio? client,
     bool development = false,
+    this.versionCode = appVersionCode,
   }) : dio = client ?? Dio() {
+    // Every Dio request (including the exchange-rate loader) carries the build number, and any 426
+    // APP_UPDATE_REQUIRED answer switches the App to its update screen.
+    dio.options.headers['X-App-Version-Code'] = '$versionCode';
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onError: (e, handler) {
+          final data = e.response?.data;
+          if (e.response?.statusCode == 426) {
+            final body = data is String ? _decodeOrNull(data) : data;
+            if (body is Map && body['errorCode'] == appUpdateRequiredCode) {
+              _noteUpdateRequired(body);
+            }
+          }
+          handler.next(e);
+        },
+      ),
+    );
     dio.options.baseUrl = validateBase(
       baseUrl,
       development: development,
@@ -159,7 +188,6 @@ class ShopApi extends ChangeNotifier {
           receiveTimeout: receiveTimeout,
           headers: {
             ...?headers,
-            'X-App-Version-Code': '$appVersionCode',
             if (token != null) 'Authorization': 'Bearer $token',
           },
         ),

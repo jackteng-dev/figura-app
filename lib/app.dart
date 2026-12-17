@@ -250,6 +250,8 @@ class _ShopAppState extends ConsumerState<ShopApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final startup = ref.watch(startupProvider);
     final settings = ref.watch(localeSettingsProvider);
+    // Item I: an outdated build is blocked before (and instead of) start-up errors, e.g. a 426 on the cold-start refresh.
+    final updateRequired = ref.watch(apiProvider).updateRequired;
     final locale = resolveAppLocale(
       settings.language,
       View.of(context).platformDispatcher.locale,
@@ -278,6 +280,19 @@ class _ShopAppState extends ConsumerState<ShopApp> with WidgetsBindingObserver {
         surfaceTintColor: Colors.transparent,
       ),
     );
+    if (updateRequired) {
+      return MaterialApp(
+        locale: locale,
+        supportedLocales: const [
+          traditionalChinese,
+          Locale('en'),
+          Locale('ja'),
+        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: theme,
+        home: UpdateRequiredScreen(updateUrl: ref.read(apiProvider).updateUrl),
+      );
+    }
     if (startup.isLoading || startup.hasError) {
       return MaterialApp(
         locale: locale,
