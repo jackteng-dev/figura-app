@@ -3061,4 +3061,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui860 => 'Enable push on this device';
+
+  @override
+  String get ui861 => 'Maintenance in progress, please wait';
+
+  @override
+  String get ui862 =>
+      'Changes are paused for now; browsing still works. Please submit again shortly.';
 }

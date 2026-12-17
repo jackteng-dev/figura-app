@@ -2073,5 +2073,7 @@
   "ui857": "Cancel authorization",
   "ui858": "Verify your current password to link an account",
   "ui859": "Continue to authorization",
-  "ui860": "Enable push on this device"
+  "ui860": "Enable push on this device",
+  "ui861": "Maintenance in progress, please wait",
+  "ui862": "Changes are paused for now; browsing still works. Please submit again shortly."
 }
