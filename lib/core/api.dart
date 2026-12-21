@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -55,8 +56,49 @@ Uri validateBase(String value, {required bool development}) {
   return uri;
 }
 
+/// API maintenance read-only mode (figura-api item B): writes answer 503 MAINTENANCE_READ_ONLY.
+const maintenanceErrorCode = 'MAINTENANCE_READ_ONLY';
+
 class ShopApi extends ChangeNotifier {
   final Dio dio;
+
+  /// While set and in the future, the shell shows the maintenance banner. Capped to a 60-second probe window because the
+  /// deployment usually switches read-only off long before its TTL; a successful write clears it at once.
+  DateTime? maintenanceUntil;
+  Timer? _maintenanceTimer;
+  bool get maintenance =>
+      maintenanceUntil != null && DateTime.now().isBefore(maintenanceUntil!);
+  void _noteMaintenance(dynamic data, String? retryAfter) {
+    final fromBody = data is Map && data['data'] is Map
+        ? (data['data'] as Map)['retryAfterSeconds']
+        : null;
+    final seconds =
+        ((fromBody is num
+                    ? fromBody.toInt()
+                    : int.tryParse(retryAfter ?? '')) ??
+                60)
+            .clamp(5, 60);
+    maintenanceUntil = DateTime.now().add(Duration(seconds: seconds));
+    _maintenanceTimer?.cancel();
+    _maintenanceTimer = Timer(Duration(seconds: seconds), clearMaintenance);
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _maintenanceTimer?.cancel();
+    _maintenanceTimer = null;
+    super.dispose();
+  }
+
+  void clearMaintenance() {
+    _maintenanceTimer?.cancel();
+    _maintenanceTimer = null;
+    if (maintenanceUntil == null) return;
+    maintenanceUntil = null;
+    notifyListeners();
+  }
+
   final PrivateStore store;
   String? accessToken;
   Json? customer;
@@ -149,10 +191,22 @@ class ShopApi extends ChangeNotifier {
       );
       final envelope = object(response.data);
       if (envelope['code'] != 0) throw ShopError.ui('伺服器未接受操作');
+      if (method != 'GET' && method != 'HEAD') clearMaintenance();
       return response;
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       final data = e.response?.data;
+      // Refused before any processing: definitely not applied, so not "uncertain"; the session is kept.
+      if (status == 503 &&
+          data is Map &&
+          data['errorCode'] == maintenanceErrorCode) {
+        _noteMaintenance(data, e.response?.headers.value('retry-after'));
+        throw ShopError.ui(
+          '系統維護中，請稍後',
+          status: 503,
+          errorCode: maintenanceErrorCode,
+        );
+      }
       final detail = data is Map && data['message'] is String
           ? data['message'] as String
           : null;
@@ -553,7 +607,7 @@ class Writes extends ChangeNotifier {
       body: Map.of(body),
       replayable: replayable,
     );
-    return _send();
+    return _send(replay: false);
   }
 
   Future<dynamic> retry() async {
@@ -568,7 +622,7 @@ class Writes extends ChangeNotifier {
         pending!.path.startsWith('reviews/') ||
         pending!.path.startsWith('support-tickets/');
     try {
-      result = await _send();
+      result = await _send(replay: true);
     } on ShopError catch (e) {
       // Refresh rejected replays, including a ticket closed while reply was pending.
       if (refreshOnConflict && e.status == 409 && pending == null) {
@@ -582,7 +636,7 @@ class Writes extends ChangeNotifier {
     return result;
   }
 
-  Future<dynamic> _send() async {
+  Future<dynamic> _send({required bool replay}) async {
     final p = pending!;
     if (p.owner != api.customer?['id']) throw ShopError.ui('請使用原帳號核對');
     busy = true;
@@ -606,7 +660,10 @@ class Writes extends ChangeNotifier {
       pending = null;
       return result;
     } on ShopError catch (e) {
-      if (!e.uncertain) {
+      // A maintenance refusal proves only that THIS attempt was not processed. A replayed write whose original
+      // response was lost may already be committed, so it stays pending (same UUID/body) until confirmed.
+      final keepUnresolved = replay && e.errorCode == maintenanceErrorCode;
+      if (!e.uncertain && !keepUnresolved) {
         await api.store.delete(key);
         pending = null;
       }

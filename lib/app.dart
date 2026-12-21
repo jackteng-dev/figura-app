@@ -376,6 +376,7 @@ class ShopShell extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 760),
               child: Column(
                 children: [
+                  if (api.maintenance) const MaintenanceBanner(),
                   if (writes.pending != null) const PendingBanner(),
                   Expanded(
                     child: KeyedSubtree(
@@ -667,3 +668,25 @@ void runShopApp(ShopApi api) => runApp(
     child: const ShopApp(),
   ),
 );
+
+/// API maintenance read-only mode: shown while ShopApi.maintenance is true.
+class MaintenanceBanner extends StatelessWidget {
+  const MaintenanceBanner({super.key});
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: const Material(
+      color: Color(0xfffff4e5),
+      child: Padding(
+        padding: EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            UiText('系統維護中，請稍後', style: TextStyle(fontWeight: FontWeight.w700)),
+            UiText('目前暫停資料異動，瀏覽不受影響；請稍後再送出。'),
+          ],
+        ),
+      ),
+    ),
+  );
+}
