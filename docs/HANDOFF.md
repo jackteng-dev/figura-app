@@ -1,5 +1,9 @@
 # Shop_app 交接
 
+## 2026-12-23 共用開發流程
+
+本次僅調整 AGENTS.md 與本交接。短分支先執行 app-pr-verify.yml，審查與同版 verify 通過後才能快轉主線。沿用資料契約與部署保護。提交前核對變更範圍與 git diff --check，未在此工作目錄另跑本機建置。測試結果以同版 GitHub Actions 紀錄為準，後續核對發布狀態。
+
 ## 2026-12-17：維護唯讀模式提示（第 B 項，`feat/maintenance-banner`）
 
 - **內容**：API 回 503 `MAINTENANCE_READ_ONLY` 時，`ShopApi` 記錄 `maintenanceUntil`（最多 60 秒，或較短的 Retry-After）並在 `ShopShell` 顯示「系統維護中，請稍後」橫幅；成功的寫入會立即清除。拒絕發生在處理之前，所以 `uncertain=false`、不建立待核對寫入；refresh 被拒時保留 token、不登出。
