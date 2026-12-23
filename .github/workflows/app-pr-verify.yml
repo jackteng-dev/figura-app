@@ -2,6 +2,8 @@ name: App PR verify
 # Pull-request gate for the Flutter app: format, analyze, test and a debug APK build.
 # Nothing is signed, uploaded or released here (release APKs stay in android-sandbox-apk.yml on main).
 on:
+  push:
+    branches: ['codex/**']
   pull_request:
   workflow_dispatch:
 permissions:
